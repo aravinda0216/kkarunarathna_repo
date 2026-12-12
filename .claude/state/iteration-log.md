@@ -1,4 +1,6 @@
 # Iteration Log
+
+Tracking all autonomous build iterations.
 <!-- Append-only. Do not edit or delete entries. -->
 
 <!-- ENTRY FORMAT — Append one block per group iteration:
