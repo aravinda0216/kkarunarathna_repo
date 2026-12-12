@@ -1,0 +1,296 @@
+{
+  "group": "B",
+  "stories": [
+    "E1-S2",
+    "E3-S1",
+    "E7-S1"
+  ],
+  "features": [
+    "F006",
+    "F007",
+    "F008",
+    "F009",
+    "F010",
+    "F054",
+    "F055",
+    "F056",
+    "F057",
+    "F058",
+    "F144",
+    "F145",
+    "F146",
+    "F147",
+    "F148"
+  ],
+  "status": "final",
+  "proposed_by": "generator",
+  "proposed_at": "2026-12-12",
+  "finalized_by": "evaluator",
+  "finalized_at": "2026-12-12",
+  "learned_rules": "# Learned Rules\n<!-- Monotonic — rules are NEVER deleted. Only add new rules. -->\n",
+  "notes": [
+    "Group B = Config layer (E1-S2), Types layer (E3-S1) and Service layer (E7-S1), all backend Python, all depending only on group A (E1-S1). There is no FastAPI app until E1-S4 (group D), so api_checks, playwright_checks and design_checks are empty by design. Every check is a runnable command from the repo root (they cd into backend/ themselves). Because there are no api/playwright checks, the evaluator health-check (http://localhost:8000/health) is NOT a precondition for group B; an unreachable app is not a group B failure.",
+    "Build on group A, do not duplicate: Money (ROUND_HALF_UP, 2dp), the enums and the errors in backend/src/types/ already exist and are reused. Group A baseline is 100% backend coverage; the floor is 80% (project-manifest coverage_threshold) and the generator must not regress the whole-backend figure below it.",
+    "Ownership (component-map.md): E1-S2 owns backend/src/config/{__init__,settings,context,masking,logging_config,constants}.py and backend/.env.example plus tests/unit/config/test_{settings,masking,logging_config}.py. E3-S1 owns src/types/{policy_document,policy_validation}.py plus tests/unit/types/test_policy_{document,validation}.py. E7-S1 owns src/service/{__init__,emi_calculator,loan_figures}.py, src/types/lending.py and tests/unit/service/test_{emi_calculator,schedule_invariant,loan_figures}.py and tests/architecture/test_calculator_no_float.py. No story edits another story's files. The only shared file is backend/pyproject.toml/uv.lock: E7-S1 adds `hypothesis` (and E1-S2 any settings library) as dev/runtime deps; this must be done by one integrator so uv.lock stays in sync (T-B22).",
+    "Layering (folder-structure.md, check-architecture hook keys on `from src.<layer>`): types imports nothing from other src layers; config may import src.types only; service may import src.types and src.config only (never repository/api). Imports use the src. prefix.",
+    "Seed dependency (accepted): backend/seed/policy-v1.json belongs to E3-S2. For group B the generator's tests load a static fixture pinned at backend/tests/fixtures/policy_v1.json (folder-structure tests/fixtures/ = static test data), which must equal data-models.md section 4.1 exactly (S-B05). Evaluator probes read section 4.1 straight from data-models.md, so they do not depend on the fixture. backend/seed/ absence is not a group B failure.",
+    "PolicyDocument shape (data-models.md section 4): products use `code`/`name`; required_documents entries are {document_type, label}; money/rate fields (min_monthly_income, min_amount, max_amount, annual_rate) are Decimal; the document carries schema_version. Validation collects ALL errors (not fail-fast) as {product_code, field, message} with product_code null for document-level errors. Exact field/message strings are in data-models.md section 4 and are asserted by T-B08 (and structure by T-B07) (e.g. min_age>=max_age -> field min_age, 'Minimum age must be less than maximum age'; missing code -> field reason_codes, 'Required reason code missing: R-SCR-01'; duplicate product code -> field code, 'Product code must be unique'). REQUIRED_REASON_CODES (A-OK-01, R-AGE-01, R-AMT-01, R-TEN-01, R-INC-01, R-SCR-01, R-SCR-02) must be an exported constant in policy_validation.py because AMD-001 EP-36 (editor-metadata, built in E4-S1) reads it; AMD-001 has no other effect on group B. Pinned interface (evaluator, final): src.types.policy_validation exports validate_policy(document) which MUST accept a plain JSON-decoded dict (EP-13 reports shape errors inside errors[], so validation cannot require a pre-parsed PolicyDocument; it may additionally accept a PolicyDocument) and returns an iterable of errors exposing product_code, field, message (attributes or dict keys). Cross-field and range errors listed in section 4 must carry the exact section 4 message, even when a Pydantic constraint would also catch the value (e.g. annual_rate 0, score 950, required_documents []).",
+    "F056/F057 wording ('age', 'score cut-offs') is satisfied by the authoritative data-models.md section 4 field names (min_age, min_amount, min_tenure_months, auto_reject_score, auto_approve_score, annual_rate, required_documents, code). The evaluator asserts product_code, field AND the exact section 4 message (T-B08). Duplicate reason codes and whitespace-only strings are design details with no AC/feature step and are not asserted.",
+    "EMI (E7-S1), recomputed by the evaluator in Decimal (prec 50): r = 12.00/12/100 = 0.01; unrounded EMI = 8884.87886783...; emi = 8884.88. 100000.00/12.00/12 schedule: row 1 interest 1000.00, principal 7884.88, closing 92115.12; final row (12) opening 8796.88, interest 87.97 (8796.88 x 0.01 = 87.9688), principal 8796.88, emi 8884.85, closing 0.00; totals principal 100000.00, interest 6618.53, emi 106618.53. EP-27 example totals (6618.55/106618.55) are labelled illustrative and are not asserted. Due dates: approval_date + k calendar months clamped to month end, anchored to the approval day (2027-01-31 -> 02-28, 03-31, ..., 2028-01-31). ROUND_HALF_UP tie: 12344.50 x 0.01 = 123.4450 -> 123.45. Pinned names (folder-structure.md/system-design.md): src.service.emi_calculator.emi(principal, annual_rate, tenure) and build_schedule(principal, annual_rate, tenure, approval_date) returning a sequence of src.types.lending.ScheduleLine with instalment_no, due_date (datetime.date), opening_balance, emi, principal, interest, closing_balance (Decimal, 2dp). Float rejection on emi() inputs has no AC and is not asserted.",
+    "E7-S1 AC4: generator test tests/unit/service/test_schedule_invariant.py uses @settings(max_examples=1000, deadline=None) plus derandomize=True (or @seed with database=None) so hypothesis statistics report '1000 passing, 0 failing' in the generate phase (T-B12; format verified by the evaluator against the current hypothesis release). It must not be marked integration/performance. The evaluator additionally runs its own 1000-example derandomized property probe (T-B13).",
+    "E7-S1 AC5: tests/architecture/test_calculator_no_float.py scans src/service/emi_calculator.py with ast for float ast.Constant and ast.Call(Name 'float'). Its meaningfulness is checked by mutation on a temp copy (T-B15/T-B16, the test must exit 1). The same AST rule is applied by the evaluator to loan_figures.py and lending.py (T-B17, CLAUDE.md money rule). The grep-based float check from the proposal was replaced by the AST probe (the regex flagged digits in docstrings/comments).",
+    "loan_figures.py and types/lending.py have no E7-S1 AC or group-B feature; component-map makes E7-S1 create them for E8-S1, E8-S3, E10-S2. Group B requires only: they exist, mypy --strict clean, no floats (T-B17), test_loan_figures.py passes, loan_figures exposes the five system-design.md callables is_settled, outstanding_interest, total_overdue, next_due_date, oldest_overdue_due_date (T-B18), and each module >= 80% coverage (T-B19). Behaviour is defined by data-models.md 3.16 and 6; no other behavioural failures will be raised in group B. lending.py needs ScheduleLine only (Allocation is added by E8-S3).",
+    "PII logging (E1-S2): PAN [A-Z]{5}[0-9]{4}[A-Z] and 12-digit Aadhaar (unspaced or 4-4-4 space-grouped) are redacted from the rendered message (including %-args) and every string extra; keys pan, aadhaar, file_content are dropped. Redaction must apply to records from ANY logger (child loggers propagate, so attach the filter to the handler(s) installed by configure_logging(), not only to one logger). Pinned names: src.config.logging_config.configure_logging() (callable with no required args, writes JSON lines to stdout or stderr), src.config.context.correlation_id_var (ContextVar), src.config.masking.mask_pan / mask_aadhaar. Benign extras (e.g. application_id) are rendered in the JSON (system-design.md Logging row). Over-redaction of 11/13-digit numbers and nested-dict scrubbing are not asserted.",
+    "Settings (E1-S2 AC1): src.config.settings.Settings; DATABASE_URL default in-memory SQLite (deployment.md: sqlite+pysqlite:///:memory:), LOG_LEVEL default 'INFO', CORS_ORIGINS default http://localhost:4200; each overridable via environment on a fresh Settings() (no lru_cache singleton that blocks re-instantiation). CORS_ORIGINS must accept the plain (non-JSON) form documented in deployment.md/.env.example. SEED_DEMO_DATA/SEED_DIR are documented in .env.example (S-B04) but their typed defaults are not an AC and are not asserted. Invalid LOG_LEVEL behaviour is not asserted.",
+    "Security: no secrets and no real PAN/Aadhaar values (only the synthetic AC examples) in committed source; backend/.env.example contains only the documented non-secret defaults (S-B04).",
+    "Evaluator changes at finalisation: every '-k' keyword selection was removed (a keyword filter can silently select unrelated or zero tests); generator test files are now run whole (zero collected = exit 5 = FAIL) and every AC/feature step is verified by an evaluator-owned probe that imports the pinned names directly. A-B04 is now a hard fail. Added schema parity (S-B06), fixture equality (S-B05), AST-test mutation checks, group A regression count, and a dev-only hypothesis dependency check."
+  ],
+  "api_checks": [],
+  "test_checks": [
+    {
+      "id": "T-B01",
+      "criterion": "E1-S2 AC1-AC4 / F006-F010 (generator unit tests)",
+      "command": "cd backend && uv run pytest tests/unit/config -q -p no:cacheprovider",
+      "expect": "exit 0 (exit 5 'no tests collected' is a FAIL); test_settings.py, test_masking.py and test_logging_config.py all collected and passing"
+    },
+    {
+      "id": "T-B02",
+      "criterion": "E1-S2 AC1 / F006 (evaluator probe)",
+      "command": "cd backend && uv run python - <<'PY'\nimport os\nos.environ.pop(\"DATABASE_URL\", None); os.environ.pop(\"LOG_LEVEL\", None); os.environ.pop(\"CORS_ORIGINS\", None)\nfrom src.config.settings import Settings\ndef g(s, n):\n    for k in (n, n.lower()):\n        if hasattr(s, k):\n            return getattr(s, k)\n    raise AssertionError(f\"Settings has no field {n} (or {n.lower()})\")\ndef origins(v):\n    return [str(x).rstrip(\"/\") for x in v] if isinstance(v, (list, tuple, set, frozenset)) else [x.strip().rstrip(\"/\") for x in str(v).split(\",\")]\ns = Settings()\ndb = str(g(s, \"DATABASE_URL\"))\nassert db.startswith(\"sqlite\") and (\":memory:\" in db or db.rstrip(\"/\") in (\"sqlite:\", \"sqlite+pysqlite:\")), db\nassert str(g(s, \"LOG_LEVEL\")) == \"INFO\", g(s, \"LOG_LEVEL\")\nassert \"http://localhost:4200\" in origins(g(s, \"CORS_ORIGINS\")), g(s, \"CORS_ORIGINS\")\nos.environ[\"LOG_LEVEL\"] = \"DEBUG\"\nos.environ[\"DATABASE_URL\"] = \"sqlite+pysqlite:////tmp/probe-override.db\"\nos.environ[\"CORS_ORIGINS\"] = \"http://localhost:8080\"\ns2 = Settings()\nassert str(g(s2, \"LOG_LEVEL\")) == \"DEBUG\", g(s2, \"LOG_LEVEL\")\nassert str(g(s2, \"DATABASE_URL\")) == \"sqlite+pysqlite:////tmp/probe-override.db\", g(s2, \"DATABASE_URL\")\nassert origins(g(s2, \"CORS_ORIGINS\")) == [\"http://localhost:8080\"], g(s2, \"CORS_ORIGINS\")\nfor k in (\"DATABASE_URL\", \"LOG_LEVEL\", \"CORS_ORIGINS\"):\n    os.environ.pop(k)\nfor line in open(\".env.example\", encoding=\"utf-8\"):\n    line = line.strip()\n    if line and not line.startswith(\"#\") and \"=\" in line:\n        k, v = line.split(\"=\", 1)\n        os.environ[k.strip()] = v.strip().strip('\"').strip(\"'\")\ns3 = Settings()\nassert \"http://localhost:4200\" in origins(g(s3, \"CORS_ORIGINS\")), g(s3, \"CORS_ORIGINS\")\nassert str(g(s3, \"LOG_LEVEL\")) == \"INFO\"\nprint(\"PROBE OK settings\")\nPY",
+      "expect": "prints 'PROBE OK settings', exit 0. With DATABASE_URL/LOG_LEVEL/CORS_ORIGINS unset: DATABASE_URL is an in-memory SQLite URL, LOG_LEVEL == 'INFO', CORS_ORIGINS contains http://localhost:4200. With LOG_LEVEL=DEBUG, DATABASE_URL=sqlite+pysqlite:////tmp/probe-override.db, CORS_ORIGINS=http://localhost:8080 a fresh Settings() reflects all three (no stale cache). Loading backend/.env.example values into the environment (plain, non-JSON CORS_ORIGINS=http://localhost:4200 per deployment.md) instantiates Settings without error. Field access accepts UPPER or lower attribute names."
+    },
+    {
+      "id": "T-B03",
+      "criterion": "E1-S2 AC2 / F007, AC4 / F009, F010 (evaluator probe: real configure_logging() in a child process)",
+      "command": "cd backend && uv run python - <<'PY'\nimport json, os, subprocess, sys\nCHILD = r'''\nimport logging\nfrom src.config.logging_config import configure_logging\nfrom src.config.context import correlation_id_var\nconfigure_logging()\nlog = logging.getLogger(\"truelend.probe.child\")\nlog.info(\"unbound-probe\")\ntok = correlation_id_var.set(\"abc-123\")\nlog.info(\"hello\")\nlog.info(\"line1\\nline2\")\ntry:\n    raise ValueError(\"boom\")\nexcept ValueError:\n    log.exception(\"exc-probe\")\nlog.info(\"applicant PAN ABCDE1234F aadhaar 123456789012 amount 150000.00\")\nlog.info(\"pan %s aadhaar %s\", \"ABCDE1234F\", \"123456789012\")\nlog.info(\"grouped 1234 5678 9012\")\nlogging.getLogger().info(\"root PAN ABCDE1234F\")\nlog.info(\"extras-probe\", extra={\"note\": \"ref ABCDE1234F\", \"application_id\": \"APP-1\"})\nlog.info(\"x\", extra={\"pan\": \"ABCDE1234F\", \"file_content\": \"secret-bytes\"})\nlog.info(\"y\", extra={\"aadhaar\": \"123456789012\"})\n'''\nenv = {k: v for k, v in os.environ.items() if k not in (\"LOG_LEVEL\", \"DATABASE_URL\", \"CORS_ORIGINS\")}\np = subprocess.run([sys.executable, \"-c\", CHILD], capture_output=True, text=True, env=env, timeout=60)\nassert p.returncode == 0, p.stderr\nout = p.stdout + p.stderr\nlines = [l for l in out.splitlines() if l.strip()]\nrecs = []\nfor l in lines:\n    try:\n        r = json.loads(l)\n    except ValueError:\n        raise AssertionError(f\"non-JSON log line: {l!r}\")\n    assert isinstance(r, dict), l\n    recs.append(r)\nREQ = {\"timestamp\", \"level\", \"logger\", \"message\", \"correlation_id\"}\nfor r in recs:\n    assert REQ <= r.keys(), f\"missing keys {REQ - r.keys()} in {r}\"\ndef one(msg_start):\n    m = [r for r in recs if str(r[\"message\"]).startswith(msg_start)]\n    assert len(m) == 1, f\"expected exactly one record starting {msg_start!r}, got {len(m)}: {lines}\"\n    return m[0]\nh = one(\"hello\")\nassert h[\"message\"] == \"hello\" and h[\"level\"] == \"INFO\" and h[\"correlation_id\"] == \"abc-123\", h\nassert h[\"logger\"] == \"truelend.probe.child\", h\nassert one(\"unbound-probe\")[\"correlation_id\"] in (None, \"-\", \"\"), \"unbound correlation_id must be null/'-'/''\"\none(\"line1\"); one(\"exc-probe\")\nfor secret in (\"ABCDE1234F\", \"123456789012\", \"1234 5678 9012\", \"secret-bytes\"):\n    assert secret not in out, f\"unredacted {secret!r} in log output\"\nassert \"150000.00\" in json.dumps(one(\"applicant\")), \"non-PII amount must not be redacted\"\nassert \"APP-1\" in json.dumps(one(\"extras-probe\")), \"benign extra application_id must be retained\"\ndef keys(o):\n    if isinstance(o, dict):\n        for k, v in o.items():\n            yield k; yield from keys(v)\n    elif isinstance(o, list):\n        for v in o:\n            yield from keys(v)\nfor r in recs:\n    bad = {k for k in keys(r) if str(k).lower() in (\"pan\", \"aadhaar\", \"file_content\")}\n    assert not bad, f\"dropped key(s) {bad} present in {r}\"\none(\"x\"); one(\"y\")\nprint(\"PROBE OK logging\", len(recs), \"records\")\nPY",
+      "expect": "prints 'PROBE OK logging', exit 0. Every non-empty output line (stdout+stderr) is one JSON object with timestamp, level, logger, message, correlation_id; 'hello' with correlation_id_var set to 'abc-123' yields exactly one record with level INFO, logger 'truelend.probe.child', correlation_id 'abc-123'; an unbound record still carries correlation_id (null, '-' or ''); a multi-line message and logger.exception produce one JSON line each; 'ABCDE1234F', '123456789012', '1234 5678 9012' and 'secret-bytes' never appear in the output (message text, %-args, string extras, child and root loggers); the amount 150000.00 and benign extra application_id 'APP-1' are retained; no record contains a key pan/aadhaar/file_content at any depth."
+    },
+    {
+      "id": "T-B04",
+      "criterion": "E1-S2 AC3 / F008 (evaluator probe)",
+      "command": "cd backend && uv run python - <<'PY'\nfrom src.config.masking import mask_pan, mask_aadhaar\nassert mask_pan(\"ABCDE1234F\") == \"XXXXX1234X\", mask_pan(\"ABCDE1234F\")\nassert mask_aadhaar(\"123456789012\") == \"XXXX XXXX 9012\", mask_aadhaar(\"123456789012\")\nprint(\"PROBE OK masking\")\nPY",
+      "expect": "prints 'PROBE OK masking', exit 0: mask_pan('ABCDE1234F') == 'XXXXX1234X' and mask_aadhaar('123456789012') == 'XXXX XXXX 9012'"
+    },
+    {
+      "id": "T-B05",
+      "criterion": "E1-S2 all ACs (config coverage floor)",
+      "command": "cd backend && uv run pytest tests/unit/config -q -p no:cacheprovider --cov=src --cov-branch --cov-report= && uv run coverage report --include='src/config/*.py' --fail-under=80",
+      "expect": "exit 0; combined line+branch coverage of src/config/*.py (unimported files count as 0%) >= 80%"
+    },
+    {
+      "id": "T-B06",
+      "criterion": "E3-S1 AC1-AC4 / F054-F058 (generator unit tests)",
+      "command": "cd backend && uv run pytest tests/unit/types/test_policy_document.py tests/unit/types/test_policy_validation.py -q -p no:cacheprovider",
+      "expect": "exit 0 (exit 5 is a FAIL); both files collected and passing; they load the policy from backend/tests/fixtures/policy_v1.json (see S-B05)"
+    },
+    {
+      "id": "T-B07",
+      "criterion": "E3-S1 AC1 / F054, AC2 / F055 (evaluator probe; policy JSON read directly from data-models.md section 4.1)",
+      "command": "cd backend && uv run python - <<'PY'\nimport copy, json, pathlib, re\nfrom decimal import Decimal\nimport pydantic\nfrom src.types.policy_document import PolicyDocument, ReasonCode\n_sec = pathlib.Path(\"../specs/design/data-models.md\").read_text(encoding=\"utf-8\").split(\"### 4.1\", 1)[1]\nSEED = json.loads(re.search(r\"```json\\n(.*?)\\n```\", _sec, re.S).group(1))\ndoc = PolicyDocument.model_validate(copy.deepcopy(SEED))\nassert doc.schema_version == 1\nassert [p.code for p in doc.products] == [\"PERSONAL\", \"VEHICLE\", \"EDUCATION\"], [p.code for p in doc.products]\nFIELDS = [\"code\", \"name\", \"min_monthly_income\", \"min_age\", \"max_age\", \"min_amount\", \"max_amount\", \"min_tenure_months\", \"max_tenure_months\", \"annual_rate\", \"auto_approve_score\", \"auto_reject_score\", \"required_documents\"]\nfor p in doc.products:\n    for f in FIELDS:\n        assert hasattr(p, f), f\"Product missing {f}\"\n    for f in (\"min_monthly_income\", \"min_amount\", \"max_amount\", \"annual_rate\"):\n        v = getattr(p, f)\n        assert isinstance(v, Decimal), f\"{p.code}.{f} is {type(v).__name__}, not Decimal\"\n    assert len(p.required_documents) == 4 and all(hasattr(d, \"document_type\") and hasattr(d, \"label\") for d in p.required_documents)\nassert doc.products[0].annual_rate == Decimal(\"13.50\") and doc.products[0].min_monthly_income == Decimal(\"25000.00\")\nassert len(doc.reason_codes) == 11, len(doc.reason_codes)\nassert doc.model_dump(mode=\"json\") == SEED, \"model_dump(mode='json') must round-trip the section 4.1 document (money/rate as 2-dp strings)\"\ndef rejected(data, field):\n    try:\n        ReasonCode.model_validate(data)\n    except pydantic.ValidationError as exc:\n        assert any(field in [str(x) for x in e[\"loc\"]] for e in exc.errors()), exc.errors()\n        return\n    raise AssertionError(f\"ReasonCode accepted {data}\")\nbase = {\"code\": \"R-XYZ-01\", \"internal_description\": \"Probe internal\", \"customer_message\": \"Probe message\"}\nReasonCode.model_validate(base)\nrejected({k: v for k, v in base.items() if k != \"customer_message\"}, \"customer_message\")\nfor f in (\"code\", \"internal_description\", \"customer_message\"):\n    rejected({**base, f: \"\"}, f)\nprint(\"PROBE OK policy_document\")\nPY",
+      "expect": "prints 'PROBE OK policy_document', exit 0: section 4.1 JSON parses via PolicyDocument.model_validate; schema_version 1; products in order PERSONAL, VEHICLE, EDUCATION; each product has all 13 AC1 fields; min_monthly_income, min_amount, max_amount, annual_rate are Decimal instances; 4 required_documents each with document_type/label; 11 reason_codes; model_dump(mode='json') == the section 4.1 JSON exactly (money/rate as 2-dp strings); ReasonCode missing customer_message raises pydantic.ValidationError with 'customer_message' in a loc; empty string for code, internal_description or customer_message is rejected"
+    },
+    {
+      "id": "T-B08",
+      "criterion": "E3-S1 AC3 / F056, F057; AC4 / F058 (evaluator probe on validate_policy)",
+      "command": "cd backend && uv run python - <<'PY'\nimport copy, json, pathlib, re\nfrom src.types.policy_validation import REQUIRED_REASON_CODES, validate_policy\n_sec = pathlib.Path(\"../specs/design/data-models.md\").read_text(encoding=\"utf-8\").split(\"### 4.1\", 1)[1]\nSEED = json.loads(re.search(r\"```json\\n(.*?)\\n```\", _sec, re.S).group(1))\ndef norm(e):\n    g = (lambda k: e[k]) if isinstance(e, dict) else (lambda k: getattr(e, k))\n    return (g(\"product_code\"), g(\"field\"), g(\"message\"))\ndef run(mut):\n    d = copy.deepcopy(SEED); mut(d)\n    return {norm(e) for e in validate_policy(d)}\ndef prod(d, code):\n    return next(p for p in d[\"products\"] if p[\"code\"] == code)\ndef setp(target, **kv):\n    return lambda d: prod(d, target).update(kv)\ndef expect(mut, *triples, label):\n    got = run(mut)\n    assert got == set(triples), f\"{label}: expected {set(triples)}, got {got}\"\nAGE = \"Minimum age must be less than maximum age\"\nAMT = \"Minimum amount must be less than maximum amount\"\nTEN = \"Minimum tenure must be less than maximum tenure\"\nCUT = \"Auto-reject score must be less than auto-approve score\"\nRNG = \"Score must be between 300 and 900\"\nRATE = \"Rate must be greater than 0\"\nDOCS = \"At least one required document is needed\"\nDUP = \"Product code must be unique\"\nexpect(lambda d: None, label=\"unmodified section 4.1 policy\")\nexpect(setp(\"PERSONAL\", min_age=60, max_age=21), (\"PERSONAL\", \"min_age\", AGE), label=\"F056 reversed age\")\nexpect(setp(\"PERSONAL\", min_age=40, max_age=40), (\"PERSONAL\", \"min_age\", AGE), label=\"equal age\")\nexpect(setp(\"PERSONAL\", min_amount=\"1500000.00\", max_amount=\"50000.00\"), (\"PERSONAL\", \"min_amount\", AMT), label=\"reversed amount\")\nexpect(setp(\"EDUCATION\", min_tenure_months=120, max_tenure_months=12), (\"EDUCATION\", \"min_tenure_months\", TEN), label=\"reversed tenure\")\nexpect(setp(\"VEHICLE\", auto_reject_score=750, auto_approve_score=700), (\"VEHICLE\", \"auto_reject_score\", CUT), label=\"F056 reversed cut-offs\")\nexpect(setp(\"VEHICLE\", auto_reject_score=700, auto_approve_score=700), (\"VEHICLE\", \"auto_reject_score\", CUT), label=\"equal cut-offs\")\nexpect(setp(\"PERSONAL\", auto_approve_score=950), (\"PERSONAL\", \"auto_approve_score\", RNG), label=\"F057 approve 950\")\nexpect(setp(\"PERSONAL\", auto_reject_score=299), (\"PERSONAL\", \"auto_reject_score\", RNG), label=\"reject 299\")\nexpect(setp(\"PERSONAL\", auto_reject_score=300, auto_approve_score=900), label=\"300/900 boundaries accepted\")\nexpect(setp(\"VEHICLE\", annual_rate=\"0.00\"), (\"VEHICLE\", \"annual_rate\", RATE), label=\"F057 rate 0\")\nexpect(setp(\"VEHICLE\", annual_rate=\"-1.00\"), (\"VEHICLE\", \"annual_rate\", RATE), label=\"negative rate\")\nexpect(setp(\"EDUCATION\", required_documents=[]), (\"EDUCATION\", \"required_documents\", DOCS), label=\"F057 empty checklist\")\nexpect(setp(\"VEHICLE\", code=\"PERSONAL\"), (\"PERSONAL\", \"code\", DUP), label=\"F057 duplicate product code\")\nassert sorted(REQUIRED_REASON_CODES) == [\"A-OK-01\", \"R-AGE-01\", \"R-AMT-01\", \"R-INC-01\", \"R-SCR-01\", \"R-SCR-02\", \"R-TEN-01\"], sorted(REQUIRED_REASON_CODES)\ndef drop(code):\n    return lambda d: d.update(reason_codes=[r for r in d[\"reason_codes\"] if r[\"code\"] != code])\nfor c in sorted(REQUIRED_REASON_CODES):\n    expect(drop(c), (None, \"reason_codes\", f\"Required reason code missing: {c}\"), label=f\"F058 missing {c}\")\nexpect(drop(\"R-DOC-01\"), label=\"non-required code removable\")\ndef three(d):\n    setp(\"PERSONAL\", min_age=60, max_age=21)(d); setp(\"VEHICLE\", annual_rate=\"0.00\")(d); drop(\"R-SCR-01\")(d)\nexpect(three, (\"PERSONAL\", \"min_age\", AGE), (\"VEHICLE\", \"annual_rate\", RATE), (None, \"reason_codes\", \"Required reason code missing: R-SCR-01\"), label=\"collect-all (3 defects)\")\nprint(\"PROBE OK policy_validation\")\nPY",
+      "expect": "prints 'PROBE OK policy_validation', exit 0. validate_policy(<plain dict>) returns an iterable of errors (dicts or objects) exposing product_code, field, message; the unmodified section 4.1 policy returns no errors; each single-defect copy returns exactly the expected {(product_code, field, message)} set using the data-models.md section 4 strings: PERSONAL min_age 60/max_age 21 and 40/40 -> (PERSONAL, min_age, 'Minimum age must be less than maximum age'); PERSONAL amounts reversed -> min_amount; EDUCATION tenure reversed -> min_tenure_months; VEHICLE reject 750/approve 700 and 700/700 -> (VEHICLE, auto_reject_score, 'Auto-reject score must be less than auto-approve score'); approve 950 / reject 299 -> that field, 'Score must be between 300 and 900'; reject 300 + approve 900 -> no errors; VEHICLE annual_rate '0.00' and '-1.00' -> (VEHICLE, annual_rate, 'Rate must be greater than 0'); EDUCATION required_documents [] -> 'At least one required document is needed'; VEHICLE recoded PERSONAL -> (PERSONAL, code, 'Product code must be unique'); removing each of the 7 REQUIRED_REASON_CODES -> (None, reason_codes, 'Required reason code missing: <code>'); removing R-DOC-01 -> no errors; three simultaneous defects -> all three errors (collect-all)"
+    },
+    {
+      "id": "T-B09",
+      "criterion": "E3-S1 all ACs (coverage floor per module)",
+      "command": "cd backend && uv run pytest tests/unit/types -q -p no:cacheprovider --cov=src --cov-branch --cov-report= && fail=0; for f in src/types/policy_document.py src/types/policy_validation.py; do uv run coverage report --include=\"$f\" --fail-under=80 || { echo \"COVERAGE<80: $f\"; fail=1; }; done; [ $fail -eq 0 ]",
+      "expect": "exit 0; each of policy_document.py and policy_validation.py individually >= 80% line+branch"
+    },
+    {
+      "id": "T-B10",
+      "criterion": "E7-S1 AC1-AC3 / F144-F146 (generator unit tests)",
+      "command": "cd backend && uv run pytest tests/unit/service/test_emi_calculator.py -q -p no:cacheprovider",
+      "expect": "exit 0 (exit 5 is a FAIL)"
+    },
+    {
+      "id": "T-B11",
+      "criterion": "E7-S1 AC1 / F144, AC2 / F145, AC3 / F146 (evaluator probe; expected values recomputed independently in Decimal)",
+      "command": "cd backend && uv run python - <<'PY'\nfrom datetime import date\nfrom decimal import ROUND_HALF_UP, Decimal\nfrom src.service.emi_calculator import build_schedule, emi\nfrom src.types.lending import ScheduleLine\nD = Decimal\ne = emi(D(\"100000.00\"), D(\"12.00\"), 12)\nassert isinstance(e, Decimal) and str(e) == \"8884.88\", repr(e)\nrows = build_schedule(D(\"100000.00\"), D(\"12.00\"), 12, date(2027, 1, 31))\nrows = list(rows)\nassert len(rows) == 12, len(rows)\nassert all(isinstance(r, ScheduleLine) for r in rows), \"rows must be src.types.lending.ScheduleLine\"\nassert [r.instalment_no for r in rows] == list(range(1, 13))\nexp_due = [\"2027-02-28\", \"2027-03-31\", \"2027-04-30\", \"2027-05-31\", \"2027-06-30\", \"2027-07-31\", \"2027-08-31\", \"2027-09-30\", \"2027-10-31\", \"2027-11-30\", \"2027-12-31\", \"2028-01-31\"]\nassert [r.due_date.isoformat() for r in rows] == exp_due, [r.due_date.isoformat() for r in rows]\nassert all(type(r.due_date) is date for r in rows)\nr1 = rows[0]\nassert (r1.opening_balance, r1.emi, r1.interest, r1.principal, r1.closing_balance) == (D(\"100000.00\"), D(\"8884.88\"), D(\"1000.00\"), D(\"7884.88\"), D(\"92115.12\")), r1\nlast = rows[-1]\nassert (last.opening_balance, last.principal, last.interest, last.emi, last.closing_balance) == (D(\"8796.88\"), D(\"8796.88\"), D(\"87.97\"), D(\"8884.85\"), D(\"0.00\")), last\nr = D(\"12.00\") / 12 / 100\nfor i, row in enumerate(rows):\n    for f in (\"opening_balance\", \"emi\", \"principal\", \"interest\", \"closing_balance\"):\n        v = getattr(row, f)\n        assert isinstance(v, Decimal) and v.as_tuple().exponent == -2, (row.instalment_no, f, repr(v))\n    assert row.interest == (row.opening_balance * r).quantize(D(\"0.01\"), ROUND_HALF_UP), row\n    assert row.closing_balance == row.opening_balance - row.principal, row\n    if i < 11:\n        assert row.emi == D(\"8884.88\") and row.principal == row.emi - row.interest, row\n        assert rows[i + 1].opening_balance == row.closing_balance\nassert last.emi == last.principal + last.interest\nassert sum(x.principal for x in rows) == D(\"100000.00\")\nassert sum(x.interest for x in rows) == D(\"6618.53\"), sum(x.interest for x in rows)\nassert sum(x.emi for x in rows) == D(\"106618.53\"), sum(x.emi for x in rows)\nassert list(build_schedule(D(\"100000.00\"), D(\"12.00\"), 12, date(2028, 1, 31)))[0].due_date == date(2028, 2, 29)\nassert list(build_schedule(D(\"100000.00\"), D(\"12.00\"), 12, date(2027, 12, 15)))[0].due_date == date(2028, 1, 15)\nex = list(build_schedule(D(\"100000.00\"), D(\"12.00\"), 12, date(2026, 12, 12)))[0]\nassert (ex.instalment_no, ex.due_date.isoformat(), ex.opening_balance, ex.emi, ex.principal, ex.interest, ex.closing_balance) == (1, \"2027-01-12\", D(\"100000.00\"), D(\"8884.88\"), D(\"7884.88\"), D(\"1000.00\"), D(\"92115.12\")), ex\ntie = list(build_schedule(D(\"12344.50\"), D(\"12.00\"), 12, date(2027, 1, 31)))[0]\nassert tie.interest == D(\"123.45\"), f\"ROUND_HALF_UP: 12344.50 x 0.01 = 123.4450 must round to 123.45, got {tie.interest}\"\nprint(\"PROBE OK emi\")\nPY",
+      "expect": "prints 'PROBE OK emi', exit 0. emi(100000.00, 12.00, 12) == Decimal('8884.88') (str form '8884.88'). build_schedule(100000.00, 12.00, 12, 2027-01-31) returns 12 src.types.lending.ScheduleLine rows numbered 1..12, due 2027-02-28, 03-31, 04-30, 05-31, 06-30, 07-31, 08-31, 09-30, 10-31, 11-30, 12-31, 2028-01-31 (anchored to approval day, clamped); row 1 opening 100000.00 emi 8884.88 interest 1000.00 principal 7884.88 closing 92115.12; rows 1-11 emi 8884.88 and principal == emi - interest; every row interest == quantize(opening x 0.01, ROUND_HALF_UP), closing == opening - principal, next opening == previous closing, all money Decimal with exponent -2; final row opening 8796.88 principal 8796.88 interest 87.97 emi 8884.85 closing 0.00; sum principal 100000.00, sum interest 6618.53, sum emi 106618.53 (api-contracts EP-27 totals 6618.55 are explicitly illustrative and NOT asserted). 2028-01-31 -> first due 2028-02-29; 2027-12-15 -> 2028-01-15; 2026-12-12 -> row 1 equals the data-models 3.15 / EP-27 example (due 2027-01-12). Half-up tie: principal 12344.50 @ 12.00 row 1 interest == 123.45 (123.4450; banker's rounding would give 123.44)."
+    },
+    {
+      "id": "T-B12",
+      "criterion": "E7-S1 AC4 / F147 (generator property test: exactly 1000 examples, runs in the default CI selection)",
+      "command": "cd backend && uv run pytest tests/unit/service/test_schedule_invariant.py -m 'not integration and not performance' --collect-only -q -p no:cacheprovider && out=$(uv run pytest tests/unit/service/test_schedule_invariant.py -q -p no:cacheprovider --hypothesis-show-statistics 2>&1); rc=$?; echo \"$out\"; [ $rc -eq 0 ] && echo \"$out\" | grep -qE '(^|[^0-9])1000 passing, 0 failing' && echo \"$out\" | grep -q 'settings.max_examples=1000'",
+      "expect": "exit 0: the test is collected under -m 'not integration and not performance'; it passes; hypothesis statistics show a generate phase with '1000 passing, 0 failing' and 'Stopped because settings.max_examples=1000' (requires @settings(max_examples=1000, deadline=None) with derandomize=True or @seed + database=None so no reuse phase splits the count)"
+    },
+    {
+      "id": "T-B13",
+      "criterion": "E7-S1 AC4 / F147 (evaluator-owned independent property probe, 1000 derandomized examples, ranges from the AC)",
+      "command": "cd backend && uv run python - <<'PY'\nfrom datetime import date\nfrom decimal import Decimal\nfrom hypothesis import given, settings, strategies as st\nfrom src.service.emi_calculator import build_schedule\ncents = st.integers(min_value=5_000_000, max_value=250_000_000).map(lambda c: Decimal(c).scaleb(-2))\nrates = st.integers(min_value=500, max_value=2400).map(lambda c: Decimal(c).scaleb(-2))\nN = {\"n\": 0}\n@settings(max_examples=1000, derandomize=True, deadline=None, database=None)\n@given(cents, rates, st.integers(min_value=12, max_value=120))\ndef check(p, rate, n):\n    N[\"n\"] += 1\n    rows = list(build_schedule(p, rate, n, date(2027, 1, 31)))\n    assert len(rows) == n\n    assert sum(r.principal for r in rows) == p\n    assert sum(r.principal + r.interest for r in rows) == sum(r.emi for r in rows)\n    assert all(r.closing_balance >= 0 for r in rows) and rows[-1].closing_balance == Decimal(\"0.00\")\ncheck()\nassert N[\"n\"] >= 1000, N\nprint(\"PROBE OK invariant\", N[\"n\"], \"examples\")\nPY",
+      "expect": "prints 'PROBE OK invariant 1000 examples', exit 0: for principal 50000.00-2500000.00 (2dp), rate 5.00-24.00 (2dp), tenure 12-120, anchor 2027-01-31: len(rows) == tenure, sum(principal) == principal exactly, sum(principal + interest) == sum(emi), all closing balances >= 0, last closing == 0.00"
+    },
+    {
+      "id": "T-B14",
+      "criterion": "E7-S1 AC5 / F148 (generator AST-scan test passes)",
+      "command": "cd backend && uv run pytest tests/architecture/test_calculator_no_float.py -q -p no:cacheprovider",
+      "expect": "exit 0 (exit 5 is a FAIL)"
+    },
+    {
+      "id": "T-B15",
+      "criterion": "E7-S1 AC5 / F148 (AST-scan test is meaningful: fails on a float literal injected into a throwaway copy)",
+      "command": "B=\"$(pwd)/backend\"; T=$(mktemp -d) && rsync -a --exclude .venv --exclude .coverage backend/ \"$T/\" && printf '%s\\n' '_PROBE_FLOAT = 1.5' >> \"$T/src/service/emi_calculator.py\" && (cd \"$T\" && \"$B/.venv/bin/python\" -m pytest tests/architecture/test_calculator_no_float.py -q -p no:cacheprovider); rc=$?; rm -rf \"$T\"; [ $rc -eq 1 ]",
+      "expect": "exit 0, i.e. the copied test run exits 1 (test failure) after '_PROBE_FLOAT = 1.5' is appended to a temp copy of emi_calculator.py; the real source tree is untouched"
+    },
+    {
+      "id": "T-B16",
+      "criterion": "E7-S1 AC5 / F148 (AST-scan test is meaningful: fails on an injected float() call)",
+      "command": "B=\"$(pwd)/backend\"; T=$(mktemp -d) && rsync -a --exclude .venv --exclude .coverage backend/ \"$T/\" && printf '%s\\n' '_PROBE_CALL = float(\"2\")' >> \"$T/src/service/emi_calculator.py\" && (cd \"$T\" && \"$B/.venv/bin/python\" -m pytest tests/architecture/test_calculator_no_float.py -q -p no:cacheprovider); rc=$?; rm -rf \"$T\"; [ $rc -eq 1 ]",
+      "expect": "exit 0, i.e. the copied test run exits 1 after '_PROBE_CALL = float(\"2\")' is appended to a temp copy of emi_calculator.py"
+    },
+    {
+      "id": "T-B17",
+      "criterion": "E7-S1 AC5 / F148 + CLAUDE.md money rule (evaluator AST probe on emi_calculator.py, loan_figures.py, lending.py)",
+      "command": "cd backend && uv run python - <<'PY'\nimport ast, pathlib\nfor f in (\"src/service/emi_calculator.py\", \"src/service/loan_figures.py\", \"src/types/lending.py\"):\n    tree = ast.parse(pathlib.Path(f).read_text(encoding=\"utf-8\"))\n    bad = [(n.lineno, ast.dump(n)[:60]) for n in ast.walk(tree)\n           if (isinstance(n, ast.Constant) and isinstance(n.value, float))\n           or (isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id == \"float\")]\n    assert not bad, f\"{f}: float literal/float() at {bad}\"\nprint(\"PROBE OK no-float\")\nPY",
+      "expect": "prints 'PROBE OK no-float', exit 0: no ast.Constant float and no Call to Name 'float' in any of the three E7-S1 modules"
+    },
+    {
+      "id": "T-B18",
+      "criterion": "E7-S1 component-map ownership (loan_figures.py / lending.py for E8-S1, E8-S3, E10-S2; no AC behaviour asserted beyond existence, tests and coverage)",
+      "command": "cd backend && uv run pytest tests/unit/service/test_loan_figures.py -q -p no:cacheprovider && uv run python - <<'PY'\nimport src.service.loan_figures as lf\nmissing = [n for n in (\"is_settled\", \"outstanding_interest\", \"total_overdue\", \"next_due_date\", \"oldest_overdue_due_date\") if not callable(getattr(lf, n, None))]\nassert not missing, f\"loan_figures missing {missing}\"\nprint(\"PROBE OK loan_figures api\")\nPY",
+      "expect": "exit 0: test_loan_figures.py collected and passing; loan_figures exposes callables is_settled, outstanding_interest, total_overdue, next_due_date, oldest_overdue_due_date (system-design.md names); prints 'PROBE OK loan_figures api'"
+    },
+    {
+      "id": "T-B19",
+      "criterion": "E7-S1 all ACs (coverage floor per module)",
+      "command": "cd backend && uv run pytest tests/unit/service tests/architecture -q -p no:cacheprovider --cov=src --cov-branch --cov-report= && fail=0; for f in src/service/emi_calculator.py src/service/loan_figures.py src/types/lending.py; do uv run coverage report --include=\"$f\" --fail-under=80 || { echo \"COVERAGE<80: $f\"; fail=1; }; done; [ $fail -eq 0 ]",
+      "expect": "exit 0; each of emi_calculator.py, loan_figures.py, lending.py individually >= 80% line+branch"
+    },
+    {
+      "id": "T-B20",
+      "criterion": "Group A regression (210 baseline tests still present and passing)",
+      "command": "cd backend && out=$(uv run pytest tests/unit/types/test_enums.py tests/unit/types/test_money.py tests/unit/types/test_state_machine.py tests/unit/types/test_errors.py tests/unit/types/test_pagination_ports.py -q -p no:cacheprovider 2>&1); rc=$?; echo \"$out\" | tail -3; n=$(echo \"$out\" | grep -oE '[0-9]+ passed' | tail -1 | grep -oE '[0-9]+'); [ $rc -eq 0 ] && [ \"${n:-0}\" -ge 210 ]",
+      "expect": "exit 0; >= 210 passed in the five group A test files (baseline 210)"
+    },
+    {
+      "id": "T-B21",
+      "criterion": "Whole backend suite (CI selection) + project coverage floor (project-manifest 80%)",
+      "command": "cd backend && out=$(uv run pytest -q -rsx -p no:cacheprovider -m 'not integration and not performance' --cov=src --cov-branch --cov-report=term --cov-fail-under=80 2>&1); rc=$?; echo \"$out\" | tail -40; [ $rc -eq 0 ] && ! echo \"$out\" | grep -qE '[0-9]+ (skipped|xfailed|xpassed)'",
+      "expect": "exit 0; all tests pass; total src coverage >= 80% (evaluator records the figure); no skipped/xfailed/xpassed tests"
+    },
+    {
+      "id": "T-B22",
+      "criterion": "CLAUDE.md static typing / deployment.md backend:lint + backend:typecheck + lockfile; hypothesis declared as a dev dependency",
+      "command": "cd backend && uv sync --frozen && uv run ruff check . && uv run ruff format --check . && uv run mypy --strict src/ && uv run python -c \"import re,tomllib;d=tomllib.load(open('pyproject.toml','rb'));m=lambda xs:any(re.match(r'hypothesis\\b',x) for x in xs);assert m(d['dependency-groups']['dev']),'hypothesis not in dev group';assert not m(d['project']['dependencies']),'hypothesis must be dev-only'\"",
+      "expect": "exit 0; uv.lock in sync with pyproject.toml; ruff lint + format clean; mypy --strict clean over src/; hypothesis in [dependency-groups].dev and not in runtime dependencies"
+    }
+  ],
+  "playwright_checks": [],
+  "design_checks": [],
+  "architecture_checks": {
+    "files_must_exist": [
+      "backend/.env.example",
+      "backend/src/config/__init__.py",
+      "backend/src/config/settings.py",
+      "backend/src/config/context.py",
+      "backend/src/config/masking.py",
+      "backend/src/config/logging_config.py",
+      "backend/src/config/constants.py",
+      "backend/src/types/policy_document.py",
+      "backend/src/types/policy_validation.py",
+      "backend/src/types/lending.py",
+      "backend/src/service/__init__.py",
+      "backend/src/service/emi_calculator.py",
+      "backend/src/service/loan_figures.py",
+      "backend/tests/unit/config/test_settings.py",
+      "backend/tests/unit/config/test_masking.py",
+      "backend/tests/unit/config/test_logging_config.py",
+      "backend/tests/unit/types/test_policy_document.py",
+      "backend/tests/unit/types/test_policy_validation.py",
+      "backend/tests/unit/service/test_emi_calculator.py",
+      "backend/tests/unit/service/test_schedule_invariant.py",
+      "backend/tests/unit/service/test_loan_figures.py",
+      "backend/tests/architecture/test_calculator_no_float.py",
+      "backend/tests/fixtures/policy_v1.json"
+    ],
+    "layering_checks": [
+      {
+        "id": "A-B01",
+        "rule": "config layer imports only from src.types (never repository, service or api)",
+        "command": "! grep -rnE '^\\s*(from|import)\\s+src\\.(repository|service|api)' backend/src/config",
+        "expect": "no matches (exit 0)"
+      },
+      {
+        "id": "A-B02",
+        "rule": "types layer imports nothing from other src layers (policy_document, policy_validation, lending included)",
+        "command": "! grep -rnE '^\\s*(from|import)\\s+src\\.(config|repository|service|api)' backend/src/types",
+        "expect": "no matches (exit 0)"
+      },
+      {
+        "id": "A-B03",
+        "rule": "E7-S1 service modules are pure and depend on src.types only (system-design.md: emi_calculator/loan_figures 'types only'; story: 'pure function with no persistence'): no src.config/repository/api, no ORM/web/HTTP libs, no file I/O, no wall-clock reads",
+        "command": "! grep -rnE '^\\s*(from|import)\\s+(src\\.(config|repository|api)|sqlalchemy|fastapi|requests|httpx)|(^|[^A-Za-z_.])open\\(|datetime\\.now|date\\.today|time\\.time\\(' backend/src/service",
+        "expect": "no matches (exit 0)"
+      },
+      {
+        "id": "A-B04",
+        "rule": "Money quantisation is not re-implemented: ROUND_HALF_UP may appear only in src/types/money.py (group A) and src/service/emi_calculator.py (rate-based quantiser). HARD FAIL on any other file.",
+        "command": "bad=$(grep -rlE 'ROUND_HALF_UP' backend/src --include='*.py' | grep -vE '^backend/src/(types/money|service/emi_calculator)\\.py$'); [ -z \"$bad\" ] || { echo \"ROUND_HALF_UP outside allowed files: $bad\"; false; }",
+        "expect": "exit 0, no output"
+      },
+      {
+        "id": "A-B05",
+        "rule": "No print() or bare logging.basicConfig in production paths of config/service/types; logging goes through the configured JsonFormatter + PiiRedactionFilter",
+        "command": "! grep -rnE '^\\s*print\\(' backend/src/config backend/src/service backend/src/types",
+        "expect": "no matches (exit 0)"
+      }
+    ],
+    "schema_validation": [
+      {
+        "id": "S-B01",
+        "schema": "specs/design/data-models.md section 4 / 4.1",
+        "criterion": "E3-S1 AC1",
+        "check": "covered by the round-trip assertion in T-B07 (model_dump(mode='json') == section 4.1 JSON); this entry runs the same probe so the schema gate is self-contained",
+        "command": "cd backend && uv run python - <<'PY'\nimport copy, json, pathlib, re\nfrom decimal import Decimal\nimport pydantic\nfrom src.types.policy_document import PolicyDocument, ReasonCode\n_sec = pathlib.Path(\"../specs/design/data-models.md\").read_text(encoding=\"utf-8\").split(\"### 4.1\", 1)[1]\nSEED = json.loads(re.search(r\"```json\\n(.*?)\\n```\", _sec, re.S).group(1))\ndoc = PolicyDocument.model_validate(copy.deepcopy(SEED))\nassert doc.schema_version == 1\nassert [p.code for p in doc.products] == [\"PERSONAL\", \"VEHICLE\", \"EDUCATION\"], [p.code for p in doc.products]\nFIELDS = [\"code\", \"name\", \"min_monthly_income\", \"min_age\", \"max_age\", \"min_amount\", \"max_amount\", \"min_tenure_months\", \"max_tenure_months\", \"annual_rate\", \"auto_approve_score\", \"auto_reject_score\", \"required_documents\"]\nfor p in doc.products:\n    for f in FIELDS:\n        assert hasattr(p, f), f\"Product missing {f}\"\n    for f in (\"min_monthly_income\", \"min_amount\", \"max_amount\", \"annual_rate\"):\n        v = getattr(p, f)\n        assert isinstance(v, Decimal), f\"{p.code}.{f} is {type(v).__name__}, not Decimal\"\n    assert len(p.required_documents) == 4 and all(hasattr(d, \"document_type\") and hasattr(d, \"label\") for d in p.required_documents)\nassert doc.products[0].annual_rate == Decimal(\"13.50\") and doc.products[0].min_monthly_income == Decimal(\"25000.00\")\nassert len(doc.reason_codes) == 11, len(doc.reason_codes)\nassert doc.model_dump(mode=\"json\") == SEED, \"model_dump(mode='json') must round-trip the section 4.1 document (money/rate as 2-dp strings)\"\ndef rejected(data, field):\n    try:\n        ReasonCode.model_validate(data)\n    except pydantic.ValidationError as exc:\n        assert any(field in [str(x) for x in e[\"loc\"]] for e in exc.errors()), exc.errors()\n        return\n    raise AssertionError(f\"ReasonCode accepted {data}\")\nbase = {\"code\": \"R-XYZ-01\", \"internal_description\": \"Probe internal\", \"customer_message\": \"Probe message\"}\nReasonCode.model_validate(base)\nrejected({k: v for k, v in base.items() if k != \"customer_message\"}, \"customer_message\")\nfor f in (\"code\", \"internal_description\", \"customer_message\"):\n    rejected({**base, f: \"\"}, f)\nprint(\"PROBE OK policy_document\")\nPY",
+        "expect": "prints 'PROBE OK policy_document', exit 0"
+      },
+      {
+        "id": "S-B02",
+        "schema": "data-models.md 3.15 + api-contracts.md EP-27 InstalmentView example",
+        "criterion": "E7-S1 AC2/AC3",
+        "check": "ScheduleLine carries instalment_no, due_date (date), opening_balance, emi, principal, interest, closing_balance as 2dp Decimal; approval 2026-12-12 row 1 == {1, 2027-01-12, 100000.00, 8884.88, 7884.88, 1000.00, 92115.12}. JSON serialisation to InstalmentView is E7-S2/E7-S4 scope and is not asserted here.",
+        "command": "cd backend && uv run python - <<'PY'\nfrom datetime import date\nfrom decimal import ROUND_HALF_UP, Decimal\nfrom src.service.emi_calculator import build_schedule, emi\nfrom src.types.lending import ScheduleLine\nD = Decimal\ne = emi(D(\"100000.00\"), D(\"12.00\"), 12)\nassert isinstance(e, Decimal) and str(e) == \"8884.88\", repr(e)\nrows = build_schedule(D(\"100000.00\"), D(\"12.00\"), 12, date(2027, 1, 31))\nrows = list(rows)\nassert len(rows) == 12, len(rows)\nassert all(isinstance(r, ScheduleLine) for r in rows), \"rows must be src.types.lending.ScheduleLine\"\nassert [r.instalment_no for r in rows] == list(range(1, 13))\nexp_due = [\"2027-02-28\", \"2027-03-31\", \"2027-04-30\", \"2027-05-31\", \"2027-06-30\", \"2027-07-31\", \"2027-08-31\", \"2027-09-30\", \"2027-10-31\", \"2027-11-30\", \"2027-12-31\", \"2028-01-31\"]\nassert [r.due_date.isoformat() for r in rows] == exp_due, [r.due_date.isoformat() for r in rows]\nassert all(type(r.due_date) is date for r in rows)\nr1 = rows[0]\nassert (r1.opening_balance, r1.emi, r1.interest, r1.principal, r1.closing_balance) == (D(\"100000.00\"), D(\"8884.88\"), D(\"1000.00\"), D(\"7884.88\"), D(\"92115.12\")), r1\nlast = rows[-1]\nassert (last.opening_balance, last.principal, last.interest, last.emi, last.closing_balance) == (D(\"8796.88\"), D(\"8796.88\"), D(\"87.97\"), D(\"8884.85\"), D(\"0.00\")), last\nr = D(\"12.00\") / 12 / 100\nfor i, row in enumerate(rows):\n    for f in (\"opening_balance\", \"emi\", \"principal\", \"interest\", \"closing_balance\"):\n        v = getattr(row, f)\n        assert isinstance(v, Decimal) and v.as_tuple().exponent == -2, (row.instalment_no, f, repr(v))\n    assert row.interest == (row.opening_balance * r).quantize(D(\"0.01\"), ROUND_HALF_UP), row\n    assert row.closing_balance == row.opening_balance - row.principal, row\n    if i < 11:\n        assert row.emi == D(\"8884.88\") and row.principal == row.emi - row.interest, row\n        assert rows[i + 1].opening_balance == row.closing_balance\nassert last.emi == last.principal + last.interest\nassert sum(x.principal for x in rows) == D(\"100000.00\")\nassert sum(x.interest for x in rows) == D(\"6618.53\"), sum(x.interest for x in rows)\nassert sum(x.emi for x in rows) == D(\"106618.53\"), sum(x.emi for x in rows)\nassert list(build_schedule(D(\"100000.00\"), D(\"12.00\"), 12, date(2028, 1, 31)))[0].due_date == date(2028, 2, 29)\nassert list(build_schedule(D(\"100000.00\"), D(\"12.00\"), 12, date(2027, 12, 15)))[0].due_date == date(2028, 1, 15)\nex = list(build_schedule(D(\"100000.00\"), D(\"12.00\"), 12, date(2026, 12, 12)))[0]\nassert (ex.instalment_no, ex.due_date.isoformat(), ex.opening_balance, ex.emi, ex.principal, ex.interest, ex.closing_balance) == (1, \"2027-01-12\", D(\"100000.00\"), D(\"8884.88\"), D(\"7884.88\"), D(\"1000.00\"), D(\"92115.12\")), ex\ntie = list(build_schedule(D(\"12344.50\"), D(\"12.00\"), 12, date(2027, 1, 31)))[0]\nassert tie.interest == D(\"123.45\"), f\"ROUND_HALF_UP: 12344.50 x 0.01 = 123.4450 must round to 123.45, got {tie.interest}\"\nprint(\"PROBE OK emi\")\nPY",
+        "expect": "prints 'PROBE OK emi', exit 0"
+      },
+      {
+        "id": "S-B03",
+        "schema": "specs/design/amendments/AMD-001-editor-metadata-and-apply-range.md section 1",
+        "check": "REQUIRED_REASON_CODES is a module-level constant in backend/src/types/policy_validation.py (importable without side effects) so E4-S1 can return it as required_reason_codes in EP-36 without a second copy; its sorted contents equal [A-OK-01, R-AGE-01, R-AMT-01, R-INC-01, R-SCR-01, R-SCR-02, R-TEN-01]",
+        "command": "cd backend && uv run python -c \"from src.types.policy_validation import REQUIRED_REASON_CODES as R; assert sorted(R)==['A-OK-01','R-AGE-01','R-AMT-01','R-INC-01','R-SCR-01','R-SCR-02','R-TEN-01'], sorted(R)\"",
+        "expect": "exit 0",
+        "criterion": "E3-S1 AC4 / AMD-001 section 1"
+      },
+      {
+        "id": "S-B04",
+        "schema": "specs/design/deployment.md environment variable table (local column)",
+        "criterion": "E1-S2 AC1 (component-map: E1-S2 owns backend/.env.example)",
+        "check": "backend/.env.example documents DATABASE_URL=sqlite+pysqlite:///:memory:, LOG_LEVEL=INFO, CORS_ORIGINS=http://localhost:4200, SEED_DEMO_DATA=true, SEED_DIR=backend/seed and contains no secret-looking keys",
+        "command": "cd backend && for kv in 'DATABASE_URL=sqlite+pysqlite:///:memory:' 'LOG_LEVEL=INFO' 'CORS_ORIGINS=http://localhost:4200' 'SEED_DEMO_DATA=true' 'SEED_DIR=backend/seed'; do grep -qxF \"$kv\" .env.example || { echo \"missing line: $kv\"; exit 1; }; done && ! grep -qiE 'password|secret|token|api[_-]?key' .env.example",
+        "expect": "exit 0"
+      },
+      {
+        "id": "S-B05",
+        "schema": "data-models.md section 4.1",
+        "criterion": "E3-S1 AC1 / F054 (generator decision: fixture instead of backend/seed/)",
+        "check": "backend/tests/fixtures/policy_v1.json is JSON-equal to the section 4.1 document",
+        "command": "cd backend && uv run python - <<'PY'\nimport json, pathlib, re\nsec = pathlib.Path('../specs/design/data-models.md').read_text(encoding='utf-8').split('### 4.1', 1)[1]\nseed = json.loads(re.search(r'```json\\n(.*?)\\n```', sec, re.S).group(1))\nfx = json.loads(pathlib.Path('tests/fixtures/policy_v1.json').read_text(encoding='utf-8'))\nassert fx == seed, 'tests/fixtures/policy_v1.json differs from data-models.md 4.1'\nprint('S-B05 OK')\nPY",
+        "expect": "prints 'S-B05 OK', exit 0"
+      },
+      {
+        "id": "S-B06",
+        "schema": "specs/design/data-models.schema.json $defs PolicyDocument, Product, RequiredDocument, ReasonCode",
+        "criterion": "E3-S1 AC1/AC2",
+        "check": "Pydantic model_fields of PolicyDocument, Product, RequiredDocument, ReasonCode (src.types.policy_document) equal the schema properties, and required fields equal the schema 'required' lists",
+        "command": "cd backend && uv run python - <<'PY'\nimport json\nimport src.types.policy_document as M\nS = json.load(open(\"../specs/design/data-models.schema.json\", encoding=\"utf-8\"))[\"$defs\"]\nbad = []\nfor n in (\"PolicyDocument\", \"Product\", \"RequiredDocument\", \"ReasonCode\"):\n    cls = getattr(M, n, None)\n    if cls is None:\n        bad.append(f\"missing model {n}\"); continue\n    fields = set(cls.model_fields)\n    req = {k for k, f in cls.model_fields.items() if f.is_required()}\n    if fields != set(S[n][\"properties\"]):\n        bad.append(f\"{n} fields {sorted(fields)} != schema {sorted(S[n]['properties'])}\")\n    if req != set(S[n][\"required\"]):\n        bad.append(f\"{n} required {sorted(req)} != schema {sorted(S[n]['required'])}\")\nassert not bad, \"\\n\".join(bad)\nprint(\"PROBE OK schema parity\")\nPY",
+        "expect": "prints 'PROBE OK schema parity', exit 0"
+      }
+    ],
+    "files_must_exist_command": "for f in $(jq -r '.architecture_checks.files_must_exist[]' sprint-contracts/group-B.json); do [ -f \"$f\" ] || { echo MISSING $f; exit 1; }; done"
+  },
+  "exit_criteria": "Every test_check, layering_check and schema_validation command exits 0 with the stated expectations (any probe that prints no 'OK' line or exits non-zero is a FAIL; pytest exit 5 'no tests collected' is a FAIL); every files_must_exist path is present; src/config, each policy module and each E7-S1 module >= 80% coverage and whole-backend >= 80%; all 15 features (F006-F010, F054-F058, F144-F148) pass. Any single failure fails the sprint. api/playwright/design checks are intentionally empty (no FastAPI app until group D)."
+}

@@ -41,3 +41,24 @@ Execution note: the sub-agent spawn tool was unavailable in this run, so the gen
 - **Coverage:** backend 100%, frontend 99.35% lines (baseline: 0%)
 - **Learned Rules Applied:** []
 - **Notes:** Contract T-A04 says 25/144 transition pairs; explicit list (data-models §1.2) is 23/146 — implementation follows the list. Design threshold: contract D-A02 says 7, calibration-profile says 6; final score 7.15 clears both.
+
+## Group B — micro-DAG
+
+Stories: E1-S2 (config), E3-S1 (policy types), E7-S1 (EMI calculator + loan figures).
+Shared-file analysis: component-map ownership is disjoint per story. The only shared files are backend/pyproject.toml and backend/uv.lock (hypothesis added once, as a dev-group dependency, by the lead as integrator). No story consumes another story's output.
+  Phase 1: E1-S2 (produces: Settings, correlation_id_var, masking, configure_logging) || E3-S1 (produces: PolicyDocument, validate_policy, REQUIRED_REASON_CODES) || E7-S1 (produces: emi, build_schedule, ScheduleLine, loan_figures)
+  Phase 2: none
+  Phase 3: lead integrates pyproject.toml/uv.lock (hypothesis dev-only)
+Execution note: Settings is a plain Pydantic model reading os.environ (no pydantic-settings dependency). Sub-agent spawn not used; the lead implemented the three stories sequentially with TDD.
+
+## Group B — Config, policy schema, EMI calculator
+- **Date:** 2026-12-12T18:43:47Z
+- **Status:** PASS (after self-heal attempt 2)
+- **Stories:** [E1-S2, E3-S1, E7-S1]
+- **Mode:** full
+- **Summary:** Settings, single-line JSON logging with correlation IDs and default-deny PII redaction; typed policy document with BR-19 validation collecting all errors; Decimal EMI calculator and schedule builder (hypothesis 1000-example invariant, AST float ban). Gate 5 failed twice on F009 PII leaks (types bypassing redaction), fixed on attempt 2. Gate 6 N/A (no UI).
+- **Checks:** 0 API, 0 Playwright, 0 design; 22 test checks, 23 files, 5 layering, 6 schema checks passed
+- **Coverage:** backend 100% (309 tests), frontend 99.35% (baseline: 100%)
+- **Learned Rules Applied:** []
+- **New dependencies:** hypothesis (dev) + sortedcontainers (transitive)
+- **Advisories (non-blocking, revisit):** dict key whose __str__ raises makes log call raise (masking.py str(key).lower()); non-JSON-encodable clean dict key (e.g. Decimal) drops the record; NaN/Infinity rendered as non-RFC JSON; hyphenated Aadhaar and lowercase PAN not redacted (outside AC pattern).

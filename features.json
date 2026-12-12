@@ -86,8 +86,8 @@
       "Instantiate Settings with no environment variables set and assert DATABASE_URL points to in-memory SQLite and LOG_LEVEL == 'INFO'",
       "Set LOG_LEVEL=DEBUG in the environment, instantiate Settings, assert LOG_LEVEL == 'DEBUG'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -102,8 +102,8 @@
       "Parse the captured output line as JSON",
       "Assert keys timestamp, level, logger, message, correlation_id exist and correlation_id == 'abc-123'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -117,8 +117,8 @@
       "Call mask_pan('ABCDE1234F') and assert the result is 'XXXXX1234X'",
       "Call mask_aadhaar('123456789012') and assert the result is 'XXXX XXXX 9012'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -132,8 +132,8 @@
       "Emit logger.info('applicant PAN ABCDE1234F aadhaar 123456789012')",
       "Assert the captured log line contains neither 'ABCDE1234F' nor '123456789012'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -147,8 +147,8 @@
       "Emit logger.info('x', extra={'pan': 'ABCDE1234F', 'file_content': 'secret-bytes'})",
       "Assert the captured line contains neither 'ABCDE1234F' nor 'secret-bytes'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -813,8 +813,8 @@
       "Parse the seed policy-v1.json into PolicyDocument",
       "Assert 3 products parse and min_monthly_income, min_amount and annual_rate are Decimal instances"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -828,8 +828,8 @@
       "Parse a reason code missing customer_message",
       "Assert a validation error naming customer_message"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -844,8 +844,8 @@
       "Assert an error referencing product PERSONAL and field age",
       "Validate a policy where VEHICLE has auto_reject_score 750 and auto_approve_score 700 and assert an error referencing VEHICLE score cut-offs"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -859,8 +859,8 @@
       "Validate separate policies with auto_approve_score 950, annual_rate 0, required_documents [], and two products coded PERSONAL",
       "Assert each fails with an error naming the offending product and field"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -874,8 +874,8 @@
       "Remove R-SCR-01 from a copy of the seed policy and validate",
       "Assert an error stating reason code R-SCR-01 is missing"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2189,8 +2189,8 @@
       "Call emi(Decimal('100000.00'), Decimal('12.00'), 12)",
       "Assert the result equals Decimal('8884.88')"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2204,8 +2204,8 @@
       "Build a 12-month schedule with approval_date 2027-01-31",
       "Assert instalment 1 is due 2027-02-28, instalment 2 is due 2027-03-31 and there are 12 instalments"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2220,8 +2220,8 @@
       "Assert row 1 interest == 1000.00 and principal == 7884.88",
       "Assert the last row closing_balance == 0.00"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2235,8 +2235,8 @@
       "Run a Hypothesis test generating principal, rate and tenure in the stated ranges",
       "For each schedule assert sum(principal) == principal and sum(principal + interest) == sum of the emi column"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2250,8 +2250,8 @@
       "Parse the calculator module AST",
       "Assert there are no float constants and no calls to float()"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },

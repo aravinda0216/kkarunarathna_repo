@@ -1,0 +1,58 @@
+import pytest
+
+from src.config import constants, context
+from src.config.settings import Settings
+
+ENV_NAMES = ("DATABASE_URL", "LOG_LEVEL", "CORS_ORIGINS", "SEED_DEMO_DATA", "SEED_DIR")
+
+
+@pytest.fixture(autouse=True)
+def clean_env(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ENV_NAMES:
+        monkeypatch.delenv(name, raising=False)
+
+
+def test_defaults() -> None:
+    s = Settings()
+    assert s.database_url == "sqlite+pysqlite:///:memory:"
+    assert s.log_level == "INFO"
+    assert s.cors_origins == ["http://localhost:4200"]
+    assert s.seed_demo_data is True
+    assert s.seed_dir == "backend/seed"
+
+
+def test_environment_overrides_are_read_on_each_instantiation(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("DATABASE_URL", "sqlite+pysqlite:////tmp/x.db")
+    monkeypatch.setenv("LOG_LEVEL", "debug")
+    monkeypatch.setenv("CORS_ORIGINS", "http://a:1, http://b:2")
+    monkeypatch.setenv("SEED_DEMO_DATA", "false")
+    monkeypatch.setenv("SEED_DIR", "/app/seed")
+    s = Settings()
+    assert s.database_url == "sqlite+pysqlite:////tmp/x.db"
+    assert s.log_level == "DEBUG"
+    assert s.cors_origins == ["http://a:1", "http://b:2"]
+    assert s.seed_demo_data is False
+    assert s.seed_dir == "/app/seed"
+    monkeypatch.setenv("LOG_LEVEL", "WARNING")
+    assert Settings().log_level == "WARNING"
+
+
+def test_explicit_arguments_win_over_environment(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("LOG_LEVEL", "DEBUG")
+    assert Settings(log_level="ERROR").log_level == "ERROR"
+
+
+def test_context_correlation_id_round_trip() -> None:
+    assert context.get_correlation_id() is None
+    token = context.set_correlation_id("abc")
+    assert context.get_correlation_id() == "abc"
+    context.correlation_id_var.reset(token)
+    assert context.get_correlation_id() is None
+
+
+def test_constants() -> None:
+    assert "APP" in constants.ID_PREFIXES
+    assert "application/pdf" in constants.ALLOWED_UPLOAD_CONTENT_TYPES
+    assert constants.DEFAULT_PAGE_LIMIT <= constants.MAX_PAGE_LIMIT

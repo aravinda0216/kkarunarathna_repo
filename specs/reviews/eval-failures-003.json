@@ -1,0 +1,49 @@
+{
+  "group": "B",
+  "evaluated_at": "2026-12-12T15:32:20Z",
+  "iteration": 3,
+  "verdict": "FAIL",
+  "failures": [
+    {
+      "check_id": "EVAL-PII-02 (independent adversarial probe; E1-S2 AC4 'redacts any value matching ... a 12-digit Aadhaar pattern ... before the record is written')",
+      "feature_ids": ["F009"],
+      "layer": "api",
+      "gate": "evaluator",
+      "blocking": true,
+      "error_type": "assertion_error",
+      "file": "backend/src/config/masking.py",
+      "line": 60,
+      "message": "mask_pii() returns float values unchanged ('if value is None or isinstance(value, bool | float): return value'). The second pass in JsonFormatter.format (backend/src/config/logging_config.py:55) calls the same mask_pii over the parsed payload, so it skips floats too. A 12-digit Aadhaar stored as a float in extras is written in clear. The written line contains a match for the code's own AADHAAR_PATTERN. The behaviour is also inconsistent: the same float passed as a %-arg IS redacted, because it goes through getMessage() and redact_text. This is the same class of leak as the 12-digit int fixed in iteration 2 (float64 Aadhaar columns are common, e.g. pandas numeric columns containing NaN).",
+      "evidence": [
+        "log.info('a', extra={'f': 123456789012.0})  -> {..., \"f\": 123456789012.0}   (AADHAAR_PATTERN.search(line) -> '123456789012')",
+        "log.info('a', extra={'applicant': {'aadhaar_num': 987654321098.0, 'score': 712.5}})  -> {..., \"applicant\": {\"aadhaar_num\": 987654321098.0, \"score\": 712.5}}",
+        "Contrast: log.info('f %s', 123456789012.0) -> \"message\": \"f XXXX XXXX 9012.0\" (redacted)",
+        "Probe: PYTHONPATH=. uv run python <probe> from backend/ after configure_logging(); stdout captured. Probe script is not part of the repo."
+      ],
+      "files_likely_involved": ["backend/src/config/masking.py:60", "backend/src/config/logging_config.py:55", "backend/tests/unit/config/test_masking.py", "backend/tests/unit/config/test_logging_config.py"],
+      "suggested_fix": "Treat floats like ints: redact when str(value) (or a fixed-point rendering such as format(value, 'f')) contains an AADHAAR_PATTERN match, and keep the float otherwise so legitimate numbers such as 13.5 or 712.5 stay numeric. Add regression tests for a top-level float extra and a nested float extra.",
+      "prior_attempts": ["iteration 2 (eval-failures-002.json): set/bytes/object str()/12-digit int/dict-key leaks. All are now verified fixed."]
+    },
+    {
+      "check_id": "EVAL-ROBUST-01 (independent adversarial probe; logging must not raise into application code)",
+      "feature_ids": ["F009"],
+      "layer": "api",
+      "gate": "evaluator",
+      "blocking": false,
+      "error_type": "recursion_error",
+      "file": "backend/src/config/logging_config.py",
+      "line": 33,
+      "message": "Advisory, not counted toward the verdict. A self-referencing extra (d = {'p': PAN}; d['self'] = d) makes mask_pii recurse without bound. RecursionError is raised from PiiRedactionFilter.filter. Handler filters run outside emit()'s try/handleError, so the exception propagates to the caller's log.info() and would crash a request. stdlib logging without this filter would only print a handled 'Logging error'. No PII was written.",
+      "evidence": [
+        "d = {'p': 'ABCDE1234F'}; d['self'] = d; log.info('cyc', extra={'d': d})  -> RecursionError raised to the caller, nothing logged"
+      ],
+      "files_likely_involved": ["backend/src/config/masking.py:50-57", "backend/src/config/logging_config.py:33"],
+      "suggested_fix": "Track visited container ids (or cap the depth) in mask_pii and replace cycles with a placeholder. Optionally wrap the filter body so that it never raises."
+    }
+  ],
+  "advisories_not_blocking": [
+    "Hyphenated Aadhaar '1234-5678-9012' is not redacted. AADHAAR_PATTERN only allows spaces. The AC states only a '12-digit Aadhaar pattern', so this is not counted, but the story says Aadhaar must 'never reach logs'.",
+    "Lowercase PAN 'abcde1234f' is not redacted. This matches the literal AC pattern [A-Z]{5}[0-9]{4}[A-Z].",
+    "False positive: 12-digit runs inside traceback file paths are masked (e.g. '/s/200846268331/' -> '/s/XXXX XXXX 8331/'). This is harmless."
+  ]
+}

@@ -34,3 +34,16 @@
   - Fix: Set --mat-toolbar-container-background/text-color tokens; amber focus ring in toolbar; custom navy M3 palette; brand mark + 600 wordmark; signed-in axe scan added to E2E.
   - Result: PASS — weighted 7.15.
 - **Pattern:** Signed-out-only axe scans missed a signed-in contrast bug. Watch for recurrence; extract a rule on 2nd occurrence.
+
+## Group B — Failure #2 (RESOLVED on self-heal attempt 2)
+- **Date:** 2026-12-12T18:43:47Z
+- **Category:** test_failure (assertion_error — PII leak, F009 / E1-S2 AC4)
+- **Story:** E1-S2
+- **Attempt 1:**
+  - Error: PAN/Aadhaar logged in clear via set, bytes, object str(), 12-digit int and dict-key extras (mask_pii returned unhandled types unchanged; formatter json.dumps(default=str) stringified them after the filter ran).
+  - Fix: Per-type handling in mask_pii + second mask_pii pass over the parsed payload in JsonFormatter.format.
+  - Result: FAIL — floats were allowlisted as passthrough, so 123456789012.0 leaked; self-referencing extra raised RecursionError out of the filter.
+- **Attempt 2:**
+  - Fix: Inverted the default: only None/bool pass through; every other scalar is str()-scanned and replaced only if it contained PII; containers recurse with cycle guard ("<recursive>"); str() failures become "<unprintable>".
+  - Result: PASS — 60 adversarial probe cases, zero raw PII, valid JSON, numbers stay numeric.
+- **Pattern:** Allowlisting types as "safe" for redaction is the weak point; redaction must be default-deny. First test_failure entry — extract a rule if this category recurs.
