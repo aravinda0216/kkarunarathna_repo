@@ -17,3 +17,7 @@ test-results/
 .angular/
 .run/
 *.db
+coverage/
+coverage.xml
+.pytest_cache/
+.python-version.bak

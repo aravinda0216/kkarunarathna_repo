@@ -1,0 +1,16 @@
+{
+  "name": "truelend-e2e",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Playwright end-to-end and accessibility suite for TrueLend",
+  "scripts": {
+    "test": "playwright test",
+    "test:story": "playwright test tests/stories"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@playwright/test": "^1.50.0",
+    "@types/node": "^22.0.0",
+    "typescript": "~5.9.2"
+  }
+}

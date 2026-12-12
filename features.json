@@ -9,8 +9,8 @@
       "Import Role, ApplicationState, DecisionOutcome, DocumentStatus and Bucket from the types package",
       "Assert each enum's member names equal the expected set exactly (no extra, none missing)"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T15:04:57Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -24,8 +24,8 @@
       "Construct Money from Decimal('10.005') and assert its value is Decimal('10.01')",
       "Serialise a Pydantic model holding Money('1500000') and assert the JSON value is the string \"1500000.00\""
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T15:04:57Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -39,8 +39,8 @@
       "Construct Money from the float 10.5",
       "Assert a TypeError is raised"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T15:04:57Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -55,8 +55,8 @@
       "Call assert_transition(AUTO_REJECTED, OVERRIDDEN) and assert no error",
       "Call assert_transition(SUBMITTED, DISBURSED) and assert InvalidStateTransitionError is raised"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T15:04:57Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -71,8 +71,8 @@
       "Assert .code == 'POLICY_VIOLATION' and .reason_codes == ['R-INC-01']",
       "Assert NotFoundError().code == 'NOT_FOUND' and InvalidStateTransitionError().code == 'INVALID_STATE'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T15:04:57Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -344,8 +344,8 @@
       "Run the root component test",
       "Assert a toolbar with text 'TrueLend' and a single <main> element containing a router-outlet"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T15:04:57Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -359,8 +359,8 @@
       "Run npx tsc --noEmit -p tsconfig.app.json",
       "Assert exit code 0"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T15:04:57Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -374,8 +374,8 @@
       "Transform '1500000.00' with inrMoney and assert '₹15,00,000.00'",
       "Transform '999.5' with inrMoney and assert '₹999.50'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T15:04:57Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -389,8 +389,8 @@
       "Transform 'ABCDE1234F' with maskPan and assert 'XXXXX1234X'",
       "Transform '123456789012' with maskAadhaar and assert 'XXXX XXXX 9012'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T15:04:57Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -405,8 +405,8 @@
       "Issue an HttpClient GET to /api/v1/auth/me via HttpTestingController",
       "Assert the request has header Authorization: Bearer tok-1"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T15:04:57Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -420,8 +420,8 @@
       "Flush a 401 response for an API call",
       "Assert the router navigated to /sign-in"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T15:04:57Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -436,8 +436,8 @@
       "Repeat at 1280 px",
       "Assert zero violations with impact serious or critical in both runs"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T15:04:57Z",
     "failure_reason": null,
     "failure_layer": null
   },

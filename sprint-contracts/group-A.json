@@ -1,0 +1,387 @@
+{
+  "group": "A",
+  "stories": [
+    "E1-S1",
+    "E1-S5"
+  ],
+  "features": [
+    "F001",
+    "F002",
+    "F003",
+    "F004",
+    "F005",
+    "F023",
+    "F024",
+    "F025",
+    "F026",
+    "F027",
+    "F028",
+    "F029"
+  ],
+  "status": "final",
+  "finalized_by": "evaluator",
+  "finalized_at": "2026-12-12",
+  "learned_rules": "# Learned Rules\n<!-- Monotonic — rules are NEVER deleted. Only add new rules. -->\n",
+  "notes": [
+    "Group A = Types layer (backend Python, E1-S1) + Angular 21 app shell (UI, E1-S5). No FastAPI app exists until E1-S4 (group D), so api_checks is empty by design.",
+    "All commands run from the repo root (/Users/kasunaravinda/TechDev/L&D/Health-AI/kkarunarathna_repo) unless they cd themselves. Backend imports use the src. prefix; pytest runs with --import-mode=importlib (folder-structure.md).",
+    "Frontend unit tests MUST be runnable with `cd frontend && npx vitest run [paths]` using frontend/vitest.config.ts (this is the CI command in deployment.md, frontend:test). An Angular-aware vitest setup (e.g. @analogjs/vitest-angular or equivalent) is required so component/pipe/interceptor specs compile under plain `npx vitest run`. `npx ng test` may also exist but is not what the evaluator runs.",
+    "Infrastructure precondition for Playwright checks: there is no backend in group A, so the backend /health URL is N/A. The evaluator's reachability probe for this group is http://localhost:4200 (frontend_url), served by `cd frontend && npx ng serve --port 4200`. The shell must render with no backend running (no blocking API call on load).",
+    "State transition table (E1-S1 AC3) is the one in specs/design/data-models.md section 1.2, derived from BRD 11.1: SUBMITTED->{SCORED}; SCORED->{AUTO_APPROVED,AUTO_REJECTED,MANUAL_REVIEW}; AUTO_APPROVED->{DOCS_VERIFIED,DOCS_PENDING,REJECTED}; MANUAL_REVIEW->{DOCS_VERIFIED,DOCS_PENDING,REJECTED}; AUTO_REJECTED->{OVERRIDDEN}; OVERRIDDEN->{DOCS_VERIFIED,DOCS_PENDING,REJECTED}; DOCS_PENDING->{AUTO_APPROVED,MANUAL_REVIEW,OVERRIDDEN,REJECTED}; DOCS_VERIFIED->{APPROVED,REJECTED}; APPROVED->{DISBURSED}; DISBURSED->{ACTIVE}; ACTIVE->{CLOSED}; REJECTED and CLOSED terminal. Exactly these 25 pairs are allowed; all other 144 ordered pairs (incl. self-transitions) raise.",
+    "AMD-001 adds EP-36 GET /api/v1/policies/editor-metadata and schema PolicyEditorMetadata. Its backend belongs to E4-S1, but component-map rule 6 makes E1-S5 generate every frontend model and client from api-contracts.schema.json, so PolicyEditorMetadata (TS interface) and a policy-api.service.ts method for editor-metadata are in scope. AMD-001 section 2 (Apply range warning) is E6-S3 and out of scope here.",
+    "enums.py is created only by E1-S1 (component-map rule 1, no later Modifies), so it must hold all ten enums from data-models.md 1.1 (folder-structure.md). AC1 exact-member checks apply to the five enums named in E1-S1 AC1; the other five are checked for value parity with the schema (S-A03)."
+  ],
+  "api_checks": [],
+  "test_checks": [
+    {
+      "id": "T-A01",
+      "criterion": "E1-S1 AC1 / F001",
+      "command": "cd backend && uv run pytest tests/unit/types/test_enums.py -q",
+      "expect": "exit 0; tests assert member-NAME sets of Role, ApplicationState, DecisionOutcome, DocumentStatus, Bucket equal the AC1 lists exactly (no extra, none missing), imported from src.types.enums"
+    },
+    {
+      "id": "T-A02",
+      "criterion": "E1-S1 AC2 / F002",
+      "command": "cd backend && uv run pytest tests/unit/types/test_money.py -q",
+      "expect": "exit 0; tests assert Money(Decimal('10.005')) == Decimal('10.01') (ROUND_HALF_UP, not banker's: also Money(Decimal('2.345')) == Decimal('2.35')); result has exactly 2 decimal places (Money('1500000') value exponent -2); a Pydantic BaseModel field of type Money holding Money('1500000') serialises via model_dump_json() to the JSON string \"1500000.00\" (string, not number)"
+    },
+    {
+      "id": "T-A03",
+      "criterion": "E1-S1 AC2 / F003",
+      "command": "cd backend && uv run pytest tests/unit/types/test_money.py -q -k float",
+      "expect": "exit 0 with at least 1 test selected (pytest exit 5 'no tests collected' is a FAIL); Money(10.5) raises TypeError; a Pydantic model given a float for a Money field is rejected"
+    },
+    {
+      "id": "T-A04",
+      "criterion": "E1-S1 AC3 / F004",
+      "command": "cd backend && uv run pytest tests/unit/types/test_state_machine.py -q",
+      "expect": "exit 0; assert_transition(SCORED, AUTO_APPROVED) and assert_transition(AUTO_REJECTED, OVERRIDDEN) do not raise; assert_transition(SUBMITTED, DISBURSED) raises InvalidStateTransitionError; a parametrized test over all 13x13 ordered pairs asserts exactly the 25 pairs listed in notes are allowed and every other pair raises InvalidStateTransitionError"
+    },
+    {
+      "id": "T-A05",
+      "criterion": "E1-S1 AC4 / F005",
+      "command": "cd backend && uv run pytest tests/unit/types/test_errors.py -q",
+      "expect": "exit 0; PolicyViolationError(reason_codes=['R-INC-01']).code == 'POLICY_VIOLATION' and .reason_codes == ['R-INC-01']; NotFoundError().code == 'NOT_FOUND'; ForbiddenError().code == 'FORBIDDEN'; ValidationError().code == 'VALIDATION_ERROR'; InvalidStateTransitionError().code == 'INVALID_STATE' (all constructible with no args except PolicyViolationError, all subclasses of Exception)"
+    },
+    {
+      "id": "T-A06",
+      "criterion": "E1-S1 all ACs (coverage floor, project-manifest coverage_threshold 80)",
+      "command": "cd backend && uv run pytest tests/unit/types --cov=src/types --cov-report=term-missing --cov-fail-under=80 -q",
+      "expect": "exit 0; line coverage of src/types >= 80%"
+    },
+    {
+      "id": "T-A07",
+      "criterion": "E1-S1 (owns backend toolchain and CI lint/typecheck jobs, deployment.md) / CLAUDE.md static typing",
+      "command": "cd backend && uv sync --frozen && uv run ruff check . && uv run ruff format --check . && uv run mypy --strict src/",
+      "expect": "exit 0; lockfile in sync, no lint/format errors, mypy strict clean"
+    },
+    {
+      "id": "T-A08",
+      "criterion": "E1-S5 AC1 / F023",
+      "command": "cd frontend && npx vitest run src/app/app.component.spec.ts",
+      "expect": "exit 0; root component test asserts rendered toolbar text contains 'TrueLend' and the DOM has exactly one <main> element which contains a <router-outlet>"
+    },
+    {
+      "id": "T-A09",
+      "criterion": "E1-S5 AC1 / F024",
+      "command": "cd frontend && npx tsc --noEmit -p tsconfig.app.json",
+      "expect": "exit 0 (zero type errors)"
+    },
+    {
+      "id": "T-A10",
+      "criterion": "E1-S5 AC1 (Angular 21 + Angular Material)",
+      "command": "cd frontend && node -e \"const p=require('./package.json');const d={...p.dependencies,...p.devDependencies};const v=s=>parseInt(String(s).replace(/^[^0-9]*/,''),10);if(!d['@angular/material']||!d['@angular/core']||v(d['@angular/core'])!==21||!d['vitest'])process.exit(1)\" && npx ng build",
+      "expect": "exit 0; @angular/core major 21, @angular/material and vitest declared; production build succeeds"
+    },
+    {
+      "id": "T-A11",
+      "criterion": "E1-S5 AC2 / F025",
+      "command": "cd frontend && npx vitest run src/app/shared/pipes/inr-money.pipe.spec.ts",
+      "expect": "exit 0; spec asserts '1500000.00' -> '₹15,00,000.00' and '999.5' -> '₹999.50' (also Indian grouping '1000' -> '₹1,000.00', '12345678.9' -> '₹1,23,45,678.90'); pipe operates on the string, no float conversion (see A-A04)"
+    },
+    {
+      "id": "T-A12",
+      "criterion": "E1-S5 AC3 / F026",
+      "command": "cd frontend && npx vitest run src/app/shared/pipes/mask-pan.pipe.spec.ts src/app/shared/pipes/mask-aadhaar.pipe.spec.ts",
+      "expect": "exit 0; specs assert maskPan 'ABCDE1234F' -> 'XXXXX1234X' and maskAadhaar '123456789012' -> 'XXXX XXXX 9012'"
+    },
+    {
+      "id": "T-A13",
+      "criterion": "E1-S5 AC4 / F027",
+      "command": "cd frontend && npx vitest run src/app/core/http/",
+      "expect": "exit 0; a spec using HttpTestingController stores token 'tok-1' in SessionService, issues HttpClient GET /api/v1/auth/me through the app's registered interceptors and asserts header Authorization: 'Bearer tok-1'; with no token stored, no Authorization header is sent"
+    },
+    {
+      "id": "T-A14",
+      "criterion": "E1-S5 AC4 / F028",
+      "command": "cd frontend && npx vitest run src/app/core/http/",
+      "expect": "exit 0; a spec flushes a 401 response for an /api/v1 call and asserts Router navigation to /sign-in (navigate/navigateByUrl spy or router.url == '/sign-in'); test lives in auth.interceptor.spec.ts or error.interceptor.spec.ts, whichever interceptor implements it"
+    },
+    {
+      "id": "T-A15",
+      "criterion": "E1-S5 component-map Tests column (spec beside every pipe, interceptor, util, validator, shared component) + coverage floor 80% (deployment.md quality-gate)",
+      "command": "cd frontend && npx vitest run --coverage && node -e \"const s=require('./coverage/coverage-summary.json');if(s.total.lines.pct<80)process.exit(1)\"",
+      "expect": "exit 0; full unit suite passes; frontend line coverage >= 80% (vitest.config.ts emits json-summary to frontend/coverage/)"
+    },
+    {
+      "id": "T-A16",
+      "criterion": "E1-S5 (eslint config owner; deployment.md frontend:lint)",
+      "command": "cd frontend && npm run lint",
+      "expect": "exit 0; zero eslint errors"
+    }
+  ],
+  "playwright_checks": [
+    {
+      "id": "P-A01",
+      "criterion": "E1-S5 AC5 / F029",
+      "command": "cd e2e && npm ci && npx playwright install chromium && npx playwright test tests/stories/E1-S5.spec.ts",
+      "spec": "e2e/tests/stories/E1-S5.spec.ts",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "steps": [
+        "Precondition: frontend served at http://localhost:4200 (playwright.config.ts baseURL)",
+        "Open / at 360 px (project applicant-360px)",
+        "Run axe-core via expectNoSeriousA11yViolations(page) from e2e/fixtures/axe.ts"
+      ],
+      "expect": "zero axe violations with impact serious or critical"
+    },
+    {
+      "id": "P-A02",
+      "criterion": "E1-S5 AC5 / F029",
+      "command": "cd e2e && npx playwright test tests/stories/E1-S5.spec.ts",
+      "spec": "e2e/tests/stories/E1-S5.spec.ts",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        "Open / at 1280 px (project staff-1280px)",
+        "Run axe-core via e2e/fixtures/axe.ts"
+      ],
+      "expect": "zero axe violations with impact serious or critical"
+    },
+    {
+      "id": "P-A03",
+      "criterion": "E1-S5 AC1 / F023",
+      "command": "cd e2e && npx playwright test tests/stories/E1-S5.spec.ts",
+      "spec": "e2e/tests/stories/E1-S5.spec.ts",
+      "viewport": {
+        "width": 1280,
+        "height": 800
+      },
+      "steps": [
+        "Open /",
+        "Locate toolbar (mat-toolbar / role=banner or toolbar) and role=main"
+      ],
+      "expect": "toolbar contains text 'TrueLend'; exactly one main landmark (page.getByRole('main') count == 1)"
+    },
+    {
+      "id": "P-A04",
+      "criterion": "E1-S5 AC1 + AC5 (shell usable at 360 px) / NFR-12",
+      "command": "cd e2e && npx playwright test tests/stories/E1-S5.spec.ts",
+      "spec": "e2e/tests/stories/E1-S5.spec.ts",
+      "viewport": {
+        "width": 360,
+        "height": 800
+      },
+      "steps": [
+        "Open / at 360 px",
+        "Evaluate document.documentElement.scrollWidth vs clientWidth",
+        "Locate toolbar title"
+      ],
+      "expect": "no horizontal overflow (scrollWidth <= clientWidth); 'TrueLend' title visible and not clipped"
+    }
+  ],
+  "design_checks": [
+    {
+      "id": "D-A01",
+      "criterion": "E1-S5 description (neutral banking Material theme) / NFR-09",
+      "check": "frontend/src/theme/_truelend-theme.scss defines an Angular Material (M3) theme and is @use'd by frontend/src/styles.scss; shell/toolbar component styles use theme tokens/CSS variables, not hard-coded hex colours",
+      "command": "grep -q 'truelend-theme' frontend/src/styles.scss && ! grep -rnE '#[0-9a-fA-F]{3,8}\\b' frontend/src/app/layout --include=*.scss --include=*.ts --include=*.css",
+      "expect": "theme wired; no hex literals in layout; screenshots consistent with specs/design/mockups (toolbar titled TrueLend, neutral palette)"
+    },
+    {
+      "id": "D-A02",
+      "criterion": "E1-S5 AC5 / NFR-12",
+      "check": "Screenshots of the shell at 360 px and 1280 px: no clipping, visible keyboard focus indicator on toolbar controls (Tab through), adequate contrast",
+      "expect": "design score >= 7 (project-manifest design_score_threshold)"
+    },
+    {
+      "id": "D-A03",
+      "criterion": "E1-S5 BR-15 / folder-structure.md (shared components are presentational)",
+      "check": "Shared components (status-chip, error-alert with role=alert, confirm-dialog, page-header, empty-state, decision-panel, document-checklist, repayment-form) use inputs/outputs only; status-chip shows text, not colour only",
+      "command": "! grep -rnE 'HttpClient|core/api' frontend/src/app/shared/components --include=*.ts --exclude=*.spec.ts && grep -q 'role=\"alert\"' frontend/src/app/shared/components/error-alert.component.ts",
+      "expect": "no HttpClient/api imports in shared/components; error-alert declares role=alert"
+    }
+  ],
+  "architecture_checks": {
+    "files_must_exist": [
+      "backend/pyproject.toml",
+      "backend/uv.lock",
+      "backend/src/__init__.py",
+      "backend/src/types/__init__.py",
+      "backend/src/types/enums.py",
+      "backend/src/types/money.py",
+      "backend/src/types/errors.py",
+      "backend/src/types/state_machine.py",
+      "backend/src/types/pagination.py",
+      "backend/src/types/ports.py",
+      "backend/src/types/views/__init__.py",
+      "backend/tests/conftest.py",
+      "backend/tests/unit/types/test_enums.py",
+      "backend/tests/unit/types/test_money.py",
+      "backend/tests/unit/types/test_state_machine.py",
+      "backend/tests/unit/types/test_errors.py",
+      ".gitlab-ci.yml",
+      "frontend/angular.json",
+      "frontend/package.json",
+      "frontend/tsconfig.json",
+      "frontend/tsconfig.app.json",
+      "frontend/tsconfig.spec.json",
+      "frontend/vitest.config.ts",
+      "frontend/eslint.config.js",
+      "frontend/proxy.conf.json",
+      "frontend/src/main.ts",
+      "frontend/src/index.html",
+      "frontend/src/styles.scss",
+      "frontend/src/theme/_truelend-theme.scss",
+      "frontend/src/environments/environment.ts",
+      "frontend/src/app/app.config.ts",
+      "frontend/src/app/app.routes.ts",
+      "frontend/src/app/app.component.ts",
+      "frontend/src/app/layout/shell/shell.component.ts",
+      "frontend/src/app/layout/toolbar/toolbar.component.ts",
+      "frontend/src/app/core/auth/session.service.ts",
+      "frontend/src/app/core/http/auth.interceptor.ts",
+      "frontend/src/app/core/http/auth.interceptor.spec.ts",
+      "frontend/src/app/core/http/correlation-id.interceptor.ts",
+      "frontend/src/app/core/http/error.interceptor.ts",
+      "frontend/src/app/core/http/api-error.ts",
+      "frontend/src/app/core/models/enums.ts",
+      "frontend/src/app/core/models/common.models.ts",
+      "frontend/src/app/core/models/auth.models.ts",
+      "frontend/src/app/core/models/policy.models.ts",
+      "frontend/src/app/core/models/catalogue.models.ts",
+      "frontend/src/app/core/models/application.models.ts",
+      "frontend/src/app/core/models/loan.models.ts",
+      "frontend/src/app/core/models/operations.models.ts",
+      "frontend/src/app/core/models/admin.models.ts",
+      "frontend/src/app/core/api/auth-api.service.ts",
+      "frontend/src/app/core/api/business-date-api.service.ts",
+      "frontend/src/app/core/api/catalogue-api.service.ts",
+      "frontend/src/app/core/api/policy-api.service.ts",
+      "frontend/src/app/core/api/applications-api.service.ts",
+      "frontend/src/app/core/api/documents-api.service.ts",
+      "frontend/src/app/core/api/underwriting-api.service.ts",
+      "frontend/src/app/core/api/loans-api.service.ts",
+      "frontend/src/app/core/api/operations-api.service.ts",
+      "frontend/src/app/core/api/admin-api.service.ts",
+      "frontend/src/app/shared/pipes/inr-money.pipe.ts",
+      "frontend/src/app/shared/pipes/inr-money.pipe.spec.ts",
+      "frontend/src/app/shared/pipes/mask-pan.pipe.ts",
+      "frontend/src/app/shared/pipes/mask-pan.pipe.spec.ts",
+      "frontend/src/app/shared/pipes/mask-aadhaar.pipe.ts",
+      "frontend/src/app/shared/pipes/mask-aadhaar.pipe.spec.ts",
+      "frontend/src/app/shared/pipes/state-label.pipe.ts",
+      "frontend/src/app/shared/pipes/bucket-label.pipe.ts",
+      "frontend/src/app/shared/components/status-chip.component.ts",
+      "frontend/src/app/shared/components/error-alert.component.ts",
+      "frontend/src/app/shared/components/confirm-dialog.component.ts",
+      "frontend/src/app/shared/components/page-header.component.ts",
+      "frontend/src/app/shared/components/empty-state.component.ts",
+      "frontend/src/app/shared/components/decision-panel.component.ts",
+      "frontend/src/app/shared/components/document-checklist.component.ts",
+      "frontend/src/app/shared/components/repayment-form.component.ts",
+      "frontend/src/app/shared/validators/money.validators.ts",
+      "frontend/src/app/shared/util/decimal-string.ts",
+      "e2e/package.json",
+      "e2e/playwright.config.ts",
+      "e2e/fixtures/axe.ts",
+      "e2e/tests/stories/E1-S5.spec.ts",
+      "frontend/src/app/app.component.spec.ts",
+      "frontend/src/app/core/http/correlation-id.interceptor.spec.ts",
+      "frontend/src/app/core/http/error.interceptor.spec.ts",
+      "frontend/src/app/shared/pipes/state-label.pipe.spec.ts",
+      "frontend/src/app/shared/pipes/bucket-label.pipe.spec.ts",
+      "frontend/src/app/shared/validators/money.validators.spec.ts",
+      "frontend/src/app/shared/util/decimal-string.spec.ts",
+      "frontend/src/app/shared/components/status-chip.component.spec.ts",
+      "frontend/src/app/shared/components/error-alert.component.spec.ts",
+      "frontend/src/app/shared/components/confirm-dialog.component.spec.ts",
+      "frontend/src/app/shared/components/page-header.component.spec.ts",
+      "frontend/src/app/shared/components/empty-state.component.spec.ts",
+      "frontend/src/app/shared/components/decision-panel.component.spec.ts",
+      "frontend/src/app/shared/components/document-checklist.component.spec.ts",
+      "frontend/src/app/shared/components/repayment-form.component.spec.ts"
+    ],
+    "layering_checks": [
+      {
+        "id": "A-A01",
+        "rule": "backend/src/types imports nothing from src.config, src.repository, src.service or src.api (lowest layer)",
+        "command": "! grep -rnE '(from|import) src\\.(config|repository|service|api)\\b' backend/src/types"
+      },
+      {
+        "id": "A-A02",
+        "rule": "Backend first-party imports use the src. prefix (stdlib 'types' module is allowed)",
+        "command": "! grep -rnE '^\\s*(from|import) (config|repository|service|api)\\b|^\\s*from types\\.(enums|money|errors|state_machine|pagination|ports|views)\\b' backend/src backend/tests"
+      },
+      {
+        "id": "A-A03",
+        "rule": "No float money (NFR-01 / BR-13): no float() calls or float annotations in backend/src/types",
+        "command": "! grep -rnE 'float\\(|:\\s*float\\b|->\\s*float\\b' backend/src/types"
+      },
+      {
+        "id": "A-A04",
+        "rule": "Frontend money is string-only: inr-money.pipe.ts, decimal-string.ts and money.validators.ts do not use parseFloat/Number()/toFixed",
+        "command": "! grep -nE 'parseFloat|\\bNumber\\(|toFixed|toLocaleString' frontend/src/app/shared/pipes/inr-money.pipe.ts frontend/src/app/shared/util/decimal-string.ts frontend/src/app/shared/validators/money.validators.ts"
+      },
+      {
+        "id": "A-A05",
+        "rule": "No console.log in production frontend code",
+        "command": "! grep -rnE 'console\\.log' frontend/src --include=*.ts --exclude=*.spec.ts"
+      },
+      {
+        "id": "A-A06",
+        "rule": "TypeScript strict mode enabled",
+        "command": "grep -qE '\"strict\"\\s*:\\s*true' frontend/tsconfig.json"
+      },
+      {
+        "id": "A-A07",
+        "rule": "ESLint bans explicit any (folder-structure.md / CLAUDE.md zero any)",
+        "command": "grep -q 'no-explicit-any' frontend/eslint.config.js && ! grep -rnE ':\\s*any\\b|<any>|as any\\b' frontend/src --include=*.ts --exclude=*.spec.ts"
+      },
+      {
+        "id": "A-A08",
+        "rule": "mypy strict configured (deployment.md quality-gate) and .gitlab-ci.yml created by E1-S1 with backend and frontend lint/typecheck/test jobs; frontend jobs gated by rules: exists: [frontend/package.json]",
+        "command": "grep -qE 'strict\\s*=\\s*true' backend/pyproject.toml && for j in 'backend:lint' 'backend:typecheck' 'backend:test' 'frontend:lint' 'frontend:test'; do grep -q \"$j\" .gitlab-ci.yml || exit 1; done && grep -q 'frontend/package.json' .gitlab-ci.yml"
+      }
+    ],
+    "schema_validation": [
+      {
+        "id": "S-A01",
+        "criterion": "Component-map rule 6 + AMD-001 (frontend models generated from api-contracts.schema.json, incl. PolicyEditorMetadata)",
+        "check": "Every components.schemas entry in specs/design/api-contracts.schema.json (79 incl. PolicyEditorMetadata) has an exported TS interface/type in frontend/src/app/core/models/*.ts with identical property names; enum unions contain every schema member; Money declared as string; no money/rate property typed number",
+        "command": "python3 - <<'EOF'\nimport json,re,glob,sys\nS=json.load(open('specs/design/api-contracts.schema.json'))['components']['schemas']\nsrc='\\n'.join(open(f).read() for f in sorted(glob.glob('frontend/src/app/core/models/*.ts')) if not f.endswith('.spec.ts'))\nMONEY={'#/components/schemas/Money','#/components/schemas/MoneyInput','#/components/schemas/Rate'}\nbad=[]\nfor n,v in S.items():\n    m=re.search(r'export\\s+(?:interface|type)\\s+'+n+r'\\b[^{=]*?(=\\s*\\{|\\{|=)',src)\n    if not m: bad.append('missing type '+n); continue\n    if 'enum' in v:\n        for e in v['enum']:\n            if not re.search(r\"['\\\"]\"+re.escape(e)+r\"['\\\"]\",src): bad.append(n+' missing member '+e)\n    if m.group(1).endswith('{'):\n        end=src.find('\\n}',m.end()); body=src[m.end():end if end>0 else None]\n        for p,pv in (v.get('properties') or {}).items():\n            if not re.search(r'(^|[\\s;{])'+re.escape(p)+r'\\??\\s*:',body): bad.append(n+'.'+p+' missing')\n            elif pv.get('$ref') in MONEY and re.search(r'\\b'+re.escape(p)+r'\\??\\s*:\\s*number\\b',body): bad.append(n+'.'+p+' money typed number')\nif not re.search(r'export\\s+type\\s+Money\\s*=\\s*string\\b',src): bad.append('Money must be declared: export type Money = string')\nprint('\\n'.join(bad) or 'S-A01 OK'); sys.exit(1 if bad else 0)\nEOF",
+        "expect": "prints 'S-A01 OK', exit 0"
+      },
+      {
+        "id": "S-A02",
+        "criterion": "Component-map rule 6 + AMD-001 EP-36",
+        "check": "Exactly 10 core/api/*-api.service.ts clients; every /api/v1 path in api-contracts.schema.json (32, excluding /health) is referenced by a client; policy-api.service.ts calls editor-metadata. Evaluator also spot-checks that return types come from core/models",
+        "command": "python3 - <<'EOF'\nimport json,re,glob,sys\nP=json.load(open('specs/design/api-contracts.schema.json'))['paths']\nfiles=[f for f in glob.glob('frontend/src/app/core/api/*-api.service.ts')]\nsrc='\\n'.join(open(f).read() for f in files)\nbad=[] if len(files)==10 else ['expected 10 *-api.service.ts clients, found %d'%len(files)]\nfor path in P:\n    if path=='/health': continue\n    rest=path[len('/api/v1'):]\n    tail=re.split(r'\\{[^}]+\\}',rest)[-1] or re.split(r'\\{[^}]+\\}',rest)[0].rstrip('/')\n    tail='/'+tail.strip('/').split('/')[-1] if tail.strip('/') else ''\n    if tail and tail not in src: bad.append('no client reference for %s (looked for %r)'%(path,tail))\nif 'editor-metadata' not in open('frontend/src/app/core/api/policy-api.service.ts').read(): bad.append('policy-api.service.ts lacks EP-36 editor-metadata')\nprint('\\n'.join(bad) or 'S-A02 OK'); sys.exit(1 if bad else 0)\nEOF",
+        "expect": "prints 'S-A02 OK', exit 0"
+      },
+      {
+        "id": "S-A03",
+        "criterion": "E1-S1 AC1 / data-models.md 1.1 / folder-structure.md enums.py",
+        "check": "Backend enum values equal the schema enums for Role, ApplicationState, DecisionOutcome, DocumentStatus, Bucket, LoanState, PolicyStatus, FundingSource (hyphenated values NEFT-STUB etc.), PaymentStatus, AuditAction",
+        "command": "cd backend && uv run python - <<'EOF'\nimport json,sys\nimport src.types.enums as E\nS=json.load(open('../specs/design/api-contracts.schema.json'))['components']['schemas']\nbad=[]\nfor n in ['Role','ApplicationState','DecisionOutcome','DocumentStatus','Bucket','LoanState','PolicyStatus','FundingSource','PaymentStatus','AuditAction']:\n    cls=getattr(E,n,None)\n    if cls is None: bad.append('missing enum '+n); continue\n    vals={m.value for m in cls}\n    if vals!=set(S[n]['enum']): bad.append('%s values %s != schema %s'%(n,sorted(vals),sorted(S[n]['enum'])))\nprint('\\n'.join(bad) or 'S-A03 OK'); sys.exit(1 if bad else 0)\nEOF",
+        "expect": "prints 'S-A03 OK', exit 0"
+      }
+    ],
+    "files_must_exist_command": "for f in $(jq -r '.architecture_checks.files_must_exist[]' sprint-contracts/group-A.json); do [ -f \"$f\" ] || { echo MISSING $f; exit 1; }; done"
+  },
+  "exit_criteria": "Every test_check, playwright_check, design_check command and layering/schema check exits 0 with the stated expectations; every files_must_exist path is present; backend src/types coverage >= 80% and frontend line coverage >= 80%; design score >= 7; all 12 features (F001-F005, F023-F029) pass. Any single failure fails the sprint."
+}

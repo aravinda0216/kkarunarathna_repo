@@ -1,0 +1,27 @@
+@use './theme/truelend-theme';
+
+@include truelend-theme.truelend-theme;
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--tl-page-bg);
+  color: var(--mat-sys-on-surface);
+  font: var(--mat-sys-body-medium);
+}
+
+// Visible keyboard focus everywhere (NFR-12).
+:focus-visible {
+  outline: 3px solid var(--tl-focus);
+  outline-offset: 2px;
+}
+
+// Wide tables scroll inside their own container instead of the page (360 px support).
+.table-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+}

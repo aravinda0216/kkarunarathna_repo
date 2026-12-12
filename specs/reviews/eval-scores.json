@@ -1,0 +1,82 @@
+[
+  {
+    "group": "A",
+    "story_id": "E1-S5",
+    "page": "/",
+    "iteration": 1,
+    "timestamp": "2026-12-12T00:00:00Z",
+    "viewports": [
+      1280,
+      375,
+      360
+    ],
+    "scores": {
+      "design_quality": 5,
+      "originality": 3,
+      "craft": 5,
+      "functionality": 4
+    },
+    "weights": {
+      "design_quality": 0.75,
+      "originality": 0.5,
+      "craft": 0.5,
+      "functionality": 1.5
+    },
+    "weighted": 4.23,
+    "threshold": 6,
+    "per_criterion_minimum": 4,
+    "verdict": "FAIL",
+    "failing_criteria": [
+      "weighted_average",
+      "originality"
+    ],
+    "screenshots_dir": "specs/reviews/screenshots/group-A/",
+    "critique": [
+      "BLOCKER (functionality/craft, D-A02, AC5): 'Sign out' mat-button renders #1a1b1f on #005cbb = 2.66:1 contrast (axe color-contrast, serious, signed-in state at 360 and 1280). Cause: Material's '.mat-toolbar .mat-mdc-button-base.mat-unthemed' rule resets --mat-button-text-label-text-color to var(--mat-toolbar-container-text-color, on-surface), overriding the host-level token in toolbar.component.ts. Fix: set --mat-toolbar-container-background-color: var(--mat-sys-primary) and --mat-toolbar-container-text-color: var(--mat-sys-on-primary) on .toolbar (or mat.toolbar-overrides in the theme) instead of background/color; mockup uses an outlined white toolbar button (border rgba(255,255,255,.7)).",
+      "BLOCKER (functionality, D-A02): no visible keyboard focus on 'Sign out' - computed outline is none and the M3 state layer is primary-on-primary (invisible). Fix: include mat.strong-focus-indicators() in the theme, or add '.toolbar :focus-visible { outline: 3px solid var(--mat-sys-on-primary); outline-offset: 2px }' covering buttons (mockup uses amber #ffd08a focus inside the toolbar). Also the global ':focus-visible' outline is var(--mat-sys-primary), which is invisible on any primary surface (skip link sits over the toolbar).",
+      "Design quality / theme fidelity: mockups specify a deep navy primary (#1f4b7a), cool-grey page background (#f4f5f7), Segoe UI/Roboto stack and a brand mark + semibold wordmark. The build uses the stock M3 mat.$azure-palette (#005cbb, brighter consumer blue) with a lavender-tinted surface (#f9f9ff) and a regular-weight text-only title. Derive a custom primary palette around #1f4b7a (mat.$... generated via ng generate @angular/material:theme-color) and set the body/content background to a neutral surface-container token.",
+      "Originality 3: raw Material 3 defaults (azure palette, default typography, default toolbar). Add the mockup's logo SVG next to 'TrueLend', font-weight 600 on the brand, and the mockup's toolbar shadow (shadow-1) to separate toolbar from content.",
+      "Craft: role label uses --mat-sys-label-small (11px) - too small for primary identity info; use label-medium (12-14px) with ~0.9 opacity as in mockup. Brand uses title-large weight 400; mockup is 1.25rem/600. Content padding 16px at all widths; mockup uses 24px desktop / 16px x 12px below 720px.",
+      "Positives: no horizontal overflow at 360/375/1280; long display names ellipsize correctly; skip link appears on first Tab and targets #main-content; brand link has a clear 3px white focus ring; single <main> landmark; colours flow through --mat-sys tokens (no hex literals); signed-out shell has zero axe violations."
+    ]
+  },
+  {
+    "group": "A",
+    "story_id": "E1-S5",
+    "page": "/",
+    "iteration": 2,
+    "timestamp": "2026-12-12T00:00:00Z",
+    "viewports": [
+      1280,
+      375
+    ],
+    "scores": {
+      "design_quality": 7,
+      "originality": 5,
+      "craft": 7,
+      "functionality": 8
+    },
+    "weights": {
+      "design_quality": 0.75,
+      "originality": 0.5,
+      "craft": 0.5,
+      "functionality": 1.5
+    },
+    "weighted": 7.15,
+    "threshold": 6,
+    "per_criterion_minimum": 4,
+    "verdict": "PASS",
+    "failing_criteria": [],
+    "also_clears_manifest_threshold_7": true,
+    "screenshots_dir": "specs/reviews/screenshots/group-A/iter-2/",
+    "axe": "0 violations (wcag2a/aa, wcag21a/aa) at 375 and 1280, signed-in and signed-out",
+    "critique": [
+      "RESOLVED: Sign out is now an outlined white button (#fff on #1f4b7a, border rgba(255,255,255,.7)); axe color-contrast passes in signed-in state.",
+      "RESOLVED: Keyboard focus on brand and Sign out is a 3px #ffd08a amber outline with 2px offset; skip link uses a white chip with a 3px #c25e00 outline. Tab order is skip link, brand, Sign out.",
+      "RESOLVED: Theme matches mockup: toolbar #1f4b7a, body #f4f5f7, bank logo mark plus 20px/600 wordmark, subtle toolbar shadow, main padding 24px desktop and 16px 12px mobile, toolbar 64px/56px.",
+      "Minor (craft): identity-role 'Underwriter' is 12px/500 at full white, so it differs from the 14px/500 name only by size. Drop it to weight 400 with opacity ~0.85 to get a clearer secondary tier, as the mockup does.",
+      "Minor (originality 5): visually faithful to the mockup, but the shell is still a stock mat-toolbar plus outlined button. Distinctiveness will come from feature screens. Optionally add a role chip or avatar initials to the identity block.",
+      "Minor: body font-family resolves to 'Roboto' only. The mockup stack is 'Segoe UI', Roboto, sans-serif. Add a fallback stack so a failed Roboto load does not fall back to the browser serif default."
+    ]
+  }
+]

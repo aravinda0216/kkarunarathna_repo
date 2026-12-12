@@ -1,0 +1,51 @@
+@use '@angular/material' as mat;
+
+// Neutral banking theme: Material 3, blue primary on cool-neutral surfaces. System tokens
+// (--mat-sys-*) carry every colour, so components never hard-code colour literals.
+// Palette generated around the brand navy #1f4b7a (tone 40), matching the design mockups.
+$truelend-primary: (
+  0: #000000,
+  10: #001b3c,
+  20: #0b3258,
+  25: #123c66,
+  30: #163a5f,
+  35: #1a4270,
+  40: #1f4b7a,
+  50: #3c6495,
+  60: #5a7fb0,
+  70: #7a9ccc,
+  80: #a2c0e8,
+  90: #d3e4ff,
+  95: #eaf1ff,
+  98: #f8f9ff,
+  99: #fdfcff,
+  100: #ffffff,
+);
+
+@mixin truelend-theme {
+  html {
+    color-scheme: light;
+    @include mat.theme(
+      (
+        color: (
+          theme-type: light,
+          primary: $truelend-primary,
+          tertiary: mat.$blue-palette,
+        ),
+        typography: Roboto,
+        density: 0,
+      )
+    );
+  }
+
+  :root {
+    // Neutral cool-grey page background from the mockups.
+    --mat-sys-surface: #ffffff;
+    --mat-sys-background: #f4f5f7;
+    --tl-page-bg: #f4f5f7;
+    --tl-focus: #c25e00;
+    --tl-focus-on-primary: #ffd08a;
+    --tl-success: var(--mat-sys-tertiary);
+    --tl-warning: var(--mat-sys-secondary);
+  }
+}
