@@ -399,7 +399,7 @@ Example (100000.00 @ 12.00% x 12, instalment 1): `{"instalment_no": 1, "due_date
 | `created_at` | DATETIME | NOT NULL |
 
 Indexes: `ix_ipy_instalment (instalment_id)`, `ix_ipy_repayment (repayment_id)`.
-An instalment is **settled** when `sum(interest_paid) >= interest` and `sum(principal_paid) >= principal`; otherwise it is **unpaid** (E7-S2 AC3).
+An instalment is **settled** when `sum(interest_paid) >= interest` and `sum(principal_paid) >= principal`; otherwise it is **unpaid** (E7-S2 AC3). The check is per component: an overpaid component never covers a shortfall in the other (AMD-002). Every "unpaid instalment" in this document and the stories uses this rule.
 
 ### 3.17 `disbursements` (IO)
 
@@ -687,7 +687,7 @@ Queue/document scenarios happen in the last 8 days: AUTO_REJECTED apps submitted
 
 | Name | Definition | Defined in |
 |---|---|---|
-| `dpd(loan, d)` | `d - due_date` of the oldest unpaid instalment with `due_date < d`; 0 if none | `service/delinquency_service.py` |
+| `dpd(loan, d)` | `d - due_date` of the oldest unpaid (not settled, 3.16) instalment with `due_date < d`; 0 if none | `service/delinquency_service.py` |
 | `bucket_for(dpd)` | 0 -> CURRENT; 1-30 -> DPD_30; 31-60 -> DPD_60; 61-90 -> DPD_90; > 90 -> NPA | same |
 | `outstanding_interest` | sum of `interest - interest_paid` over instalments with `due_date <= d` | `service/repayment_service.py` |
 | `total_overdue` | sum of unpaid principal + interest over instalments with `due_date < d` | `service/loan_query_service.py`, portfolio |

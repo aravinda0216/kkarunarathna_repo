@@ -82,7 +82,7 @@ External stubs live in the Repository layer because BRD §10 puts integrations "
 | `document_service.py` | Upload stub, verify, reject; auto `DOCS_VERIFIED`; re-upload resume | `DocumentRepository`, `DocumentStorePort`, state service, audit |
 | `underwriting_service.py` | Queue, `request_reupload`, `reject_application` | repositories, state service, policy, audit |
 | `emi_calculator.py` | Pure Decimal `emi()` and `build_schedule()` (E7-S1) | types only |
-| `loan_figures.py` | Pure schedule-progress math shared by loan queries, repayment, delinquency and portfolio: `is_settled`, `outstanding_interest`, `total_overdue`, `next_due_date`, `oldest_overdue_due_date` (E7-S1) | types only |
+| `loan_figures.py` | Pure schedule-progress math shared by loan queries, repayment, delinquency and portfolio: `is_settled` (component-wise, data-models 3.16 / AMD-002), `outstanding_interest`, `total_overdue`, `next_due_date`, `oldest_overdue_due_date` (E7-S1) | types only |
 | `loan_service.py` | `approve()` -> loan + schedule + decision (E7-S3) | calculator, clock, policy, repositories, audit |
 | `loan_query_service.py` | Loan summary/detail, schedule view with payment progress, `next_due_date`, `total_overdue`, `payoff_amount` | repositories, clock |
 | `disbursement_service.py` | Single full release (E8-S2) | `DisbursementRailPort`, repositories, state service, audit |
@@ -215,7 +215,7 @@ Details and exact tables are in `data-models.md` §5-6.
 - **Decision (BR-06):** hard-rule failure or score < reject cut-off -> AUTO_REJECT; else score >= approve cut-off -> AUTO_APPROVE; else MANUAL_REVIEW. Reason codes always non-empty and from the pinned version.
 - **EMI (BR-09):** `r = annual_rate / 1200`; `emi = P*r*(1+r)^n / ((1+r)^n - 1)` in `Decimal` (context precision 28), `ROUND_HALF_UP` to 2 dp; per-instalment interest = round(opening x r); final instalment principal = remaining balance (absorbs rounding). Due dates = approval date + k calendar months, clamped to month end.
 - **Allocation (BR-12):** due interest (oldest first) -> due principal -> next not-yet-due instalment (interest then principal) -> excess as principal on later instalments.
-- **DPD/bucket (BR-13):** oldest unpaid instalment with `due_date < business_date`; CURRENT 0, DPD_30 1-30, DPD_60 31-60, DPD_90 61-90, NPA > 90.
+- **DPD/bucket (BR-13):** oldest unpaid (not settled, data-models 3.16) instalment with `due_date < business_date`; CURRENT 0, DPD_30 1-30, DPD_60 31-60, DPD_90 61-90, NPA > 90.
 
 ---
 
