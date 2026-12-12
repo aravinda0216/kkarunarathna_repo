@@ -1,11 +1,15 @@
 """PAN / Aadhaar masking and PII scrubbing (NFR-03, SM-08)."""
 
+import math
 import re
+from decimal import Decimal
 from typing import Any
 
 PAN_PATTERN = re.compile(r"[A-Z]{5}[0-9]{4}[A-Z]")
-AADHAAR_PATTERN = re.compile(r"(?<!\d)\d{4} ?\d{4} ?\d{4}(?!\d)")
+_PAN_ANY_CASE = re.compile(r"[A-Za-z]{5}[0-9]{4}[A-Za-z]")
+AADHAAR_PATTERN = re.compile(r"(?<!\d)\d{4}[ -]?\d{4}[ -]?\d{4}(?!\d)")
 DROPPED_KEYS = frozenset({"pan", "aadhaar", "file_content"})
+UNPRINTABLE = "<unprintable>"
 
 
 def mask_pan(pan: str) -> str:
@@ -17,7 +21,7 @@ def mask_pan(pan: str) -> str:
 
 def mask_aadhaar(aadhaar: str) -> str:
     """'123456789012' -> 'XXXX XXXX 9012'."""
-    digits = aadhaar.replace(" ", "")
+    digits = aadhaar.replace(" ", "").replace("-", "")
     if len(digits) != 12 or not digits.isdigit():
         raise ValueError("Not a valid Aadhaar number")
     return f"XXXX XXXX {digits[8:]}"
@@ -25,23 +29,50 @@ def mask_aadhaar(aadhaar: str) -> str:
 
 def redact_text(text: str) -> str:
     """Replace every PAN / Aadhaar match in free text with its masked form."""
-    text = PAN_PATTERN.sub(lambda m: mask_pan(m.group()), text)
+    text = _PAN_ANY_CASE.sub(lambda m: mask_pan(m.group().upper()), text)
     return AADHAAR_PATTERN.sub(lambda m: mask_aadhaar(m.group()), text)
 
 
-def _stringify(value: Any) -> str | None:
-    """str() that never raises; None when the value cannot be rendered."""
+def stringify(value: Any) -> str:
+    """str() that never raises; '<unprintable>' when the value cannot be rendered."""
     try:
         return str(value)
     except Exception:
-        return None
+        return UNPRINTABLE
+
+
+def _non_finite(value: Any) -> str | None:
+    """JSON-safe name for NaN / +-Infinity floats and Decimals, else None."""
+    if isinstance(value, float) and not math.isfinite(value):
+        return "NaN" if math.isnan(value) else ("Infinity" if value > 0 else "-Infinity")
+    if isinstance(value, Decimal) and not value.is_finite():
+        return "NaN" if value.is_nan() else ("Infinity" if value > 0 else "-Infinity")
+    return None
+
+
+def _mask_key(key: Any) -> Any:
+    """Dict keys: str and plain int stay JSON-encodable; anything else becomes a masked str."""
+    if isinstance(key, str):
+        return redact_text(key)
+    if type(key) is int:
+        return _mask_scalar(key)
+    return redact_text(_non_finite(key) or stringify(key))
 
 
 def _mask_scalar(value: Any) -> Any:
     """Redact any non-container value via its text form; keep it unchanged if clean."""
-    text = _stringify(value)
-    if text is None:
-        return "<unprintable>"
+    non_finite = _non_finite(value)
+    if non_finite is not None:
+        return non_finite
+    # int/float subclasses are serialised by json via int.__repr__/float.__repr__, not __str__.
+    if isinstance(value, int):
+        text = int.__repr__(value)
+    elif isinstance(value, float):
+        text = float.__repr__(value)
+    else:
+        text = stringify(value)
+    if text == UNPRINTABLE:
+        return UNPRINTABLE
     redacted = redact_text(text)
     return value if redacted == text else redacted
 
@@ -58,12 +89,11 @@ def _mask(value: Any, path: frozenset[int]) -> Any:
             return "<recursive>"
         path = path | {id(value)}
         if isinstance(value, dict):
+            masked = {_mask_key(key): item for key, item in value.items()}
             return {
-                _mask_scalar(key) if not isinstance(key, str) else redact_text(key): _mask(
-                    item, path
-                )
-                for key, item in value.items()
-                if str(key).lower() not in DROPPED_KEYS
+                key: _mask(item, path)
+                for key, item in masked.items()
+                if stringify(key).lower() not in DROPPED_KEYS
             }
         return [_mask(item, path) for item in value]
     return _mask_scalar(value)
@@ -77,4 +107,7 @@ def mask_pii(value: Any) -> Any:
     is judged by its str() form and returned unchanged only when that text is clean,
     so legitimate numbers stay numeric. Never raises.
     """
-    return _mask(value, frozenset())
+    try:
+        return _mask(value, frozenset())
+    except RecursionError:
+        return "<too deep>"

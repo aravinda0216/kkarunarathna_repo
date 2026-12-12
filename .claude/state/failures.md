@@ -47,3 +47,12 @@
   - Fix: Inverted the default: only None/bool pass through; every other scalar is str()-scanned and replaced only if it contained PII; containers recurse with cycle guard ("<recursive>"); str() failures become "<unprintable>".
   - Result: PASS — 60 adversarial probe cases, zero raw PII, valid JSON, numbers stay numeric.
 - **Pattern:** Allowlisting types as "safe" for redaction is the weak point; redaction must be default-deny. First test_failure entry — extract a rule if this category recurs.
+
+## Group B — Follow-up hardening (user-requested, not a gate failure)
+- **Date:** 2026-12-12T19:06:10Z
+- **Category:** test_failure (PII / log safety advisories from Group B evaluation)
+- **Story:** E1-S2
+- **Issues closed:** hyphenated/spaced Aadhaar and lower/mixed-case PAN not masked; NaN/Infinity emitted as non-RFC JSON; non-JSON-encodable dict keys dropped the record; key whose str() raises made the log call raise; int subclass with misleading __str__ leaked a raw Aadhaar as a JSON number (found by probe).
+- **Fix:** Separator-tolerant Aadhaar regex with digit-run boundaries; case-insensitive PAN match; NaN/Infinity -> strings with json.dumps(allow_nan=False); non-str keys coerced to masked strings; stringify() fallback "<unprintable>"; int/float scanned via their repr (what json emits); last-resort fallback line in JsonFormatter.
+- **Result:** 333 tests, 100% coverage; 74 probe lines strict-JSON valid, zero raw PII, no "Logging error".
+- **Pattern:** Second PII/log-safety issue in E1-S2 masking. Lesson reinforced: scan exactly what the serializer emits (repr for numbers, rendered keys), default-deny.

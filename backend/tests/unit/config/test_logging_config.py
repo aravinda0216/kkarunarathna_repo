@@ -168,3 +168,99 @@ def test_float_decimal_and_cyclic_extras_are_masked_through_handler(
     assert lines[3]["cl"] == ["<recursive>"]
     assert lines[4]["rate"] == 13.5
     assert lines[4]["n"] == 120
+
+
+def _strict_loads(line: str) -> dict[str, object]:
+    def _reject(name: str) -> object:
+        raise AssertionError(f"non-standard JSON constant {name}")
+
+    parsed = json.loads(line, parse_constant=_reject)
+    assert isinstance(parsed, dict)
+    return parsed
+
+
+class _BadStr:
+    def __str__(self) -> str:
+        raise RuntimeError("no str")
+
+
+class _BadKey(_BadStr):
+    def __hash__(self) -> int:
+        return 1
+
+    def __eq__(self, other: object) -> bool:
+        return self is other
+
+
+def test_hardened_inputs_never_drop_or_break_records(
+    root_restored: logging.Logger, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from decimal import Decimal
+
+    configure_logging(Settings(log_level="INFO"))
+    log = logging.getLogger("truelend.hard")
+    deep: list[object] = []
+    for _ in range(3000):
+        deep = [deep]
+    cases: list[dict[str, object]] = [
+        {"v": float("nan")},
+        {"v": [float("inf"), float("-inf")]},
+        {"v": Decimal("NaN"), "w": Decimal("-Infinity")},
+        {"m": {float("nan"): 1}},
+        {"m": {Decimal("1.5"): 1, (1, 2): 2, object(): 3}},
+        {"m": {_BadKey(): _BadStr()}},
+        {"v": _BadStr()},
+        {"m": {"a": {1234567890123: [1234 - 1]}}},
+        {"deep": deep},
+        {"a": "1234-5678-9012", "b": "1234 5678 9012", "c": "abcde1234f", "d": "AbCdE1234F"},
+        {"m": {"abcde1234f": 1, "1234-5678-9012": 2}},
+    ]
+    for i, extra in enumerate(cases):
+        log.info("case %d", i, extra=extra)
+    log.info("pct %s %s", "abcde1234f", "1234-5678-9012")
+    captured = capsys.readouterr()
+    assert "Logging error" not in captured.err
+    lines = [line for line in captured.out.splitlines() if line.strip()]
+    assert len(lines) == len(cases) + 1
+    recs = [_strict_loads(line) for line in lines]
+    assert recs[0]["v"] == "NaN"
+    assert recs[1]["v"] == ["Infinity", "-Infinity"]
+    assert recs[2]["v"] == "NaN"
+    assert recs[2]["w"] == "-Infinity"
+    assert recs[3]["m"] == {"NaN": 1}
+    assert "1.5" in recs[4]["m"]  # type: ignore[operator]
+    assert recs[5]["m"] == {"<unprintable>": "<unprintable>"}
+    assert recs[6]["v"] == "<unprintable>"
+    assert recs[10]["m"] == {"XXXXX1234X": 1, "XXXX XXXX 9012": 2}
+    assert recs[-1]["message"] == "pct XXXXX1234X XXXX XXXX 9012"
+    for secret in ("abcde1234f", "AbCdE1234F", "1234-5678-9012", "1234 5678 9012"):
+        assert secret not in captured.out
+
+
+def test_unformattable_message_arg_does_not_raise() -> None:
+    rec = logging.LogRecord("n", logging.INFO, "p", 1, "arg %s", (_BadStr(),), None)
+    assert PiiRedactionFilter().filter(rec) is True
+    assert _strict_loads(JsonFormatter().format(rec))["message"] == "arg %s"
+    bare = logging.LogRecord("n", logging.INFO, "p", 1, "arg %s", (_BadStr(),), None)
+    assert _strict_loads(JsonFormatter().format(bare))["message"] == "arg %s"
+
+
+def test_clean_unknown_object_is_stringified_via_default() -> None:
+    from datetime import date
+
+    rec = logging.LogRecord("n", logging.INFO, "p", 1, "m", None, None)
+    rec.__dict__["d"] = date(2027, 1, 31)
+    assert _strict_loads(JsonFormatter().format(rec))["d"] == "2027-01-31"
+
+
+def test_formatter_fallback_when_rendering_fails(monkeypatch: pytest.MonkeyPatch) -> None:
+    import src.config.logging_config as lc
+
+    def boom(_value: object) -> object:
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(lc, "mask_pii", boom)
+    rec = logging.LogRecord("n", logging.INFO, "p", 1, "id ABCDE1234F", None, None)
+    data = _strict_loads(JsonFormatter().format(rec))
+    assert data["message"] == "id XXXXX1234X"
+    assert data["error"] == "log_render_failed"

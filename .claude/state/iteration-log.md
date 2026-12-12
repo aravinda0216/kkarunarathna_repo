@@ -62,3 +62,13 @@ Execution note: Settings is a plain Pydantic model reading os.environ (no pydant
 - **Learned Rules Applied:** []
 - **New dependencies:** hypothesis (dev) + sortedcontainers (transitive)
 - **Advisories (non-blocking, revisit):** dict key whose __str__ raises makes log call raise (masking.py str(key).lower()); non-JSON-encodable clean dict key (e.g. Decimal) drops the record; NaN/Infinity rendered as non-RFC JSON; hyphenated Aadhaar and lowercase PAN not redacted (outside AC pattern).
+
+## Group B — Follow-up: PII masking and JSON log safety hardening
+- **Date:** 2026-12-12T19:06:10Z
+- **Status:** PASS
+- **Stories:** [E1-S2]
+- **Mode:** full (user-requested follow-up)
+- **Summary:** Closed all four Group B logging advisories (Aadhaar separators, case-insensitive PAN, NaN/Infinity strict JSON, unencodable/unprintable keys) plus an int-subclass repr leak found by probe. TDD regression tests through the real configure_logging() handler with strict JSON parsing.
+- **Checks:** all 22 group-B test checks re-run and passing; 3 PII probes (74 lines) clean
+- **Coverage:** backend 100% (333 tests) (baseline: 100%)
+- **Learned Rules Applied:** []

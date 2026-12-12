@@ -138,3 +138,106 @@ class _Unprintable:
 
 def test_mask_pii_unprintable_object_never_raises() -> None:
     assert mask_pii(_Unprintable()) == "<unprintable>"
+
+
+@pytest.mark.parametrize(
+    "raw",
+    ["1234-5678-9012", "1234 5678 9012", "123456789012", "1234-5678 9012"],
+)
+def test_redact_text_aadhaar_separator_variants(raw: str) -> None:
+    assert redact_text(f"id {raw}.") == "id XXXX XXXX 9012."
+    assert mask_aadhaar(raw) == "XXXX XXXX 9012"
+    assert mask_pii({raw: raw}) == {"XXXX XXXX 9012": "XXXX XXXX 9012"}
+
+
+@pytest.mark.parametrize("raw", ["abcde1234f", "AbCdE1234F", "ABCDE1234f"])
+def test_redact_text_pan_any_case(raw: str) -> None:
+    assert redact_text(f"pan {raw}") == "pan XXXXX1234X"
+    assert mask_pii({raw: [raw]}) == {"XXXXX1234X": ["XXXXX1234X"]}
+
+
+def test_redact_text_keeps_non_aadhaar_digit_runs() -> None:
+    for text in ("1234-5678-90123", "11234-5678-9012", "2024-01-15", "12345678901", "1234-5678"):
+        assert redact_text(text) == text
+
+
+@pytest.mark.parametrize(
+    ("value", "expected"),
+    [
+        (float("nan"), "NaN"),
+        (float("inf"), "Infinity"),
+        (float("-inf"), "-Infinity"),
+        (Decimal("NaN"), "NaN"),
+        (Decimal("Infinity"), "Infinity"),
+        (Decimal("-Infinity"), "-Infinity"),
+    ],
+)
+def test_mask_pii_non_finite_numbers_become_strings(value: object, expected: str) -> None:
+    assert mask_pii(value) == expected
+    assert mask_pii({"k": [value]}) == {"k": [expected]}
+    assert mask_pii({value: 1}) == {expected: 1}
+
+
+def test_mask_pii_signaling_nan_value() -> None:
+    assert mask_pii(Decimal("sNaN")) == "NaN"
+    assert mask_pii([Decimal("-sNaN")]) == ["NaN"]
+
+
+class _Key:
+    def __str__(self) -> str:
+        return "key ABCDE1234F"
+
+
+def test_mask_pii_non_str_keys_become_masked_strings() -> None:
+    assert mask_pii({(1, "a"): 1}) == {"(1, 'a')": 1}
+    assert mask_pii({Decimal("1.5"): 1}) == {"1.5": 1}
+    assert mask_pii({_Key(): 1}) == {"key XXXXX1234X": 1}
+    assert mask_pii({(123456789012,): 1}) == {"(XXXX XXXX 9012,)": 1}
+    assert mask_pii({1.5: 1}) == {"1.5": 1}
+    assert mask_pii({True: 1}) == {"True": 1}
+    assert mask_pii({None: 1}) == {"None": 1}
+
+
+class _BadKey:
+    def __hash__(self) -> int:
+        return 1
+
+    def __eq__(self, other: object) -> bool:
+        return self is other
+
+    def __str__(self) -> str:
+        raise RuntimeError("no str")
+
+
+def test_mask_pii_unprintable_key_and_value() -> None:
+    assert mask_pii({_BadKey(): _Unprintable()}) == {"<unprintable>": "<unprintable>"}
+
+
+def test_mask_pii_non_str_key_named_pan_is_dropped() -> None:
+    class _PanKey:
+        def __str__(self) -> str:
+            return "PAN"
+
+    assert mask_pii({_PanKey(): "x", "ok": 1}) == {"ok": 1}
+
+
+def test_mask_pii_too_deep_does_not_raise() -> None:
+    deep: list[object] = []
+    for _ in range(5000):
+        deep = [deep]
+    assert mask_pii(deep) == "<too deep>"
+
+
+def test_mask_pii_numeric_subclass_with_misleading_str() -> None:
+    class _IntSub(int):
+        def __str__(self) -> str:
+            return "clean"
+
+    class _FloatSub(float):
+        def __str__(self) -> str:
+            return "clean"
+
+    assert mask_pii(_IntSub(123456789012)) == "XXXX XXXX 9012"
+    assert mask_pii(_FloatSub(123456789012.0)) == "XXXX XXXX 9012.0"
+    kept = _IntSub(5)
+    assert mask_pii(kept) is kept
