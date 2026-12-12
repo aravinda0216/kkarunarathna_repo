@@ -128,3 +128,38 @@ def test_each_call_yields_a_distinct_session(
     assert next(first) is not next(second)
     first.close()
     second.close()
+
+
+@pytest.mark.parametrize(
+    "table",
+    ["audit_log", "application_state_history", "decisions", "instalments", "instalment_payments"],
+)
+@pytest.mark.parametrize(
+    "verb", ["UPDATE {t} SET id = id", "delete from {t}", "UPDATE OR REPLACE {t} SET id = id"]
+)
+def test_mutation_of_an_append_only_table_is_refused_even_when_it_is_empty(
+    table: str, verb: str
+) -> None:
+    from sqlalchemy import text
+    from sqlalchemy.exc import DatabaseError
+
+    from src.repository import database
+
+    test_engine = database.create_shared_engine()
+    database.init_database(test_engine)
+    with test_engine.connect() as connection, pytest.raises(DatabaseError, match="append-only"):
+        connection.execute(text(verb.format(t=table)))
+    test_engine.dispose()
+
+
+def test_other_statements_are_not_refused() -> None:
+    from sqlalchemy import text
+
+    from src.repository import database
+
+    test_engine = database.create_shared_engine()
+    database.init_database(test_engine)
+    with test_engine.begin() as connection:
+        connection.execute(text("UPDATE users SET display_name = display_name"))
+        connection.execute(text("SELECT * FROM audit_log"))
+    test_engine.dispose()

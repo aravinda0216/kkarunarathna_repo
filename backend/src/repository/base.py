@@ -3,10 +3,11 @@
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import Dialect, Numeric
-from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy import Connection, Dialect, Numeric, event
+from sqlalchemy.orm import DeclarativeBase, Mapper
 from sqlalchemy.types import TypeDecorator
 
+from src.types.errors import AppendOnlyViolationError
 from src.types.money import Money
 
 
@@ -29,3 +30,27 @@ class MoneyColumn(TypeDecorator[Decimal]):
         if value is None:
             return None
         return Money(value if isinstance(value, Decimal) else str(value))
+
+
+class AppendOnlyMixin:
+    """ORM layer 2 of the append-only guarantee (system-design 7.2).
+
+    Mapper events call the two guard hooks before any UPDATE or DELETE is emitted. By
+    default both refuse; a subclass that permits a narrow update overrides `_guard_update`.
+    """
+
+    def _guard_update(self) -> None:
+        raise AppendOnlyViolationError(f"{type(self).__name__} rows are append-only")
+
+    def _guard_delete(self) -> None:
+        raise AppendOnlyViolationError(f"{type(self).__name__} rows cannot be deleted")
+
+
+@event.listens_for(AppendOnlyMixin, "before_update", propagate=True)
+def _before_update(_mapper: Mapper[Any], _connection: Connection, target: AppendOnlyMixin) -> None:
+    target._guard_update()
+
+
+@event.listens_for(AppendOnlyMixin, "before_delete", propagate=True)
+def _before_delete(_mapper: Mapper[Any], _connection: Connection, target: AppendOnlyMixin) -> None:
+    target._guard_delete()

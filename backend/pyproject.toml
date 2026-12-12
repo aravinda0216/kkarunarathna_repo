@@ -5,12 +5,15 @@ description = "TrueLend loan origination and servicing backend"
 requires-python = ">=3.12"
 dependencies = [
     "alembic>=1.20.1",
+    "fastapi>=0.168.0",
     "pydantic>=2.9",
     "sqlalchemy>=2.0",
+    "uvicorn>=0.56.0",
 ]
 
 [dependency-groups]
 dev = [
+    "httpx>=0.29.0",
     "hypothesis>=6.173.2",
     "mypy>=1.13",
     "pytest>=8.3",

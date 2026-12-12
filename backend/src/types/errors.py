@@ -39,3 +39,10 @@ class ValidationError(DomainError):
 class InvalidStateTransitionError(DomainError):
     code = "INVALID_STATE"
     default_message = "Invalid state transition"
+
+
+class AppendOnlyViolationError(DomainError):
+    """An ORM update or delete was attempted on an append-only row (data-models.md section 1)."""
+
+    code = "APPEND_ONLY_VIOLATION"
+    default_message = "Append-only record cannot be modified"

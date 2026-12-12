@@ -72,6 +72,23 @@ class JsonFormatter(logging.Formatter):
             return json.dumps(base, default=_default, allow_nan=False)
 
 
+def _route_server_loggers() -> None:
+    """Send uvicorn's lifecycle records through the root JSON handler; mute its access log.
+
+    uvicorn installs plain-text handlers on its own loggers, which would bypass redaction
+    and strict JSON. The access log prints the raw query string, so request logging is done
+    by the API middleware (method, route template, status, duration) instead.
+    """
+    for name in ("uvicorn", "uvicorn.error"):
+        server_logger = logging.getLogger(name)
+        server_logger.handlers.clear()
+        server_logger.propagate = True
+    access_logger = logging.getLogger("uvicorn.access")
+    access_logger.handlers.clear()
+    access_logger.propagate = False
+    access_logger.disabled = True
+
+
 def configure_logging(settings: Settings | None = None) -> None:
     """Install one JSON stdout handler (with PII filter) on the root logger."""
     settings = settings or Settings()
@@ -84,3 +101,4 @@ def configure_logging(settings: Settings | None = None) -> None:
     handler.addFilter(PiiRedactionFilter())
     root.addHandler(handler)
     root.setLevel(settings.log_level)
+    _route_server_loggers()

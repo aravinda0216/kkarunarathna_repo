@@ -1,73 +1,63 @@
-# Evaluator Report: Group C (E1-S3, E5-S3), re-evaluation after self-heal attempt 1
+# Evaluator Report — Group D
 
-- Date: 2026-12-12T20:18:02Z
-- Branch: feat/truelend-v1
-- Verification mode: backend-only group. No API or Playwright checks are in the contract, so every check is a contract command or a probe.
-- Prior failure: EVAL-AO-01 (specs/reviews/eval-failures-005.json). INSERT OR REPLACE and REPLACE INTO got past the append-only triggers because PRAGMA recursive_triggers was off.
-- Fix under test: `_configure_connection` connect listener in backend/src/repository/database.py sets `foreign_keys=ON` and `recursive_triggers=ON`.
+- **Contract:** sprint-contracts/group-D.json (final)
+- **Branch / HEAD:** feat/truelend-v1 @ 8127f18 (AMD-002), evaluated working tree
+- **Mode:** local; backend at http://localhost:8000 (orchestrator-managed); API-D09 used its own :8011 server and released it
+- **Evaluated:** 2026-12-12T23:38:58Z
+- **Verdict:** PASS (33/33 features)
 
-## Verdict: PASS
-
-## 1. Contract commands (sprint-contracts/group-C.json, run exactly as written)
+## Gate 4: architecture and schema
 
 | Check | Result |
 |---|---|
-| files_must_exist | all present |
-| T-C01..T-C18 | all RC 0 |
-| T-C19 | RC 0, 333 passed |
-| T-C20 | RC 0, 444 passed, 100.00% line+branch (703 stmts, 132 branches), all 7 new modules measured |
-| T-C21 | RC 0, mypy: no issues in 33 source files |
-| T-C22 | RC 0, Rule 1: 25 strict-JSON lines, no raw PAN/Aadhaar |
-| A-C01..A-C14 | all RC 0 |
-| S-C01 | RC 0, 19 tables, 23 named indexes match data-models section 3 |
-| S-C02 | RC 0, append-only triggers and policy transition rules enforced |
-| S-C03 | RC 0, fixture equals data-models 4.1 |
+| files_must_exist (77) | 77/77 present |
+| A-D01..A-D16 | all exit 0 |
+| S-D01 (18 tables ORM/spec/DB parity, drift 0) | exit 0 |
+| S-D02 (6 append-only models, mixin + triggers) | exit 0 |
+| S-D03 (10 view models vs api-contracts) | exit 0 |
 
-## 2. Append-only adversarial probes
+## Gate 5: API and test checks
 
-I ran these on the shared engine through both its raw DBAPI connection and SessionLocal. Foreign keys and CHECK constraints were deliberately switched off, so only the triggers stood in the way. Pragmas on the shared connection were fk=1 and recursive_triggers=1.
-
-For each of the 6 tables (policy_versions, application_state_history, decisions, instalments, instalment_payments, audit_log):
-
-- **Aborted with `append-only`, existing rows unchanged:**
-  - UPDATE, DELETE, DELETE ... RETURNING
-  - UPSERT ON CONFLICT DO UPDATE
-  - INSERT OR REPLACE, REPLACE INTO
-  - UPDATE OR REPLACE that collides on the PK
-  - UPDATE OR IGNORE, UPDATE OR FAIL, UPDATE OR ROLLBACK
-- **Secondary unique indexes** (uq_policy_versions_one_active, uq_instalments_loan_no): INSERT OR REPLACE with a new PK and UPDATE OR REPLACE both aborted with `append-only`.
-- **INSERT OR IGNORE / ON CONFLICT DO NOTHING on a duplicate:** silently does nothing and the existing row is unchanged. This is not a breach because nothing appended is changed or removed.
-- **INSERT OR FAIL on a duplicate:** fails with a UNIQUE constraint error.
-- **Existing rows changed in any case: 0.**
-
-policy_versions transitions:
-- Blocked: SUPERSEDED->ACTIVE, a second ACTIVE insert (unique index), supersede plus a field edit, ACTIVE->ACTIVE no-op update, REPLACE of v1, and REPLACE of v2 back to ACTIVE.
-- Allowed, as specified: ACTIVE->SUPERSEDED.
-
-The replace_probe.py and replace2.py cases from failure 005 now abort with `append-only`.
-
-Other connection paths:
-- A plain `sqlite3.connect(':memory:')` gets a separate private database and cannot see the app tables.
-- A fresh `create_shared_engine()` connection has fk=1 and recursive_triggers=1.
-- Nothing in src/ runs PRAGMA, uses raw_connection or OR REPLACE, or creates another engine. The only `on_conflict_do_update` is in ids.py, on id_sequences, which is not an append-only table.
-
-Residual risk, not treated as a defect: code that can run arbitrary SQL can still issue `PRAGMA recursive_triggers=OFF` on the StaticPool connection, and the setting would last for the whole process. The listener only runs on connect. This needs the same level of access as DROP TRIGGER, and no application code does it. A possible hardening step is to re-assert the pragma on checkout, or have an architecture test ban PRAGMA in src/.
-
-Connection-leak probe: 1 sqlite connection after 270 session cycles. Only the shared connection is still open at interpreter exit.
-
-## 3. Rule 1 sanity check
-
-`bootstrap.startup()` ran at LOG_LEVEL=DEBUG, once with SEED_DEMO_DATA=true and once with false, plus an adversarial DEBUG record:
-- PAN in upper and lower case
-- Aadhaar with spaces
-- an int Aadhaar in `extra`
-- a PAN used as a dict key with a set value
-
-Results: 13/13 lines parse as strict JSON (NaN/Infinity rejected), all records were kept, and there are 0 raw PAN/Aadhaar occurrences. Every value is masked as XXXXX1234X / XXXX XXXX 0123.
-
-## Per-feature verdict
-
-| Feature | Verdict |
+| Check | Result |
 |---|---|
-| F011, F012, F013, F014, F015 (E1-S3) | PASS |
-| F103, F104, F105, F106, F107, F108, F109 (E5-S3) | PASS |
+| API-D01..API-D08 | all exit 0 (OK lines printed) |
+| API-D09 (own server :8011, SIGTERM exit 0, 52 strict-JSON lines, no PII) | exit 0 |
+| T-D01..T-D30, T-D32..T-D42 | all exit 0 |
+| T-D31 | contract command exit 1 at line 123 (`COUNT(*) == 10`); **PASS under orchestrator ruling** (see below) |
+
+Highlights: T-D37 463 passed (pre-existing suite); T-D38 701 passed, coverage 100.00%, every file >= 80%; T-D39 uv lock clean; T-D34 engine disposed exactly at lifespan exit.
+
+### T-D31 contract discrepancy
+
+The probe inserts exactly 9 `instalment_payments` rows: 7 `pay()` calls on the main loan (instalments 1, 2, 3, 3, 4, 5, 6) and 2 on the other loan (instalments 1, 2). The DB is a fresh in-memory SQLite per process. The final assertion `== 10` is an arithmetic slip in the contract. In a temp copy with only that literal changed to 9, the probe printed `OK F151: unpaid_instalments(loan_id) -> [2, 4, 6] ...` and every other assertion passed: unpaid set [2, 4, 6], other loan [3, 4, 5, 6], due-date order, schedule rows untouched. The contract should be amended to 9.
+
+## Independent probes
+
+1. **Regex statement guard (database.py `_MUTATION`): ADVISORY, not a defect.**
+   - Blocked on empty tables: plain, lowercase, mixed case with newlines/tabs, `UPDATE OR IGNORE`, quoted `"t"`/`` `t` ``/`[t]`, and `DELETE FROM`.
+   - Bypassed on empty tables (rowcount 0, no-op): leading `--` or `/* */` comment, `UPDATE/**/audit_log`, `WITH ... UPDATE|DELETE`, `main.audit_log`, `"main"."audit_log"`, and `REPLACE INTO`.
+   - With rows present, the triggers block every one of those bypasses (`IntegrityError append-only`), and the row is unchanged.
+   - No false positives:
+     - AuditService INSERT with a summary and changes containing "UPDATE audit_log SET ... delete from decisions" succeeded.
+     - SELECTs are allowed, including string literals containing UPDATE.
+     - UPDATE on business_date and users is allowed.
+     - `PolicyVersionRepository.supersede_active_and_add` works (v1 ACTIVE->SUPERSEDED, v2 ACTIVE).
+   - Suggested hardening: strip leading comments and match `WITH` prefixes and optional `schema.` qualifiers.
+2. **Rule 1 on the live server: PASS.**
+   - Test inputs: PAN/Aadhaar (all separators and lowercase) in query strings, path segments, custom headers, User-Agent, JSON bodies, malformed JSON bodies, and X-Correlation-ID.
+   - No response body or header echoed PII. The only exception is a caller-supplied correlation ID, which is echoed by design.
+   - .claude/state/process-backend.log (54 lines): every line is strict JSON apart from 2 uvicorn banners.
+   - 0 raw PAN/Aadhaar matches. Access log paths are route templates or `<unmatched>`, with no query strings. A PAN-shaped correlation ID is logged masked (`XXXXX1234X`).
+3. **Correlation ID: PASS.**
+   - Valid IDs are echoed (1..128 of `[A-Za-z0-9-_.]`, per middleware; the story requires echo).
+   - A UUID4 is generated when the header is missing.
+   - Invalid values (300 chars, braces) are replaced with a new UUID4.
+   - The header is present on 200/404/405. 422 and 500 are covered by API-D09.
+   - Advisory: log masking also masks digit-heavy correlation IDs (for example `11111111-2222-4333-...` is logged as `XXXX XXXX 2222-...`). Roughly 1% of random UUID4s would not match between header and log. This errs toward safety, so it is not a leak.
+4. **ORM append-only: PASS.** On AuditLogEntry, attribute update + flush raises AppendOnlyViolationError, and `session.delete` + flush does too. Advisory: Core `update(Model)` / `delete(Model)` statements are stopped by the guard or trigger as `DatabaseError` instead of AppendOnlyViolationError.
+5. **Wall clock: PASS.** A-D07 and T-D19 pass, and a wider grep found no other wall-clock reads. middleware uses `time.perf_counter` (monotonic, for duration only). The logging formatter uses `record.created`.
+6. **Engine dispose: PASS.** T-D34 confirms dispose at lifespan exit only, and that PRAGMAs are re-applied after reconnect. app.py calls `database.engine.dispose()` in the lifespan `finally`.
+
+## Features
+
+All PASS: F016 F017 F018 F019 F020 F021 F022 F030 F031 F032 F033 F034 F035 F036 F037 F038 F039 F040 F041 F042 F043 F059 F060 F061 F062 F093 F094 F095 F096 F149 F150 F151 F152.

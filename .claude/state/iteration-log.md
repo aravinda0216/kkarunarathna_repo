@@ -94,3 +94,27 @@ New dependencies: sqlalchemy 2.1.10 (runtime), alembic 1.20.1 (runtime), mako 1.
 - **Learned Rules Applied:** [1]
 - **New dependencies:** sqlalchemy>=2.0 (2.1.10), alembic (1.20.1); transitive mako, markupsafe
 - **Advisories:** test-only ResourceWarnings (4 tests create engines without dispose()); group D FastAPI shutdown should call engine.dispose(); recursive_triggers applied only on connect (re-apply on checkout or ban PRAGMA in src/); startup does not verify the migration manifest (matches system-design 7.3).
+
+## Group D — micro-DAG
+Stories: E1-S4, E2-S1, E2-S2, E2-S3, E3-S2, E5-S1, E7-S2
+  Phase 1a: E2-S3 (clock; produces ClockService/BusinessDateView) || E1-S4 (API shell; produces create_app, error envelope, correlation id)
+  Phase 1b: E2-S1 (identity; consumes clock for timestamps; produces Actor, UserRepository, SessionTokenRepository)
+  Phase 2: E2-S2 (audit; consumes clock+identity) || E3-S2 (policy versions; consumes clock) || E5-S1 (applications; consumes enums/state machine) || E7-S2 (loans; consumes emi_calculator ScheduleLine)
+  Phase 3: integration - startup steps s20/s30/s40, migrations manifest (policy/README.md), pyproject.toml/uv.lock
+Execution note: sub-agent spawning unavailable; the lead implemented all seven stories sequentially with TDD.
+New dependencies: fastapi 0.168.0 and uvicorn 0.56.0 (runtime); httpx 0.29.0 (dev); transitive starlette 1.10.0, h11, anyio, etc.
+Amendments: AMD-002 (E7-S2 AC3 wording aligned to the component-wise settled rule).
+
+## Group D — FastAPI shell + identity, audit, clock, policy, application and loan persistence
+- **Date:** 2026-12-12T23:39:54Z
+- **Status:** PASS (first evaluation)
+- **Stories:** [E1-S4, E2-S1, E2-S2, E2-S3, E3-S2, E5-S1, E7-S2]
+- **Mode:** full
+- **Summary:** FastAPI app (lifespan startup/dispose, /health, error envelope via exception handlers incl. 404/405/422/500, X-Correlation-ID middleware, uvicorn loggers routed through redacting JSON handler); clock service (sole wall-clock reader); seeded users/profiles/session tokens; append-only audit log; append-only policy versions seeded v1; application/decision/document/score repositories and application state service; loan/schedule/disbursement/repayment repositories with component-wise unpaid_instalments. AppendOnlyMixin at ORM layer plus a statement-level guard. AMD-002 ratified (component-wise settlement) and committed as 8127f18. Gate 6 N/A (no UI).
+- **Checks:** 9 API, 0 Playwright, 0 design; 42 test, 16 layering, 3 schema, 77 files passed
+- **Coverage:** backend 100% line+branch (701 tests) (baseline: 100%)
+- **Learned Rules Applied:** [1]
+- **New dependencies:** fastapi 0.168.0, uvicorn 0.56.0 (runtime); httpx 0.29.0 (dev); transitive starlette 1.10.0, h11, anyio
+- **Contract discrepancy:** T-D31 asserts 10 instalment_payments rows but the probe inserts 9; orchestrator ruled 9 (second contract arithmetic slip after T-A04).
+- **Advisories:** regex statement guard bypassable on EMPTY tables by leading comments, WITH-prefixed DML, schema-qualified names, REPLACE INTO (triggers block all once rows exist); correlation IDs with 12-digit runs are masked in logs (~1% of UUIDs won't match header vs log); Core update()/delete() on append-only models raise DatabaseError not AppendOnlyViolationError.
+- **Open spec questions (escalated to user):** payment_status (UNPAID/PARTIALLY_PAID/PAID) has no derivation rule — must be pinned before E7-S4/E9-S3; root features.json and specs/features.json have diverged (root is the tracker; specs copy looks stale).

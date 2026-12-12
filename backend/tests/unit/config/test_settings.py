@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 
 from src.config import constants, context
@@ -56,3 +58,24 @@ def test_constants() -> None:
     assert "APP" in constants.ID_PREFIXES
     assert "application/pdf" in constants.ALLOWED_UPLOAD_CONTENT_TYPES
     assert constants.DEFAULT_PAGE_LIMIT <= constants.MAX_PAGE_LIMIT
+
+
+def test_default_seed_dir_resolves_against_the_repository_root(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    expected = Path(__file__).resolve().parents[4] / "backend" / "seed"
+    assert Settings().seed_dir == "backend/seed"
+    for cwd in (tmp_path, expected.parent, expected.parent.parent):
+        monkeypatch.chdir(cwd)
+        resolved = Settings().resolved_seed_dir()
+        assert resolved == expected
+        assert (resolved / "users.json").is_file()
+
+
+def test_absolute_seed_dir_is_used_as_is(tmp_path: Path) -> None:
+    assert Settings(seed_dir=str(tmp_path)).resolved_seed_dir() == tmp_path
+
+
+def test_relative_seed_dir_override_is_also_resolved_against_the_repository_root() -> None:
+    root = Path(__file__).resolve().parents[4]
+    assert Settings(seed_dir="elsewhere/seed").resolved_seed_dir() == root / "elsewhere" / "seed"

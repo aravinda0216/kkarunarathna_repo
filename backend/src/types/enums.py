@@ -62,6 +62,12 @@ class PolicyStatus(StrEnum):
     SUPERSEDED = "SUPERSEDED"
 
 
+class PolicySource(StrEnum):
+    SEED = "SEED"
+    EDITOR = "EDITOR"
+    POLICY_MIGRATION = "POLICY_MIGRATION"
+
+
 class FundingSource(StrEnum):
     NEFT_STUB = "NEFT-STUB"
     RTGS_STUB = "RTGS-STUB"
