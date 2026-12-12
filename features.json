@@ -162,8 +162,8 @@
       "Open session A, insert a row into a test table, commit",
       "Open session B from the same session factory and assert the row is readable"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T20:18:02Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -177,8 +177,8 @@
       "Call init_database() on a fresh engine",
       "Query alembic_version and assert it equals the script directory head revision"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T20:18:02Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -192,8 +192,8 @@
       "Run the migration manifest test against the repository",
       "Assert it passes when all hashes match"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T20:18:02Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -207,8 +207,8 @@
       "Copy the migrations directory to a temp location and append a comment to one listed migration",
       "Run the manifest check against the temp copy and assert it reports a hash mismatch for that file"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T20:18:02Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -222,8 +222,8 @@
       "Use get_session() in a test, insert a row, raise an exception inside the context",
       "Open a fresh session and assert the row does not exist"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T20:18:02Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1561,8 +1561,8 @@
       "Evaluate PERSONAL with income 24999.99 and assert ['R-INC-01']",
       "Evaluate PERSONAL with income 25000.00 and assert []"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T20:18:02Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1577,8 +1577,8 @@
       "Evaluate ages 20 and 59 and assert ['R-AGE-01']",
       "Evaluate amount 49999.99 and tenure 61 and assert R-AMT-01 and R-TEN-01"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T20:18:02Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1592,8 +1592,8 @@
       "Call decide(PERSONAL, [], s) for s in 750, 749, 600, 599",
       "Assert AUTO_APPROVE, MANUAL_REVIEW, MANUAL_REVIEW, AUTO_REJECT"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T20:18:02Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1607,8 +1607,8 @@
       "Call decide(PERSONAL, ['R-AGE-01'], 880)",
       "Assert AUTO_REJECT with reason codes including R-AGE-01"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T20:18:02Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1622,8 +1622,8 @@
       "Run decide over all three outcomes for each seed product",
       "Assert each result has >= 1 reason code and every code is in the policy's reason_codes"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T20:18:02Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1637,8 +1637,8 @@
       "Call checklist(VEHICLE) on policy v1",
       "Assert it equals VEHICLE.required_documents from the seed (ID proof, address proof, income proof, vehicle quotation)"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T20:18:02Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1652,8 +1652,8 @@
       "Scan the rules-engine source for 'PERSONAL', 'VEHICLE', 'EDUCATION'",
       "Assert zero matches"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T20:18:02Z",
     "failure_reason": null,
     "failure_layer": null
   },

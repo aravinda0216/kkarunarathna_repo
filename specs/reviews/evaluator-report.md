@@ -1,66 +1,73 @@
-# Evaluator Report: Group B (Gate 4 + Gate 5), iteration 4 (after self-heal attempt 2)
+# Evaluator Report: Group C (E1-S3, E5-S3), re-evaluation after self-heal attempt 1
 
-- Evaluated: 2026-12-12T18:45:00Z
-- Contract: sprint-contracts/group-B.json
-- Verification mode: no app needed. Group B has no api, playwright or design checks.
-- **Overall verdict: PASS.** All contract checks pass. EVAL-PII-02 and EVAL-ROBUST-01 from eval-failures-003.json are resolved. The remaining advisories do not block.
+- Date: 2026-12-12T20:18:02Z
+- Branch: feat/truelend-v1
+- Verification mode: backend-only group. No API or Playwright checks are in the contract, so every check is a contract command or a probe.
+- Prior failure: EVAL-AO-01 (specs/reviews/eval-failures-005.json). INSERT OR REPLACE and REPLACE INTO got past the append-only triggers because PRAGMA recursive_triggers was off.
+- Fix under test: `_configure_connection` connect listener in backend/src/repository/database.py sets `foreign_keys=ON` and `recursive_triggers=ON`.
 
-## Gate 4: architecture
+## Verdict: PASS
+
+## 1. Contract commands (sprint-contracts/group-C.json, run exactly as written)
 
 | Check | Result |
 |---|---|
-| files_must_exist + files_must_exist_command | PASS, none missing, exit 0 |
-| A-B01..A-B05 | PASS, all exit 0 |
-| S-B01..S-B06 | PASS, all exit 0 (S-B01/02/05/06 print their OK lines) |
+| files_must_exist | all present |
+| T-C01..T-C18 | all RC 0 |
+| T-C19 | RC 0, 333 passed |
+| T-C20 | RC 0, 444 passed, 100.00% line+branch (703 stmts, 132 branches), all 7 new modules measured |
+| T-C21 | RC 0, mypy: no issues in 33 source files |
+| T-C22 | RC 0, Rule 1: 25 strict-JSON lines, no raw PAN/Aadhaar |
+| A-C01..A-C14 | all RC 0 |
+| S-C01 | RC 0, 19 tables, 23 named indexes match data-models section 3 |
+| S-C02 | RC 0, append-only triggers and policy transition rules enforced |
+| S-C03 | RC 0, fixture equals data-models 4.1 |
 
-## Gate 5: test_checks (each command run exactly as written, from the repo root)
+## 2. Append-only adversarial probes
 
-| Check | Result | Evidence |
-|---|---|---|
-| T-B01 | PASS | 41 passed |
-| T-B02 | PASS | PROBE OK settings |
-| T-B03 | PASS | PROBE OK logging 11 records (the full child-process probe, as written) |
-| T-B04 | PASS | PROBE OK masking |
-| T-B05 | PASS | src/config TOTAL 116 stmts / 32 branches, 100% |
-| T-B06 | PASS | 40 passed |
-| T-B07 | PASS | PROBE OK policy_document |
-| T-B08 | PASS | PROBE OK policy_validation |
-| T-B09 | PASS | 100% |
-| T-B10 | PASS | 10 passed |
-| T-B11 | PASS | PROBE OK emi |
-| T-B12 | PASS | 1000 passing, max_examples=1000 grep satisfied |
-| T-B13 | PASS | PROBE OK invariant 1000 examples |
-| T-B14 | PASS | 2 passed |
-| T-B15 | PASS | the float-literal mutant is caught (1 failed, as expected); the check exits 0 |
-| T-B16 | PASS | the float() mutant is caught (1 failed, as expected); the check exits 0 |
-| T-B17 | PASS | PROBE OK no-float |
-| T-B18 | PASS | PROBE OK loan_figures api |
-| T-B19 | PASS | 100% on all three files |
-| T-B20 | PASS | 210 passed |
-| T-B21 | PASS | 309 passed, nothing skipped or xfailed, coverage >= 80% |
-| T-B22 | PASS | uv sync --frozen, ruff check/format and mypy --strict are clean |
+I ran these on the shared engine through both its raw DBAPI connection and SessionLocal. Foreign keys and CHECK constraints were deliberately switched off, so only the triggers stood in the way. Pragmas on the shared connection were fk=1 and recursive_triggers=1.
 
-## Independent PII / robustness probe
+For each of the 6 tables (policy_versions, application_state_history, decisions, instalments, instalment_payments, audit_log):
 
-Two probes were run from backend/ with PYTHONPATH=. : the original pii_probe.py (32 cases) and a new pii_probe2.py (28 cases). Every output line was parsed and scanned for the raw PAN (case-insensitive) and for 12-digit runs (with space, hyphen or no separator).
+- **Aborted with `append-only`, existing rows unchanged:**
+  - UPDATE, DELETE, DELETE ... RETURNING
+  - UPSERT ON CONFLICT DO UPDATE
+  - INSERT OR REPLACE, REPLACE INTO
+  - UPDATE OR REPLACE that collides on the PK
+  - UPDATE OR IGNORE, UPDATE OR FAIL, UPDATE OR ROLLBACK
+- **Secondary unique indexes** (uq_policy_versions_one_active, uq_instalments_loan_no): INSERT OR REPLACE with a new PK and UPDATE OR REPLACE both aborted with `append-only`.
+- **INSERT OR IGNORE / ON CONFLICT DO NOTHING on a duplicate:** silently does nothing and the existing row is unchanged. This is not a breach because nothing appended is changed or removed.
+- **INSERT OR FAIL on a duplicate:** fails with a UNIQUE constraint error.
+- **Existing rows changed in any case: 0.**
 
-- **EVAL-PII-02 resolved.** A float Aadhaar is redacted everywhere it was tried:
-  - in extras, including nested dict/list values, negatives and float dict keys
-  - inside a tuple inside a set
-  - as a %s, %.0f or %d argument
-- Decimal('123456789012') and Decimal('123456789012.50') inside a tuple inside a set are redacted.
-- Fraction, complex, range, an int subclass with a custom __str__, and str subclasses are redacted.
-- Numpy-like objects whose custom __str__ contains PII are redacted. An object with a clean __str__ but a PII __repr__ logs its clean str in extras and has its repr redacted under %r.
-- An object whose __str__ raises becomes "<unprintable>", including when nested.
-- **EVAL-ROBUST-01 resolved.** A self-referencing dict, a self-referencing list and mutually-referencing dicts inside a tuple all log once, with "<recursive>" placeholders. Nothing is raised to the caller.
-- Legitimate values stay as they were: int 2500000, -3, 12 and 120 stay ints; 150000.5 and 13.5 stay floats; booleans and null are preserved; Decimal renders as "8884.88", same as before.
-- Except for the advisory cases below, every line is valid JSON.
+policy_versions transitions:
+- Blocked: SUPERSEDED->ACTIVE, a second ACTIVE insert (unique index), supersede plus a field edit, ACTIVE->ACTIVE no-op update, REPLACE of v1, and REPLACE of v2 back to ACTIVE.
+- Allowed, as specified: ACTIVE->SUPERSEDED.
 
-### Advisories (non-blocking, same standard as iteration 3)
-1. A dict key whose __str__ raises (extra={"m": {BadKey(): 1}}) makes log.info() raise RuntimeError into the caller. The cause is the unguarded `str(key).lower()` in the dict-comprehension filter in backend/src/config/masking.py `_mask`. This contradicts the "Never raises" docstring. The case is contrived and leaks no PII.
-2. A dict key that is clean but not JSON-serialisable (extra={"m": {Decimal("1.5"): 1}}) raises TypeError at json.dumps (logging_config.py:54). The stdlib catches it: the record is dropped and a "--- Logging error ---" traceback goes to stderr. No PII is leaked.
-3. float NaN/Infinity in extras are emitted as bare NaN/Infinity. Python accepts these, but they are not valid JSON under RFC 8259.
-4. Carried over from earlier: hyphenated Aadhaar (1234-5678-9012) and lowercase PAN are not redacted. Both are outside the literal AC patterns.
+The replace_probe.py and replace2.py cases from failure 005 now abort with `append-only`.
+
+Other connection paths:
+- A plain `sqlite3.connect(':memory:')` gets a separate private database and cannot see the app tables.
+- A fresh `create_shared_engine()` connection has fk=1 and recursive_triggers=1.
+- Nothing in src/ runs PRAGMA, uses raw_connection or OR REPLACE, or creates another engine. The only `on_conflict_do_update` is in ids.py, on id_sequences, which is not an append-only table.
+
+Residual risk, not treated as a defect: code that can run arbitrary SQL can still issue `PRAGMA recursive_triggers=OFF` on the StaticPool connection, and the setting would last for the whole process. The listener only runs on connect. This needs the same level of access as DROP TRIGGER, and no application code does it. A possible hardening step is to re-assert the pragma on checkout, or have an architecture test ban PRAGMA in src/.
+
+Connection-leak probe: 1 sqlite connection after 270 session cycles. Only the shared connection is still open at interpreter exit.
+
+## 3. Rule 1 sanity check
+
+`bootstrap.startup()` ran at LOG_LEVEL=DEBUG, once with SEED_DEMO_DATA=true and once with false, plus an adversarial DEBUG record:
+- PAN in upper and lower case
+- Aadhaar with spaces
+- an int Aadhaar in `extra`
+- a PAN used as a dict key with a set value
+
+Results: 13/13 lines parse as strict JSON (NaN/Infinity rejected), all records were kept, and there are 0 raw PAN/Aadhaar occurrences. Every value is masked as XXXXX1234X / XXXX XXXX 0123.
 
 ## Per-feature verdict
-F006, F007, F008, F009, F010, F054, F055, F056, F057, F058, F144, F145, F146, F147, F148: PASS. features.json was updated for these IDs only.
+
+| Feature | Verdict |
+|---|---|
+| F011, F012, F013, F014, F015 (E1-S3) | PASS |
+| F103, F104, F105, F106, F107, F108, F109 (E5-S3) | PASS |

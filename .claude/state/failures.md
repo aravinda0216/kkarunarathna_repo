@@ -56,3 +56,13 @@
 - **Fix:** Separator-tolerant Aadhaar regex with digit-run boundaries; case-insensitive PAN match; NaN/Infinity -> strings with json.dumps(allow_nan=False); non-str keys coerced to masked strings; stringify() fallback "<unprintable>"; int/float scanned via their repr (what json emits); last-resort fallback line in JsonFormatter.
 - **Result:** 333 tests, 100% coverage; 74 probe lines strict-JSON valid, zero raw PII, no "Logging error".
 - **Pattern:** Second PII/log-safety issue in E1-S2 masking. Lesson reinforced: scan exactly what the serializer emits (repr for numbers, rendered keys), default-deny.
+
+## Group C — Failure #3 (RESOLVED on self-heal attempt 1)
+- **Date:** 2026-12-12T20:18:47Z
+- **Category:** architecture_drift (append-only guarantee bypass)
+- **Story:** E1-S3
+- **Attempt 1:**
+  - Error: EVAL-AO-01 — INSERT OR REPLACE / REPLACE INTO rewrote or deleted rows in all 6 append-only tables (audit_log summary forged, SUPERSEDED policy replaced, ACTIVE v1 silently deleted via one-active unique index). SQLite fires DELETE triggers on REPLACE's implicit delete only with PRAGMA recursive_triggers=ON; connect listener set only foreign_keys (backend/src/repository/database.py:17).
+  - Fix: Connect listener _configure_connection sets foreign_keys=ON and recursive_triggers=ON; regression tests for REPLACE on PK and secondary-unique conflicts on every append-only table (verified red without the pragma: 14 failures).
+  - Result: PASS — 0 rows changed across all conflict-resolution bypass probes.
+- **Pattern:** First architecture_drift entry. Residual risk: pragma applied only on connect; consider re-applying on checkout or banning PRAGMA in src/ via architecture test.

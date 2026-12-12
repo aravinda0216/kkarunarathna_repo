@@ -1,0 +1,40 @@
+{
+  "group": "C",
+  "evaluated_at": "2026-12-12T19:50:16Z",
+  "iteration": 1,
+  "verdict": "FAIL",
+  "contract_checks": "All 31 files_must_exist present; A-C01..A-C14, S-C01..S-C03 and T-C01..T-C22 all exit 0 when run exactly as written from the repo root.",
+  "failures": [
+    {
+      "check_id": "EVAL-AO-01 (independent probe; system-design 7.2 layer 3 'SQLite triggers RAISE(ABORT) on UPDATE/DELETE, catching raw SQL too'; data-models section 1 Append-only + 3.6 'BEFORE DELETE always aborts'; contract ruling (2): append-only enforcement is the core of E1-S3)",
+      "feature_ids": ["F011", "F012"],
+      "layer": "api",
+      "gate": "evaluator",
+      "blocking": true,
+      "error_type": "assertion_error",
+      "file": "backend/src/repository/database.py",
+      "line": 17,
+      "message": "Raw SQL can rewrite or delete rows in all 6 append-only tables (policy_versions, application_state_history, decisions, instalments, instalment_payments, audit_log) by using INSERT OR REPLACE / REPLACE INTO. SQLite carries out the REPLACE conflict resolution as an implicit delete plus insert. DELETE triggers fire on that implicit delete only when PRAGMA recursive_triggers=ON. The shared engine's connect listener (_enable_foreign_keys, database.py:17-20) sets only foreign_keys=ON, so recursive_triggers stays 0 and the trg_*_no_delete triggers from migrations 0002/0003/0004 never run. The probes ran on the shared engine with foreign keys and CHECK constraints on: an audit_log row's summary was overwritten; a SUPERSEDED policy snapshot's document was replaced; and inserting a new ACTIVE version with OR REPLACE silently deleted the existing ACTIVE policy version 1 through the uq_policy_versions_one_active conflict. UPDATE, DELETE and UPSERT (ON CONFLICT DO UPDATE) are correctly blocked. Suggested fix: run 'PRAGMA recursive_triggers=ON' in the connect listener. A control engine with that pragma made the same REPLACE abort with 'append-only'. Add a test that INSERT OR REPLACE on each AO table, both PK conflict and policy_versions one-active conflict, raises 'append-only' and leaves the original row unchanged. Optionally add BEFORE INSERT triggers too, as a defence that does not depend on the pragma.",
+      "evidence": [
+        "PRAGMA foreign_keys=1, PRAGMA recursive_triggers=0 on db.SessionLocal() after bootstrap.startup()",
+        "audit_log: INSERT ... ('AUD-000001', ..., summary='original summary'); then INSERT OR REPLACE ... same id, summary='FORGED summary' -> commit succeeds; SELECT summary -> [('FORGED summary',)]",
+        "policy_versions: INSERT v1 SUPERSEDED document '{\"orig\":1}'; INSERT OR REPLACE v1 document '{\"forged\":1}' -> allowed; row now (1, 'SUPERSEDED', '{\"forged\":1}')",
+        "policy_versions: INSERT v1 ACTIVE; INSERT OR REPLACE v2 ACTIVE -> allowed; SELECT version,status -> [(2, 'ACTIVE')]  (v1 snapshot deleted)",
+        "All 6 AO tables (FK/CHECK relaxed for dummy rows): RAW UPDATE/DELETE -> 'append-only'; engine-session UPDATE/DELETE -> IntegrityError 'append-only'; UPSERT -> 'append-only'; INSERT OR REPLACE -> ALLOWED (row content replaced)",
+        "Control: fresh engine with PRAGMA foreign_keys=ON + recursive_triggers=ON, init_database, same REPLACE on audit_log -> blocked: append-only",
+        "Probe scripts: /private/tmp/claude-501/s/200846268331/scratchpad/ao_probe.py, replace_probe.py, replace2.py"
+      ],
+      "prior_attempts": []
+    }
+  ],
+  "advisories": [
+    {
+      "id": "ADV-RW-01",
+      "message": "The 5 ResourceWarnings come from tests only. tests/unit/repository/test_ids.py:38, test_database.py:55 and :79, and tests/unit/service/test_bootstrap.py:108 call create_shared_engine() without dispose(); the conftest fixture does dispose. Production paths do not leak: after bootstrap.startup(), 200 get_session commit cycles, 50 rollback cycles and 20 init_database runs, the live sqlite3.Connection count stayed at 1, the shared process-lifetime engine. The one remaining warning at interpreter exit is that singleton; group D's FastAPI lifespan should call engine.dispose() on shutdown. Not blocking."
+    },
+    {
+      "id": "ADV-MIG-01",
+      "message": "Migration integrity is enforced by tests/architecture/test_migration_manifest.py only (T-C06: an edited migration, a deleted migration and an edited policy file are each detected on a temp copy, and the failure names the file). bootstrap.startup() does not verify the manifest. This matches system-design 7.3, so it is not a failure."
+    }
+  ]
+}

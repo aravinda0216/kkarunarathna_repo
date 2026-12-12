@@ -72,3 +72,25 @@ Execution note: Settings is a plain Pydantic model reading os.environ (no pydant
 - **Checks:** all 22 group-B test checks re-run and passing; 3 PII probes (74 lines) clean
 - **Coverage:** backend 100% (333 tests) (baseline: 100%)
 - **Learned Rules Applied:** []
+
+## Group C — micro-DAG
+
+Stories: E1-S3 (repository/migrations/bootstrap), E5-S3 (rules engine + types/underwriting.py).
+Shared-file analysis: component-map ownership is disjoint; the only shared files are backend/pyproject.toml and backend/uv.lock, integrated once by E1-S3 (sqlalchemy>=2.0 and alembic as runtime deps; mako/markupsafe transitive). No Produces/Consumes between the stories.
+  Phase 1: E1-S3 (produces: database.engine/SessionLocal/get_session/init_database, Base, MoneyColumn, IdSequenceRepository, bootstrap.startup, s10_migrations.run) || E5-S3 (produces: check_income, hard_rules, decide, checklist, DecisionResult)
+  Phase 2: none
+  Phase 3: E1-S3 integrates pyproject.toml/uv.lock
+Execution note: sub-agent spawning unavailable; the lead implemented both stories sequentially with TDD (E5-S3 first, then E1-S3).
+New dependencies: sqlalchemy 2.1.10 (runtime), alembic 1.20.1 (runtime), mako 1.4.3 + markupsafe 3.0.4 (transitive).
+
+## Group C — Migrations at startup + rules engine
+- **Date:** 2026-12-12T20:18:47Z
+- **Status:** PASS (after self-heal attempt 1)
+- **Stories:** [E1-S3, E5-S3]
+- **Mode:** full
+- **Summary:** Append-only Alembic migrations 0001-0004 (19 tables, 23 indexes, append-only triggers, one-active policy index, enum CHECKs, sha256 manifest) on the shared StaticPool in-memory engine via bootstrap.startup(); rules engine (income check, hard rules, decision bands, checklists) matching all 20 seed rows (7/6/7). Gate 5 failed on REPLACE bypass of append-only triggers, fixed with recursive_triggers pragma. Gate 6 N/A (no UI).
+- **Checks:** 0 API, 0 Playwright, 0 design; 22 test, 14 layering, 3 schema, 31 files passed
+- **Coverage:** backend 100% line+branch (444 tests) (baseline: 100%)
+- **Learned Rules Applied:** [1]
+- **New dependencies:** sqlalchemy>=2.0 (2.1.10), alembic (1.20.1); transitive mako, markupsafe
+- **Advisories:** test-only ResourceWarnings (4 tests create engines without dispose()); group D FastAPI shutdown should call engine.dispose(); recursive_triggers applied only on connect (re-apply on checkout or ban PRAGMA in src/); startup does not verify the migration manifest (matches system-design 7.3).
