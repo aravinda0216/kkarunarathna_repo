@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrueLend - Operations - repayments, business date and end-of-day (mockup E9-S2)</title>
+<!--
+Mockup E9-S2: /operations shows business date + last EOD run, 'Advance by days' (1-366) with Advance button that updates the date;
+'Run end-of-day' shows loans processed, bucket changes and counts per bucket (CURRENT, DPD-30, DPD-60, DPD-90, NPA); loan search
+lists ACTIVE loans (outstanding principal, bucket, next due date); posting a repayment shows interest allocated, principal allocated,
+new outstanding principal and new bucket. Repayment amount validation rejects empty, zero, negative and > 2 decimals inline.
+Desktop-first (1280px). Balances computed with BR-09 for seed loans L1-L5 (data-models.md 5.5) at business date 2026-12-12.
+API used (specs/design/api-contracts.md):
+  EP-06 GET  /api/v1/business-date            -> {business_date, last_eod_business_date, last_eod_run_at}
+  EP-07 POST /api/v1/business-date/advance    body {days} -> BusinessDateView ; 422 VALIDATION_ERROR outside 1..366
+  EP-08 POST /api/v1/operations/eod           -> {business_date, loans_processed, bucket_changes, changes:[{loan_id, from_bucket, to_bucket, dpd}],
+                                                  counts_by_bucket:{CURRENT, DPD_30, DPD_60, DPD_90, NPA}, last_eod_run_at}
+  EP-25 GET  /api/v1/loans?status=ACTIVE&q=   -> Page<LoanSummary> {items:[{id, application_id, applicant_name, product_name, emi,
+                                                  outstanding_principal, outstanding_interest, dpd, bucket, next_due_date, total_overdue}]}
+  EP-26 GET  /api/v1/loans/{loan_id}          -> LoanDetail (selected loan)
+  EP-29 POST /api/v1/loans/{loan_id}/repayments  body {amount} -> 201 RepaymentResult {repayment:{id, amount, interest_allocated,
+                                                  principal_allocated, excess_to_principal, ...}, outstanding_principal, outstanding_interest,
+                                                  dpd, bucket, loan_state, next_due_date, total_overdue}
+Bucket enum values are DPD_30 etc.; displayed as "DPD-30" text labels.
+Schema gaps: none.
+-->
+<style>
+/* ===== TrueLend mockup base: Material-style neutral banking theme (G9) ===== */
+:root{
+  --primary:#1f4b7a; --primary-dark:#163a5f; --on-primary:#ffffff; --primary-container:#dbe6f3; --on-primary-container:#0f2c4a;
+  --bg:#f4f5f7; --surface:#ffffff; --surface-variant:#eef0f3; --text:#1b1f24; --text-2:#454c57;
+  --outline:#757c88; --divider:#d8dce2;
+  --error:#b3261e; --error-container:#fbe5e3; --on-error-container:#5f130f;
+  --success:#1d6a39; --success-container:#dff1e5; --warn:#7a5200; --warn-container:#fdf0d2; --info:#1f4b7a; --info-container:#e3ecf6;
+  --radius:8px; --shadow-1:0 1px 2px rgba(16,24,40,.12),0 1px 3px rgba(16,24,40,.08); --shadow-3:0 8px 24px rgba(16,24,40,.22);
+  --focus:#c25e00;
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;overflow-x:hidden}
+h1,h2,h3,h4{margin:0 0 .5rem;line-height:1.25;font-weight:600}
+h1{font-size:1.5rem} h2{font-size:1.2rem} h3{font-size:1.05rem} h4{font-size:.95rem}
+p{margin:0 0 .75rem}
+a{color:var(--primary)}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--text-2)}
+.small{font-size:.85rem}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+[tabindex="-1"]:focus{outline:none}
+.skip-link{position:absolute;left:8px;top:-48px;background:var(--surface);color:var(--primary);padding:8px 12px;border-radius:4px;z-index:100;box-shadow:var(--shadow-1)}
+.skip-link:focus{top:8px}
+
+/* --- Mockup control strip (not part of the product UI) --- */
+.mock-bar{background:repeating-linear-gradient(45deg,#fffbe9,#fffbe9 10px,#fff5d1 10px,#fff5d1 20px);border-bottom:1px dashed #9a7b00;padding:6px 16px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:.8rem;color:#3d3000}
+.mock-bar strong{margin-right:4px}
+.mock-bar button{font:inherit;font-size:.8rem;border:1px solid #9a7b00;background:#fff;color:#3d3000;border-radius:14px;padding:3px 10px;cursor:pointer}
+.mock-bar button[aria-pressed="true"]{background:#3d3000;color:#fff}
+
+/* --- Toolbar --- */
+.toolbar{background:var(--primary);color:var(--on-primary);min-height:60px;display:flex;align-items:center;gap:12px;padding:0 16px;box-shadow:var(--shadow-1);position:relative;z-index:5;flex-wrap:wrap}
+.toolbar .brand{font-size:1.25rem;font-weight:600;letter-spacing:.2px;display:flex;align-items:center;gap:8px;margin:0;color:inherit}
+.toolbar .brand svg{width:26px;height:26px}
+.toolbar .spacer{flex:1}
+.toolbar nav ul{list-style:none;display:flex;gap:4px;margin:0;padding:0;flex-wrap:wrap}
+.toolbar nav a{color:var(--on-primary);text-decoration:none;padding:8px 12px;border-radius:4px;display:inline-block;font-size:.92rem}
+.toolbar nav a:hover{background:rgba(255,255,255,.12)}
+.toolbar nav a[aria-current="page"]{background:rgba(255,255,255,.2);font-weight:600;box-shadow:inset 0 -3px 0 #fff}
+.toolbar .user{display:flex;align-items:center;gap:10px;font-size:.85rem}
+.toolbar .user .who{display:flex;flex-direction:column;line-height:1.2;text-align:right}
+.toolbar .user .role{opacity:.9;font-size:.75rem}
+.toolbar .bizdate{background:rgba(255,255,255,.14);padding:4px 10px;border-radius:14px;font-size:.8rem;white-space:nowrap}
+.toolbar :focus-visible{outline-color:#ffd08a}
+.btn-toolbar{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.7);border-radius:4px;padding:6px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+.btn-toolbar:hover{background:rgba(255,255,255,.12)}
+
+/* --- Layout --- */
+main{display:block;max-width:1280px;margin:0 auto;padding:24px}
+.staff main{min-width:0}
+.page-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.page-head p{margin:0}
+.grid{display:grid;gap:16px}
+.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid-auto{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.stack>*+*{margin-top:12px}
+@media (max-width:720px){.grid-2,.grid-3{grid-template-columns:minmax(0,1fr)} main{padding:16px 12px}}
+
+/* --- Cards --- */
+.card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-1);padding:16px 20px;min-width:0}
+.card.outlined{box-shadow:none;border:1px solid var(--divider)}
+.card-title{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
+.card-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px;align-items:center}
+.card.selected{outline:2px solid var(--primary)}
+
+/* --- Buttons --- */
+.btn{font:inherit;font-size:.9rem;font-weight:600;letter-spacing:.2px;border-radius:20px;padding:8px 20px;min-height:40px;cursor:pointer;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;line-height:1.2}
+.btn-filled{background:var(--primary);color:var(--on-primary)}
+.btn-filled:hover:not(:disabled){background:var(--primary-dark)}
+.btn-outlined{background:transparent;color:var(--primary);border-color:var(--outline)}
+.btn-outlined:hover:not(:disabled){background:var(--primary-container)}
+.btn-text{background:transparent;color:var(--primary);padding:8px 12px}
+.btn-text:hover:not(:disabled){background:var(--primary-container)}
+.btn-danger{background:var(--error);color:#fff}
+.btn-danger-outlined{background:transparent;color:var(--error);border-color:var(--error)}
+.btn-sm{min-height:32px;padding:4px 14px;font-size:.82rem}
+.btn:disabled{background:#e3e5e8;color:#6b717b;border-color:#d0d3d8;cursor:not-allowed}
+.btn-text:disabled{background:transparent}
+.icon-btn{background:transparent;border:0;border-radius:50%;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2)}
+.icon-btn:hover:not(:disabled){background:var(--surface-variant)}
+.icon-btn:disabled{color:#a3a8b0;cursor:not-allowed}
+
+/* --- API caption --- */
+.api{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.72rem;color:#3b4250;background:#eceff3;border:1px solid #d3d8de;border-radius:4px;padding:1px 6px;white-space:normal;overflow-wrap:anywhere;max-width:100%;vertical-align:middle;font-weight:400;letter-spacing:0}
+.api-block{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+
+/* --- Outlined form field (mat-form-field appearance="outline") --- */
+.field{position:relative;margin:8px 0 4px;min-width:0}
+.field label.fl{position:absolute;left:10px;top:-9px;background:var(--surface);padding:0 4px;font-size:.78rem;color:var(--text-2);z-index:1;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field input,.field select,.field textarea{width:100%;font:inherit;font-size:.95rem;color:var(--text);background:var(--surface);border:1px solid var(--outline);border-radius:4px;padding:12px 12px;min-height:48px}
+.field textarea{min-height:88px;resize:vertical}
+.field input:hover,.field select:hover,.field textarea:hover{border-color:var(--text)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border:2px solid var(--primary);padding:11px 11px}
+.field input:focus-visible,.field select:focus-visible,.field textarea:focus-visible{box-shadow:0 0 0 3px rgba(194,94,0,.35)}
+.field:focus-within label.fl{color:var(--primary)}
+.field input[readonly]{background:var(--surface-variant);border-style:dashed}
+.field .prefix{position:absolute;left:12px;top:13px;color:var(--text-2);pointer-events:none}
+.field.has-prefix input{padding-left:28px}
+.field.has-prefix input:focus{padding-left:27px}
+.field .hint{font-size:.76rem;color:var(--text-2);margin:3px 12px 0;min-height:1em}
+.field .err{font-size:.78rem;color:var(--error);margin:3px 12px 0;display:none;font-weight:500}
+.field .err::before{content:"\26A0  ";}
+.field.invalid input,.field.invalid select,.field.invalid textarea{border:2px solid var(--error);padding:11px}
+.field.invalid.has-prefix input{padding-left:27px}
+.field.invalid label.fl{color:var(--error)}
+.field.invalid .err{display:block}
+.field.invalid .hint{display:none}
+.field-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
+.field-row.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.field-row.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:720px){.field-row,.field-row.three,.field-row.four{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:1px solid var(--divider);border-radius:var(--radius);padding:12px 16px 8px;margin:12px 0;min-width:0}
+legend{font-weight:600;padding:0 6px;font-size:.92rem}
+.check{display:flex;align-items:center;gap:8px;margin:6px 0}
+.check input{width:18px;height:18px;accent-color:var(--primary)}
+
+/* --- Alerts / banners --- */
+.alert{display:flex;gap:12px;align-items:flex-start;border-radius:var(--radius);padding:12px 16px;margin:12px 0;border:1px solid}
+.alert .ico{flex:none;width:22px;height:22px;margin-top:1px}
+.alert h3,.alert h4{margin:0 0 4px}
+.alert p:last-child,.alert ul:last-child{margin-bottom:0}
+.alert ul{margin:4px 0;padding-left:20px}
+.alert-error{background:var(--error-container);border-color:#e2a8a3;color:var(--on-error-container)}
+.alert-success{background:var(--success-container);border-color:#a9d4b6;color:#10391f}
+.alert-warn{background:var(--warn-container);border-color:#e7c97a;color:#4a3200}
+.alert-info{background:var(--info-container);border-color:#b4c8df;color:#10273f}
+
+/* --- Status chips: icon + text, never colour only --- */
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:14px;padding:2px 10px 2px 8px;font-size:.78rem;font-weight:600;line-height:1.6;white-space:nowrap;border:1px solid}
+.chip::before{font-weight:700}
+.st-ok{background:var(--success-container);color:var(--success);border-color:#a9d4b6}
+.st-ok::before{content:"\2714"}
+.st-bad{background:var(--error-container);color:var(--error);border-color:#e2a8a3}
+.st-bad::before{content:"\2716"}
+.st-warn{background:var(--warn-container);color:var(--warn);border-color:#e7c97a}
+.st-warn::before{content:"\25B2"}
+.st-info{background:var(--info-container);color:var(--info);border-color:#b4c8df}
+.st-info::before{content:"\25CF"}
+.st-neutral{background:var(--surface-variant);color:#3b4250;border-color:#cfd3d9}
+.st-neutral::before{content:"\25CB"}
+.st-up{background:#e8eefc;color:#1d3f8f;border-color:#b9c7ec}
+.st-up::before{content:"\2191"}
+.chip-input{display:inline-flex;align-items:center;gap:4px;background:var(--surface-variant);border:1px solid #cfd3d9;border-radius:8px;padding:2px 4px 2px 12px;font-size:.85rem}
+.chip-input button{border:0;background:transparent;border-radius:50%;width:26px;height:26px;cursor:pointer;color:#3b4250;font-size:1rem;line-height:1}
+.chip-input button:hover{background:#dcdfe4}
+.chip-set{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* --- Tables (mat-table) --- */
+.table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--divider);background:var(--surface);max-width:100%}
+table.mt{border-collapse:collapse;width:100%;font-size:.9rem}
+table.mt caption{text-align:left;padding:12px 16px;font-weight:600;color:var(--text)}
+table.mt th{text-align:left;font-size:.78rem;font-weight:600;color:var(--text-2);padding:10px 12px;border-bottom:1px solid var(--divider);background:#fafbfc;white-space:nowrap}
+table.mt td{padding:10px 12px;border-bottom:1px solid var(--divider);vertical-align:middle}
+table.mt tr:last-child td{border-bottom:0}
+table.mt tbody tr:hover{background:#f7f9fb}
+table.mt tr.active-row{background:var(--primary-container)}
+table.mt .r{text-align:right}
+table.mt td.r{font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{padding:32px 16px;text-align:center;color:var(--text-2)}
+.empty .big{font-size:2rem;display:block;margin-bottom:4px}
+
+/* --- Key/value list --- */
+dl.kv{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:6px 16px;margin:0}
+dl.kv dt{color:var(--text-2);font-size:.85rem}
+dl.kv dd{margin:0;font-weight:500;min-width:0;overflow-wrap:anywhere}
+.stat{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-1);padding:14px 16px}
+.stat .label{font-size:.8rem;color:var(--text-2)}
+.stat .value{font-size:1.35rem;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* --- Tabs (mat-tab-group) --- */
+.tabs{display:flex;border-bottom:1px solid var(--divider);gap:0;margin-bottom:16px;overflow-x:auto}
+.tabs [role="tab"]{font:inherit;font-weight:600;font-size:.9rem;background:transparent;border:0;border-bottom:3px solid transparent;padding:12px 20px;cursor:pointer;color:var(--text-2);white-space:nowrap}
+.tabs [role="tab"][aria-selected="true"]{color:var(--primary);border-bottom-color:var(--primary)}
+.tabs [role="tab"]:hover{background:var(--surface-variant)}
+
+/* --- Expansion panel --- */
+details.panel{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-1);margin-bottom:10px}
+details.panel>summary{list-style:none;cursor:pointer;padding:14px 20px;display:flex;align-items:center;gap:12px;font-weight:600}
+details.panel>summary::-webkit-details-marker{display:none}
+details.panel>summary::after{content:"\25BE";margin-left:auto;transition:transform .15s;color:var(--text-2)}
+details.panel[open]>summary::after{transform:rotate(180deg)}
+details.panel>.panel-body{padding:4px 20px 16px;border-top:1px solid var(--divider)}
+
+/* --- Stepper / timeline --- */
+ol.timeline{list-style:none;margin:0;padding:0}
+ol.timeline li{position:relative;padding:0 0 18px 40px;min-height:32px}
+ol.timeline li::before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--divider)}
+ol.timeline li:last-child::before{display:none}
+ol.timeline .dot{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;border:2px solid}
+ol.timeline .done .dot{background:var(--primary);color:#fff;border-color:var(--primary)}
+ol.timeline .current .dot{background:#fff;color:var(--primary);border-color:var(--primary);box-shadow:0 0 0 4px var(--primary-container)}
+ol.timeline .todo .dot{background:#fff;color:#6b717b;border-color:#b8bdc5}
+ol.timeline .t-title{font-weight:600}
+ol.timeline .todo .t-title{color:var(--text-2);font-weight:500}
+.stepper{display:flex;gap:0;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.stepper .step{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--text-2)}
+.stepper .step .n{width:24px;height:24px;border-radius:50%;background:#b8bdc5;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700}
+.stepper .step.on{color:var(--text);font-weight:600}
+.stepper .step.on .n,.stepper .step.done .n{background:var(--primary)}
+.stepper .line{width:36px;height:1px;background:var(--divider);margin:0 8px}
+
+/* --- Dialog (mat-dialog) --- */
+dialog{border:0;border-radius:12px;box-shadow:var(--shadow-3);padding:0;width:min(520px,calc(100vw - 24px));color:var(--text)}
+dialog::backdrop{background:rgba(16,24,40,.45)}
+dialog .d-head{padding:20px 24px 4px}
+dialog .d-body{padding:4px 24px 8px}
+dialog .d-actions{padding:8px 24px 20px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* --- Snackbar --- */
+.snackbar{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140%);background:#2b3038;color:#fff;padding:12px 20px;border-radius:6px;box-shadow:var(--shadow-3);z-index:200;max-width:calc(100vw - 24px);transition:transform .2s;font-size:.9rem}
+.snackbar{visibility:hidden;opacity:0}
+.snackbar.show{transform:translateX(-50%) translateY(0);visibility:visible;opacity:1}
+
+/* --- Misc --- */
+.hidden{display:none!important}
+.divider{height:1px;background:var(--divider);margin:16px 0;border:0}
+.badge-ver{display:inline-flex;align-items:center;gap:4px;background:var(--primary-container);color:var(--on-primary-container);border-radius:12px;padding:2px 10px;font-size:.8rem;font-weight:600}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:12px}
+.filters .field{min-width:200px}
+.bar-chart{display:flex;flex-direction:column;gap:8px}
+.bar-row{display:grid;grid-template-columns:90px 1fr 70px;gap:8px;align-items:center;font-size:.85rem}
+.bar-track{background:var(--surface-variant);border-radius:4px;height:18px;overflow:hidden}
+.bar-fill{height:100%;background:var(--primary)}
+.pager{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:8px 12px;font-size:.85rem;color:var(--text-2);border-top:1px solid var(--divider)}
+
+.bucket-table td,.bucket-table th{text-align:center}
+.result dl.kv{grid-template-columns:minmax(160px,auto) 1fr}
+.inline-form{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.inline-form .field{flex:1;min-width:180px}
+.inline-form .btn{margin-top:12px}
+</style>
+</head>
+<body class="staff">
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="mock-bar" role="region" aria-label="Mockup controls (not part of product UI)"><strong>Mockup E9-S2</strong><button type="button" data-state="home" aria-pressed="true">Happy path: post repayment</button>
+<button type="button" data-state="eod">After advance 20 days + EOD</button>
+<button type="button" data-state="invalid">Error: invalid amount / days</button>
+<button type="button" data-state="nomatch">Empty: no loans match search</button></div>
+<header class="toolbar" role="banner"><p class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2 2 7v2h20V7L12 2zm-7 9v7H3v2h18v-2h-2v-7h-2v7h-3v-7h-2v7H8v-7H5z"/></svg><span>TrueLend</span></p><nav aria-label="Main navigation" data-guard="role:OPERATIONS"><ul><li><a href="#/operations" aria-current="page">Repayments &amp; EOD</a></li><li><a href="#/operations/disbursements">Disbursements</a></li></ul></nav><span class="spacer"></span><div class="user"><span class="bizdate" data-api="GET /api/v1/business-date" title="GET /api/v1/business-date">Business date: <span data-field="business_date" data-raw="2026-12-12">12 Dec 2026</span></span><span class="who"><span data-field="display_name">Meera Iyer</span><span class="role" data-field="role" data-raw="OPERATIONS">Operations</span></span><button type="button" class="btn-toolbar" data-api="POST /api/v1/auth/sign-out" title="POST /api/v1/auth/sign-out" onclick="snackbar('POST /api/v1/auth/sign-out (204): token cleared, returning to /sign-in')">Sign out</button></div></header>
+<main id="main" tabindex="-1">
+<div class="page-head"><div><h1>Operations</h1><p class="muted small">Business date, end-of-day and repayments. All date logic uses the business date, not the wall clock.</p></div></div>
+
+<div class="grid grid-2" style="align-items:start">
+  <section class="card" aria-labelledby="bd-h">
+    <h2 id="bd-h">Business date <span class="api">GET /api/v1/business-date</span></h2>
+    <dl class="kv">
+      <dt>Current business date</dt><dd style="font-size:1.25rem" data-field="business_date" id="bd" aria-live="polite">12 Dec 2026</dd>
+      <dt>Last EOD business date</dt><dd data-field="last_eod_business_date" id="leod">12 Dec 2026</dd>
+      <dt>Last EOD run at</dt><dd data-field="last_eod_run_at" id="leodat">12 Dec 2026, 09:00 UTC</dd>
+    </dl>
+    <hr class="divider">
+    <form id="adv-form" class="inline-form" novalidate>
+      <div class="field" id="f-days"><label class="fl" for="days">Advance by days</label><input id="days" name="days" data-field="days" type="number" min="1" max="366" step="1" value="20" inputmode="numeric" aria-describedby="days-h days-e"><div class="hint" id="days-h">Whole number from 1 to 366. Does not run EOD.</div><div class="err" id="days-e"></div></div>
+      <button type="submit" class="btn btn-outlined" data-api="POST /api/v1/business-date/advance">Advance</button>
+    </form>
+    <p class="api-block"><span class="api">POST /api/v1/business-date/advance</span></p>
+    <hr class="divider">
+    <div class="row"><button type="button" class="btn btn-filled" id="eod-btn" data-api="POST /api/v1/operations/eod">Run end-of-day</button><span class="api">POST /api/v1/operations/eod</span></div>
+  </section>
+
+  <section class="card" aria-labelledby="eod-h" id="eod-card">
+    <h2 id="eod-h" tabindex="-1">End-of-day result</h2>
+    <p id="eod-empty" class="muted">No end-of-day run in this session yet. Run end-of-day to recalculate DPD and buckets for all ACTIVE loans.</p>
+    <div id="eod-res" class="hidden" role="status">
+      <dl class="kv"><dt>Business date</dt><dd data-field="business_date" id="e-bd"></dd><dt>Loans processed</dt><dd data-field="loans_processed" id="e-lp"></dd><dt>Bucket changes</dt><dd data-field="bucket_changes" id="e-bc"></dd></dl>
+      <div class="table-wrap" style="margin-top:12px"><table class="mt bucket-table"><caption>Loans per bucket after EOD</caption><thead><tr><th scope="col">CURRENT</th><th scope="col">DPD-30</th><th scope="col">DPD-60</th><th scope="col">DPD-90</th><th scope="col">NPA</th></tr></thead><tbody><tr id="e-counts"></tr></tbody></table></div>
+      <div class="table-wrap" style="margin-top:12px"><table class="mt"><caption>Bucket changes</caption><thead><tr><th scope="col">Loan</th><th scope="col">From</th><th scope="col">To</th><th scope="col" class="r">DPD</th></tr></thead><tbody id="e-changes"></tbody></table></div>
+    </div>
+  </section>
+</div>
+
+<section class="card" style="margin-top:16px" aria-labelledby="rp-h">
+  <h2 id="rp-h">Post a repayment</h2>
+  <form id="search-form" class="inline-form" role="search" novalidate>
+    <div class="field"><label class="fl" for="q">Search ACTIVE loans</label><input id="q" name="q" data-field="q" type="search" placeholder="Loan id, application id or applicant name"><div class="hint">e.g. Rohan, LN-000002</div></div>
+    <button type="submit" class="btn btn-outlined" data-api="GET /api/v1/loans?status=ACTIVE&amp;q=">Search</button>
+  </form>
+  <p class="api-block"><span class="api">GET /api/v1/loans?status=ACTIVE&amp;q=</span></p>
+  <div class="table-wrap">
+    <table class="mt"><caption>Active loans</caption>
+      <thead><tr><th scope="col">Loan</th><th scope="col">Applicant</th><th scope="col">Product</th><th scope="col" class="r">EMI</th><th scope="col" class="r">Outstanding principal</th><th scope="col" class="r">Total overdue</th><th scope="col">Bucket</th><th scope="col" class="r">DPD</th><th scope="col">Next due date</th><th scope="col"><span class="sr-only">Select</span></th></tr></thead>
+      <tbody id="loans"></tbody></table>
+    <div id="no-loans" class="empty hidden" role="status"><strong>No ACTIVE loans match "<span id="qtext"></span>".</strong><br>Check the loan id or applicant name.</div>
+  </div>
+
+  <div class="grid grid-2" style="margin-top:16px;align-items:start" id="pay-area">
+    <form id="pay-form" class="card outlined" novalidate aria-labelledby="pay-h">
+      <h3 id="pay-h">Repayment for <span class="mono" data-field="id" id="p-id"></span></h3>
+      <p class="small muted" id="p-sum"></p>
+      <div class="field has-prefix" id="f-amount"><label class="fl" for="amount">Amount</label><span class="prefix" aria-hidden="true">&#8377;</span><input id="amount" name="amount" data-field="amount" inputmode="decimal" autocomplete="off" aria-describedby="amt-h amt-e"><div class="hint" id="amt-h">Up to 2 decimal places. Allocated to interest due first, then principal.</div><div class="err" id="amt-e"></div></div>
+      <div class="card-actions"><span class="api" id="pay-api"></span><button type="submit" class="btn btn-filled">Post repayment</button></div>
+    </form>
+    <div class="card outlined result hidden" id="pay-res" role="status" aria-labelledby="res-h">
+      <h3 id="res-h" tabindex="-1">Repayment posted <span class="mono small" data-field="repayment.id">RPY-000012</span></h3>
+      <dl class="kv">
+        <dt>Amount</dt><dd class="num" data-field="repayment.amount" id="r-amt"></dd>
+        <dt>Interest allocated</dt><dd class="num" data-field="repayment.interest_allocated" id="r-int"></dd>
+        <dt>Principal allocated</dt><dd class="num" data-field="repayment.principal_allocated" id="r-pr"></dd>
+        <dt>New outstanding principal</dt><dd class="num" data-field="outstanding_principal" id="r-op"></dd>
+        <dt>New bucket</dt><dd id="r-b"></dd>
+        <dt>Next due date</dt><dd data-field="next_due_date" id="r-nd"></dd>
+      </dl>
+    </div>
+  </div>
+</section>
+</main>
+<div id="snackbar" class="snackbar" role="status" aria-live="polite"></div>
+<script>
+/* ===== TrueLend mockup helpers (mirror Angular pipes inrMoney / maskPan / maskAadhaar, E1-S5) ===== */
+function inr(v){ /* string decimal -> ₹ with Indian grouping, 2dp */
+  if(v===null||v===undefined||v==='') return '—';
+  var s=String(v).trim(), neg=s.charAt(0)==='-'; if(neg) s=s.slice(1);
+  var parts=s.split('.'), ip=parts[0].replace(/^0+(?=\d)/,''), fp=((parts[1]||'')+'00').slice(0,2);
+  var last3=ip.slice(-3), rest=ip.slice(0,-3);
+  if(rest) last3=','+last3;
+  rest=rest.replace(/\B(?=(\d{2})+(?!\d))/g,',');
+  return (neg?'-':'')+'₹'+rest+last3+'.'+fp;
+}
+function maskPan(p){ return p? 'XXXXX'+p.slice(5,9)+'X' : '—'; }
+function maskAadhaar(a){ a=String(a||'').replace(/\D/g,''); return a? 'XXXX XXXX '+a.slice(-4) : '—'; }
+function fmtDate(d){ if(!d) return '—'; var m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; var x=String(d).slice(0,10).split('-'); return parseInt(x[2],10)+' '+m[parseInt(x[1],10)-1]+' '+x[0]; }
+function fmtDateTime(t){ if(!t) return '—'; return fmtDate(t)+', '+String(t).slice(11,16)+(/Z$/.test(t)?' UTC':''); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function $(s,r){ return (r||document).querySelector(s); }
+function $$(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+function snackbar(msg){ var el=$('#snackbar'); el.textContent=msg; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(function(){el.classList.remove('show');},4500); }
+function setInvalid(field,msg){ var f=typeof field==='string'?$(field):field; var e=f.querySelector('.err'); if(msg){ f.classList.add('invalid'); if(e) e.textContent=msg; var c=f.querySelector('input,select,textarea'); if(c){c.setAttribute('aria-invalid','true');} } else { f.classList.remove('invalid'); var c2=f.querySelector('input,select,textarea'); if(c2) c2.removeAttribute('aria-invalid'); } return !!msg; }
+/* money validation shared by repay screens: positive, max 2 decimals */
+function moneyError(v){ v=String(v||'').trim(); if(!v) return 'Amount is required'; if(!/^-?\d+(\.\d+)?$/.test(v)) return 'Enter a valid amount'; if(/\.\d{3,}$/.test(v)) return 'Use at most 2 decimal places'; if(parseFloat(v)<=0) return 'Amount must be greater than zero'; return ''; }
+/* mockup state toggles: <button data-state="x"> in .mock-bar, calls window.onMockState(x) */
+document.addEventListener('click',function(e){ var b=e.target.closest('.mock-bar [data-state]'); if(!b) return; $$('.mock-bar [data-state]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));}); if(window.onMockState) window.onMockState(b.getAttribute('data-state')); });
+/* render all [data-money] and [data-mask] */
+function hydrate(root){ $$('[data-money]',root).forEach(function(el){ el.textContent=inr(el.getAttribute('data-money')); }); }
+document.addEventListener('DOMContentLoaded',function(){ hydrate(document); });
+/* deep link to a mockup state: FILE.html#state=<name> */
+window.addEventListener('load',function(){ var m=/state=([\w-]+)/.exec(location.hash); if(m){ var b=document.querySelector('.mock-bar [data-state="'+m[1]+'"]'); if(b) b.click(); } });
+
+var BL={CURRENT:['st-ok','Current'],DPD_30:['st-warn','DPD-30'],DPD_60:['st-warn','DPD-60'],DPD_90:['st-bad','DPD-90'],NPA:['st-bad','NPA']};
+function bchip(b){ return '<span class="chip '+BL[b][0]+'" data-field="bucket" data-raw="'+b+'">'+BL[b][1]+'</span>'; }
+function addMonths(d,n){ var y=+d.slice(0,4), m=+d.slice(5,7)-1+n, dd=+d.slice(8,10); y+=Math.floor(m/12); m=m%12; var last=new Date(Date.UTC(y,m+1,0)).getUTCDate(); return y+'-'+String(m+1).padStart(2,'0')+'-'+String(Math.min(dd,last)).padStart(2,'0'); }
+function seed(){ return [
+ {id:'LN-000001',application_id:'APP-000001',applicant_name:'Asha Verma',product_name:'Personal Loan',emi:'16967.64',outstanding_principal:'465587.84',outstanding_interest:'0.00',total_overdue:'0.00',bucket:'CURRENT',dpd:0,next_due_date:'2027-01-03'},
+ {id:'LN-000002',application_id:'APP-000008',applicant_name:'Rohan Mehta',product_name:'Vehicle Loan',emi:'16801.49',outstanding_principal:'800000.00',outstanding_interest:'6333.33',total_overdue:'16801.49',bucket:'DPD_30',dpd:14,next_due_date:'2026-11-28'},
+ {id:'LN-000003',application_id:'APP-000012',applicant_name:'Rohan Mehta',product_name:'Vehicle Loan',emi:'15073.88',outstanding_principal:'600000.00',outstanding_interest:'9418.27',total_overdue:'30147.76',bucket:'DPD_60',dpd:45,next_due_date:'2026-10-28'},
+ {id:'LN-000004',application_id:'APP-000015',applicant_name:'Asha Verma',product_name:'Education Loan',emi:'8597.56',outstanding_principal:'400000.00',outstanding_interest:'10365.80',total_overdue:'25792.68',bucket:'DPD_90',dpd:74,next_due_date:'2026-09-29'},
+ {id:'LN-000005',application_id:'APP-000002',applicant_name:'Asha Verma',product_name:'Personal Loan',emi:'14333.10',outstanding_principal:'289041.90',outstanding_interest:'14997.85',total_overdue:'71665.50',bucket:'NPA',dpd:139,next_due_date:'2026-07-26'}]; }
+var L, sel, bdate='2026-12-12';
+function renderLoans(list){ $('#loans').innerHTML=list.map(function(l){ return '<tr'+(l.id===sel?' class="active-row"':'')+'><td class="mono" data-field="id">'+l.id+'</td><td data-field="applicant_name">'+l.applicant_name+'</td><td data-field="product_name">'+l.product_name+'</td><td class="r" data-field="emi">'+inr(l.emi)+'</td><td class="r" data-field="outstanding_principal">'+inr(l.outstanding_principal)+'</td><td class="r" data-field="total_overdue">'+inr(l.total_overdue)+'</td><td>'+bchip(l.bucket)+'</td><td class="r" data-field="dpd">'+l.dpd+'</td><td data-field="next_due_date" data-raw="'+l.next_due_date+'">'+fmtDate(l.next_due_date)+'</td><td><button type="button" class="btn btn-text btn-sm" data-sel="'+l.id+'" aria-pressed="'+(l.id===sel)+'" data-api="GET /api/v1/loans/'+l.id+'">Select<span class="sr-only"> '+l.id+'</span></button></td></tr>'; }).join('');
+  $('#no-loans').classList.toggle('hidden',list.length>0); $('#pay-area').classList.toggle('hidden',!list.length); }
+function pick(id){ sel=id; var l=L.filter(function(x){return x.id===id;})[0]; $('#p-id').textContent=l.id; $('#p-sum').innerHTML=l.applicant_name+' &middot; '+l.product_name+' &middot; EMI '+inr(l.emi)+' &middot; overdue '+inr(l.total_overdue); $('#pay-api').textContent='POST /api/v1/loans/'+l.id+'/repayments'; $('#amount').value=l.total_overdue!=='0.00'?l.total_overdue:l.emi; setInvalid('#f-amount',''); $('#pay-res').classList.add('hidden'); renderLoans(filtered()); }
+function filtered(){ var q=$('#q').value.trim().toLowerCase(); return L.filter(function(l){ return !q||(l.id+' '+l.application_id+' '+l.applicant_name).toLowerCase().indexOf(q)>-1; }); }
+$('#loans').addEventListener('click',function(e){ var b=e.target.closest('[data-sel]'); if(b){ pick(b.getAttribute('data-sel')); $('#amount').focus(); } });
+$('#search-form').addEventListener('submit',function(e){ e.preventDefault(); $('#qtext').textContent=$('#q').value; renderLoans(filtered()); });
+$('#pay-form').addEventListener('submit',function(e){ e.preventDefault(); var v=$('#amount').value; var m=moneyError(v); if(setInvalid('#f-amount',m)){ $('#amount').focus(); return; }
+  var l=L.filter(function(x){return x.id===sel;})[0]; var amt=parseFloat(v);
+  /* mock allocation: interest due first, then principal (data-models.md section 6). LN-000002 + 16801.49 -> interest 6333.33, principal 10468.16 */
+  var it=Math.min(amt,parseFloat(l.outstanding_interest)), pr=+(amt-it).toFixed(2), op=(parseFloat(l.outstanding_principal)-pr).toFixed(2);
+  var paidAll=amt>=parseFloat(l.total_overdue);
+  $('#r-amt').textContent=inr(amt.toFixed(2)); $('#r-int').textContent=inr(it.toFixed(2)); $('#r-pr').textContent=inr(pr.toFixed(2)); $('#r-op').textContent=inr(op);
+  var nb=paidAll?'CURRENT':l.bucket; $('#r-b').innerHTML=bchip(nb)+(nb!==l.bucket?' <span class="small muted">(was '+BL[l.bucket][1]+')</span>':'');
+  var k=Math.round(parseFloat(l.total_overdue)/parseFloat(l.emi)); var nd=paidAll&&k?addMonths(l.next_due_date,k):l.next_due_date; $('#r-nd').textContent=fmtDate(nd);
+  l.outstanding_principal=op; l.outstanding_interest=(parseFloat(l.outstanding_interest)-it).toFixed(2); if(paidAll){ l.bucket='CURRENT'; l.dpd=0; l.total_overdue='0.00'; l.next_due_date=nd; }
+  renderLoans(filtered()); $('#pay-res').classList.remove('hidden'); $('#res-h').focus(); snackbar('Repayment posted to '+l.id); });
+$('#adv-form').addEventListener('submit',function(e){ e.preventDefault(); var v=$('#days').value.trim(); var m=!/^\d+$/.test(v)?'Enter a whole number of days':(+v<1||+v>366?'Days must be between 1 and 366':'');
+  if(setInvalid('#f-days',m)){ $('#days').focus(); return; } var d=new Date(bdate+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+(+v)); bdate=d.toISOString().slice(0,10); $('#bd').textContent=fmtDate(bdate); $$('header [data-field=business_date]').forEach(function(x){x.textContent=fmtDate(bdate);}); snackbar('Business date advanced to '+fmtDate(bdate)+'. Run end-of-day to update buckets.'); });
+$('#eod-btn').addEventListener('click',function(){ var adv=bdate!=='2026-12-12';
+  var res=adv?{business_date:bdate,loans_processed:5,bucket_changes:3,changes:[['LN-000002','DPD_30','DPD_60',34],['LN-000003','DPD_60','DPD_90',65],['LN-000004','DPD_90','NPA',94]],counts:{CURRENT:1,DPD_30:0,DPD_60:1,DPD_90:1,NPA:2}}
+            :{business_date:bdate,loans_processed:5,bucket_changes:0,changes:[],counts:{CURRENT:1,DPD_30:1,DPD_60:1,DPD_90:1,NPA:1}};
+  $('#eod-empty').classList.add('hidden'); $('#eod-res').classList.remove('hidden'); $('#e-bd').textContent=fmtDate(res.business_date); $('#e-lp').textContent=res.loans_processed; $('#e-bc').textContent=res.bucket_changes;
+  $('#e-counts').innerHTML=['CURRENT','DPD_30','DPD_60','DPD_90','NPA'].map(function(b){return '<td data-field="counts_by_bucket.'+b+'">'+res.counts[b]+'</td>';}).join('');
+  $('#e-changes').innerHTML=res.changes.length?res.changes.map(function(c){return '<tr><td class="mono" data-field="changes[].loan_id">'+c[0]+'</td><td data-field="changes[].from_bucket">'+bchip(c[1])+'</td><td data-field="changes[].to_bucket">'+bchip(c[2])+'</td><td class="r" data-field="changes[].dpd">'+c[3]+'</td></tr>';}).join(''):'<tr><td colspan="4" class="muted">No bucket changes.</td></tr>';
+  $('#leod').textContent=fmtDate(bdate); $('#leodat').textContent='12 Dec 2026, 12:00 UTC';
+  if(adv){ var map={'LN-000002':['DPD_60',34,'33602.98'],'LN-000003':['DPD_90',65,'45221.64'],'LN-000004':['NPA',94,'34390.24'],'LN-000005':['NPA',159,'85998.60']}; L.forEach(function(l){ if(map[l.id]){ l.bucket=map[l.id][0]; l.dpd=map[l.id][1]; l.total_overdue=map[l.id][2]; } }); if(sel) pick(sel); else renderLoans(filtered()); }
+  $('#eod-h').focus(); snackbar('End-of-day complete: '+res.loans_processed+' loans processed, '+res.bucket_changes+' bucket changes'); });
+window.onMockState=function(s){ L=seed(); bdate='2026-12-12'; $('#bd').textContent='12 Dec 2026'; $('#q').value=''; $('#days').value='20'; setInvalid('#f-days',''); $('#eod-empty').classList.remove('hidden'); $('#eod-res').classList.add('hidden'); $('#leod').textContent='12 Dec 2026'; $('#leodat').textContent='12 Dec 2026, 09:00 UTC';
+  renderLoans(L); pick('LN-000002');
+  if(s==='eod'){ $('#adv-form').requestSubmit(); $('#eod-btn').click(); }
+  if(s==='invalid'){ $('#amount').value='-500.125'; $('#pay-form').requestSubmit(); $('#days').value='400'; $('#adv-form').requestSubmit(); }
+  if(s==='nomatch'){ $('#q').value='Kavya'; $('#search-form').requestSubmit(); } };
+window.onMockState('home');
+</script>
+</body>
+</html>

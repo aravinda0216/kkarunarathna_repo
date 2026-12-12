@@ -1,0 +1,70 @@
+{
+  "name": "loan-origination-platform",
+  "description": "A configurable loan-origination platform for banks that lets the business launch new loan products without code changes. Covers the application-to-disbursement-to-repayment lifecycle, with policy-driven underwriting rules configured rather than coded.",
+  "project_type": "internal-tool",
+  "stack": {
+    "backend": {
+      "language": "python",
+      "version": "3.12",
+      "framework": "fastapi",
+      "package_manager": "uv",
+      "linter": "ruff",
+      "typechecker": "mypy",
+      "test_runner": "pytest"
+    },
+    "frontend": {
+      "language": "typescript",
+      "framework": "angular",
+      "version": "21",
+      "package_manager": "npm",
+      "linter": "eslint",
+      "typechecker": "tsc",
+      "test_runner": "vitest",
+      "e2e": "playwright"
+    },
+    "database": {
+      "primary": "sqlite (in-memory)",
+      "secondary": null,
+      "orm": "sqlalchemy",
+      "notes": "In-memory SQLite: all data resets on every backend restart; seed data is loaded at startup."
+    },
+    "rules_engine": {
+      "approach": "Declarative, data-driven rules: JSON rule definitions stored in the DB, evaluated in-process by a backend rules service",
+      "library": "none: typed rule kinds evaluated in plain Python; policy versions are immutable JSON snapshots in an append-only table, seeded from policy-v1.json (see specs/brd/brd.md)",
+      "scope": ["eligibility", "underwriting decisions", "pricing", "product configuration validation"]
+    },
+    "deployment": {
+      "method": "local",
+      "services": ["backend", "frontend"]
+    }
+  },
+  "evaluation": {
+    "api_base_url": "http://localhost:8000",
+    "ui_base_url": "http://localhost:4200",
+    "health_check": "http://localhost:8000/health",
+    "design_score_threshold": 7,
+    "design_max_iterations": 10,
+    "test_corpus_dir": "specs/test_artefacts"
+  },
+  "execution": {
+    "default_mode": "full",
+    "max_self_heal_attempts": 3,
+    "max_auto_iterations": 50,
+    "coverage_threshold": 80,
+    "session_chaining": true,
+    "agent_team_size": "auto",
+    "teammate_model": "sonnet"
+  },
+  "verification": {
+    "mode": "local",
+    "health_check": { "url": "http://localhost:8000/health", "retries": 5, "backoff_seconds": 2 },
+    "local": {
+      "backend_url": "http://localhost:8000",
+      "frontend_url": "http://localhost:4200",
+      "start_commands": [
+        "cd backend && uv run uvicorn src.main:app --host 0.0.0.0 --port 8000",
+        "cd frontend && npx ng serve --port 4200"
+      ]
+    }
+  }
+}

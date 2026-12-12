@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrueLend - Track my applications (mockup E6-S4)</title>
+<!--
+Mockup E6-S4: /track lists the applicant's applications (product, amount, state, submission date); selecting one shows a status timeline,
+a decision panel with customer_message only (internal_description is null for APPLICANT callers), and documents with status text + icon;
+REJECTED rows show rejection_reason and a Re-upload control. Re-uploading the last rejected document moves the application out of
+DOCS_PENDING to its resume_state (AUTO_APPROVED here; EP-18 returns application_state). Data mirrors seed row V2 (Rohan Mehta, u-applicant-2).
+Responsive: no horizontal scroll at 360px.
+API used (specs/design/api-contracts.md):
+  EP-16 GET  /api/v1/applications                     -> Page<ApplicationSummary> {items:[{id, product_code, product_name, amount, tenure_months, state, policy_version, submitted_at, ...}]}
+  EP-17 GET  /api/v1/applications/{application_id}    -> ApplicationDetail {id, product_name, amount, tenure_months, state, policy_version,
+                                                         timeline:[{from_state, to_state, business_date, changed_at}],
+                                                         decision:{outcome, reason_codes:[{code, customer_message, internal_description:null}], customer_messages[]},
+                                                         documents:[{id, document_type, label, status, filename, size_bytes, uploaded_at, rejection_reason}]}
+  EP-18 POST /api/v1/applications/{application_id}/documents/{document_id}/upload   multipart "file" -> DocumentActionResult {...DocumentView, status:"UPLOADED", application_state}
+Schema gaps: none.
+-->
+<style>
+/* ===== TrueLend mockup base: Material-style neutral banking theme (G9) ===== */
+:root{
+  --primary:#1f4b7a; --primary-dark:#163a5f; --on-primary:#ffffff; --primary-container:#dbe6f3; --on-primary-container:#0f2c4a;
+  --bg:#f4f5f7; --surface:#ffffff; --surface-variant:#eef0f3; --text:#1b1f24; --text-2:#454c57;
+  --outline:#757c88; --divider:#d8dce2;
+  --error:#b3261e; --error-container:#fbe5e3; --on-error-container:#5f130f;
+  --success:#1d6a39; --success-container:#dff1e5; --warn:#7a5200; --warn-container:#fdf0d2; --info:#1f4b7a; --info-container:#e3ecf6;
+  --radius:8px; --shadow-1:0 1px 2px rgba(16,24,40,.12),0 1px 3px rgba(16,24,40,.08); --shadow-3:0 8px 24px rgba(16,24,40,.22);
+  --focus:#c25e00;
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;overflow-x:hidden}
+h1,h2,h3,h4{margin:0 0 .5rem;line-height:1.25;font-weight:600}
+h1{font-size:1.5rem} h2{font-size:1.2rem} h3{font-size:1.05rem} h4{font-size:.95rem}
+p{margin:0 0 .75rem}
+a{color:var(--primary)}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--text-2)}
+.small{font-size:.85rem}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+[tabindex="-1"]:focus{outline:none}
+.skip-link{position:absolute;left:8px;top:-48px;background:var(--surface);color:var(--primary);padding:8px 12px;border-radius:4px;z-index:100;box-shadow:var(--shadow-1)}
+.skip-link:focus{top:8px}
+
+/* --- Mockup control strip (not part of the product UI) --- */
+.mock-bar{background:repeating-linear-gradient(45deg,#fffbe9,#fffbe9 10px,#fff5d1 10px,#fff5d1 20px);border-bottom:1px dashed #9a7b00;padding:6px 16px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:.8rem;color:#3d3000}
+.mock-bar strong{margin-right:4px}
+.mock-bar button{font:inherit;font-size:.8rem;border:1px solid #9a7b00;background:#fff;color:#3d3000;border-radius:14px;padding:3px 10px;cursor:pointer}
+.mock-bar button[aria-pressed="true"]{background:#3d3000;color:#fff}
+
+/* --- Toolbar --- */
+.toolbar{background:var(--primary);color:var(--on-primary);min-height:60px;display:flex;align-items:center;gap:12px;padding:0 16px;box-shadow:var(--shadow-1);position:relative;z-index:5;flex-wrap:wrap}
+.toolbar .brand{font-size:1.25rem;font-weight:600;letter-spacing:.2px;display:flex;align-items:center;gap:8px;margin:0;color:inherit}
+.toolbar .brand svg{width:26px;height:26px}
+.toolbar .spacer{flex:1}
+.toolbar nav ul{list-style:none;display:flex;gap:4px;margin:0;padding:0;flex-wrap:wrap}
+.toolbar nav a{color:var(--on-primary);text-decoration:none;padding:8px 12px;border-radius:4px;display:inline-block;font-size:.92rem}
+.toolbar nav a:hover{background:rgba(255,255,255,.12)}
+.toolbar nav a[aria-current="page"]{background:rgba(255,255,255,.2);font-weight:600;box-shadow:inset 0 -3px 0 #fff}
+.toolbar .user{display:flex;align-items:center;gap:10px;font-size:.85rem}
+.toolbar .user .who{display:flex;flex-direction:column;line-height:1.2;text-align:right}
+.toolbar .user .role{opacity:.9;font-size:.75rem}
+.toolbar .bizdate{background:rgba(255,255,255,.14);padding:4px 10px;border-radius:14px;font-size:.8rem;white-space:nowrap}
+.toolbar :focus-visible{outline-color:#ffd08a}
+.btn-toolbar{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.7);border-radius:4px;padding:6px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+.btn-toolbar:hover{background:rgba(255,255,255,.12)}
+
+/* --- Layout --- */
+main{display:block;max-width:1280px;margin:0 auto;padding:24px}
+.staff main{min-width:0}
+.page-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.page-head p{margin:0}
+.grid{display:grid;gap:16px}
+.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid-auto{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.stack>*+*{margin-top:12px}
+@media (max-width:720px){.grid-2,.grid-3{grid-template-columns:minmax(0,1fr)} main{padding:16px 12px}}
+
+/* --- Cards --- */
+.card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-1);padding:16px 20px;min-width:0}
+.card.outlined{box-shadow:none;border:1px solid var(--divider)}
+.card-title{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
+.card-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px;align-items:center}
+.card.selected{outline:2px solid var(--primary)}
+
+/* --- Buttons --- */
+.btn{font:inherit;font-size:.9rem;font-weight:600;letter-spacing:.2px;border-radius:20px;padding:8px 20px;min-height:40px;cursor:pointer;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;line-height:1.2}
+.btn-filled{background:var(--primary);color:var(--on-primary)}
+.btn-filled:hover:not(:disabled){background:var(--primary-dark)}
+.btn-outlined{background:transparent;color:var(--primary);border-color:var(--outline)}
+.btn-outlined:hover:not(:disabled){background:var(--primary-container)}
+.btn-text{background:transparent;color:var(--primary);padding:8px 12px}
+.btn-text:hover:not(:disabled){background:var(--primary-container)}
+.btn-danger{background:var(--error);color:#fff}
+.btn-danger-outlined{background:transparent;color:var(--error);border-color:var(--error)}
+.btn-sm{min-height:32px;padding:4px 14px;font-size:.82rem}
+.btn:disabled{background:#e3e5e8;color:#6b717b;border-color:#d0d3d8;cursor:not-allowed}
+.btn-text:disabled{background:transparent}
+.icon-btn{background:transparent;border:0;border-radius:50%;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2)}
+.icon-btn:hover:not(:disabled){background:var(--surface-variant)}
+.icon-btn:disabled{color:#a3a8b0;cursor:not-allowed}
+
+/* --- API caption --- */
+.api{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.72rem;color:#3b4250;background:#eceff3;border:1px solid #d3d8de;border-radius:4px;padding:1px 6px;white-space:normal;overflow-wrap:anywhere;max-width:100%;vertical-align:middle;font-weight:400;letter-spacing:0}
+.api-block{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+
+/* --- Outlined form field (mat-form-field appearance="outline") --- */
+.field{position:relative;margin:8px 0 4px;min-width:0}
+.field label.fl{position:absolute;left:10px;top:-9px;background:var(--surface);padding:0 4px;font-size:.78rem;color:var(--text-2);z-index:1;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field input,.field select,.field textarea{width:100%;font:inherit;font-size:.95rem;color:var(--text);background:var(--surface);border:1px solid var(--outline);border-radius:4px;padding:12px 12px;min-height:48px}
+.field textarea{min-height:88px;resize:vertical}
+.field input:hover,.field select:hover,.field textarea:hover{border-color:var(--text)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border:2px solid var(--primary);padding:11px 11px}
+.field input:focus-visible,.field select:focus-visible,.field textarea:focus-visible{box-shadow:0 0 0 3px rgba(194,94,0,.35)}
+.field:focus-within label.fl{color:var(--primary)}
+.field input[readonly]{background:var(--surface-variant);border-style:dashed}
+.field .prefix{position:absolute;left:12px;top:13px;color:var(--text-2);pointer-events:none}
+.field.has-prefix input{padding-left:28px}
+.field.has-prefix input:focus{padding-left:27px}
+.field .hint{font-size:.76rem;color:var(--text-2);margin:3px 12px 0;min-height:1em}
+.field .err{font-size:.78rem;color:var(--error);margin:3px 12px 0;display:none;font-weight:500}
+.field .err::before{content:"\26A0  ";}
+.field.invalid input,.field.invalid select,.field.invalid textarea{border:2px solid var(--error);padding:11px}
+.field.invalid.has-prefix input{padding-left:27px}
+.field.invalid label.fl{color:var(--error)}
+.field.invalid .err{display:block}
+.field.invalid .hint{display:none}
+.field-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
+.field-row.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.field-row.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:720px){.field-row,.field-row.three,.field-row.four{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:1px solid var(--divider);border-radius:var(--radius);padding:12px 16px 8px;margin:12px 0;min-width:0}
+legend{font-weight:600;padding:0 6px;font-size:.92rem}
+.check{display:flex;align-items:center;gap:8px;margin:6px 0}
+.check input{width:18px;height:18px;accent-color:var(--primary)}
+
+/* --- Alerts / banners --- */
+.alert{display:flex;gap:12px;align-items:flex-start;border-radius:var(--radius);padding:12px 16px;margin:12px 0;border:1px solid}
+.alert .ico{flex:none;width:22px;height:22px;margin-top:1px}
+.alert h3,.alert h4{margin:0 0 4px}
+.alert p:last-child,.alert ul:last-child{margin-bottom:0}
+.alert ul{margin:4px 0;padding-left:20px}
+.alert-error{background:var(--error-container);border-color:#e2a8a3;color:var(--on-error-container)}
+.alert-success{background:var(--success-container);border-color:#a9d4b6;color:#10391f}
+.alert-warn{background:var(--warn-container);border-color:#e7c97a;color:#4a3200}
+.alert-info{background:var(--info-container);border-color:#b4c8df;color:#10273f}
+
+/* --- Status chips: icon + text, never colour only --- */
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:14px;padding:2px 10px 2px 8px;font-size:.78rem;font-weight:600;line-height:1.6;white-space:nowrap;border:1px solid}
+.chip::before{font-weight:700}
+.st-ok{background:var(--success-container);color:var(--success);border-color:#a9d4b6}
+.st-ok::before{content:"\2714"}
+.st-bad{background:var(--error-container);color:var(--error);border-color:#e2a8a3}
+.st-bad::before{content:"\2716"}
+.st-warn{background:var(--warn-container);color:var(--warn);border-color:#e7c97a}
+.st-warn::before{content:"\25B2"}
+.st-info{background:var(--info-container);color:var(--info);border-color:#b4c8df}
+.st-info::before{content:"\25CF"}
+.st-neutral{background:var(--surface-variant);color:#3b4250;border-color:#cfd3d9}
+.st-neutral::before{content:"\25CB"}
+.st-up{background:#e8eefc;color:#1d3f8f;border-color:#b9c7ec}
+.st-up::before{content:"\2191"}
+.chip-input{display:inline-flex;align-items:center;gap:4px;background:var(--surface-variant);border:1px solid #cfd3d9;border-radius:8px;padding:2px 4px 2px 12px;font-size:.85rem}
+.chip-input button{border:0;background:transparent;border-radius:50%;width:26px;height:26px;cursor:pointer;color:#3b4250;font-size:1rem;line-height:1}
+.chip-input button:hover{background:#dcdfe4}
+.chip-set{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* --- Tables (mat-table) --- */
+.table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--divider);background:var(--surface);max-width:100%}
+table.mt{border-collapse:collapse;width:100%;font-size:.9rem}
+table.mt caption{text-align:left;padding:12px 16px;font-weight:600;color:var(--text)}
+table.mt th{text-align:left;font-size:.78rem;font-weight:600;color:var(--text-2);padding:10px 12px;border-bottom:1px solid var(--divider);background:#fafbfc;white-space:nowrap}
+table.mt td{padding:10px 12px;border-bottom:1px solid var(--divider);vertical-align:middle}
+table.mt tr:last-child td{border-bottom:0}
+table.mt tbody tr:hover{background:#f7f9fb}
+table.mt tr.active-row{background:var(--primary-container)}
+table.mt .r{text-align:right}
+table.mt td.r{font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{padding:32px 16px;text-align:center;color:var(--text-2)}
+.empty .big{font-size:2rem;display:block;margin-bottom:4px}
+
+/* --- Key/value list --- */
+dl.kv{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:6px 16px;margin:0}
+dl.kv dt{color:var(--text-2);font-size:.85rem}
+dl.kv dd{margin:0;font-weight:500;min-width:0;overflow-wrap:anywhere}
+.stat{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-1);padding:14px 16px}
+.stat .label{font-size:.8rem;color:var(--text-2)}
+.stat .value{font-size:1.35rem;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* --- Tabs (mat-tab-group) --- */
+.tabs{display:flex;border-bottom:1px solid var(--divider);gap:0;margin-bottom:16px;overflow-x:auto}
+.tabs [role="tab"]{font:inherit;font-weight:600;font-size:.9rem;background:transparent;border:0;border-bottom:3px solid transparent;padding:12px 20px;cursor:pointer;color:var(--text-2);white-space:nowrap}
+.tabs [role="tab"][aria-selected="true"]{color:var(--primary);border-bottom-color:var(--primary)}
+.tabs [role="tab"]:hover{background:var(--surface-variant)}
+
+/* --- Expansion panel --- */
+details.panel{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-1);margin-bottom:10px}
+details.panel>summary{list-style:none;cursor:pointer;padding:14px 20px;display:flex;align-items:center;gap:12px;font-weight:600}
+details.panel>summary::-webkit-details-marker{display:none}
+details.panel>summary::after{content:"\25BE";margin-left:auto;transition:transform .15s;color:var(--text-2)}
+details.panel[open]>summary::after{transform:rotate(180deg)}
+details.panel>.panel-body{padding:4px 20px 16px;border-top:1px solid var(--divider)}
+
+/* --- Stepper / timeline --- */
+ol.timeline{list-style:none;margin:0;padding:0}
+ol.timeline li{position:relative;padding:0 0 18px 40px;min-height:32px}
+ol.timeline li::before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--divider)}
+ol.timeline li:last-child::before{display:none}
+ol.timeline .dot{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;border:2px solid}
+ol.timeline .done .dot{background:var(--primary);color:#fff;border-color:var(--primary)}
+ol.timeline .current .dot{background:#fff;color:var(--primary);border-color:var(--primary);box-shadow:0 0 0 4px var(--primary-container)}
+ol.timeline .todo .dot{background:#fff;color:#6b717b;border-color:#b8bdc5}
+ol.timeline .t-title{font-weight:600}
+ol.timeline .todo .t-title{color:var(--text-2);font-weight:500}
+.stepper{display:flex;gap:0;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.stepper .step{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--text-2)}
+.stepper .step .n{width:24px;height:24px;border-radius:50%;background:#b8bdc5;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700}
+.stepper .step.on{color:var(--text);font-weight:600}
+.stepper .step.on .n,.stepper .step.done .n{background:var(--primary)}
+.stepper .line{width:36px;height:1px;background:var(--divider);margin:0 8px}
+
+/* --- Dialog (mat-dialog) --- */
+dialog{border:0;border-radius:12px;box-shadow:var(--shadow-3);padding:0;width:min(520px,calc(100vw - 24px));color:var(--text)}
+dialog::backdrop{background:rgba(16,24,40,.45)}
+dialog .d-head{padding:20px 24px 4px}
+dialog .d-body{padding:4px 24px 8px}
+dialog .d-actions{padding:8px 24px 20px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* --- Snackbar --- */
+.snackbar{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140%);background:#2b3038;color:#fff;padding:12px 20px;border-radius:6px;box-shadow:var(--shadow-3);z-index:200;max-width:calc(100vw - 24px);transition:transform .2s;font-size:.9rem}
+.snackbar{visibility:hidden;opacity:0}
+.snackbar.show{transform:translateX(-50%) translateY(0);visibility:visible;opacity:1}
+
+/* --- Misc --- */
+.hidden{display:none!important}
+.divider{height:1px;background:var(--divider);margin:16px 0;border:0}
+.badge-ver{display:inline-flex;align-items:center;gap:4px;background:var(--primary-container);color:var(--on-primary-container);border-radius:12px;padding:2px 10px;font-size:.8rem;font-weight:600}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:12px}
+.filters .field{min-width:200px}
+.bar-chart{display:flex;flex-direction:column;gap:8px}
+.bar-row{display:grid;grid-template-columns:90px 1fr 70px;gap:8px;align-items:center;font-size:.85rem}
+.bar-track{background:var(--surface-variant);border-radius:4px;height:18px;overflow:hidden}
+.bar-fill{height:100%;background:var(--primary)}
+.pager{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:8px 12px;font-size:.85rem;color:var(--text-2);border-top:1px solid var(--divider)}
+
+.app-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.app-btn{width:100%;text-align:left;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--divider);border-radius:8px;padding:12px 14px;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}
+.app-btn:hover{background:#f7f9fb}
+.app-btn[aria-current="true"]{border:2px solid var(--primary);padding:11px 13px;background:var(--primary-container)}
+.app-btn .p{font-weight:600}
+.app-btn .s{font-size:.82rem;color:var(--text-2)}
+.track-grid{display:grid;grid-template-columns:320px minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:860px){.track-grid{grid-template-columns:minmax(0,1fr)}}
+.doc-list{list-style:none;margin:0;padding:0}
+.doc-list li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--divider)}
+.doc-list .dn{font-weight:600}
+.doc-list .meta{font-size:.8rem;color:var(--text-2);overflow-wrap:anywhere}
+.rej-reason{flex-basis:100%;background:var(--error-container);color:var(--on-error-container);border-radius:6px;padding:8px 10px;font-size:.85rem}
+.upload-btn{position:relative}
+.upload-btn input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.upload-btn:focus-within{outline:3px solid var(--focus);outline-offset:2px;border-radius:20px}
+.t-when{font-size:.8rem;color:var(--text-2)}
+</style>
+</head>
+<body class="applicant">
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="mock-bar" role="region" aria-label="Mockup controls (not part of product UI)"><strong>Mockup E6-S4</strong><button type="button" data-state="pending" aria-pressed="true">Happy path: docs pending, 1 rejected</button>
+<button type="button" data-state="reuploaded">After re-upload</button>
+<button type="button" data-state="rejected">Declined application</button>
+<button type="button" data-state="empty">Empty: no applications</button></div>
+<header class="toolbar" role="banner"><p class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2 2 7v2h20V7L12 2zm-7 9v7H3v2h18v-2h-2v-7h-2v7h-3v-7h-2v7H8v-7H5z"/></svg><span>TrueLend</span></p><nav aria-label="Main navigation" data-guard="role:APPLICANT"><ul><li><a href="#/apply">Apply</a></li><li><a href="#/track" aria-current="page">Track</a></li><li><a href="#/repay">Repay</a></li></ul></nav><span class="spacer"></span><div class="user"><span class="bizdate" data-api="GET /api/v1/business-date" title="GET /api/v1/business-date">Business date: <span data-field="business_date" data-raw="2026-12-12">12 Dec 2026</span></span><span class="who"><span data-field="display_name">Rohan Mehta</span><span class="role" data-field="role" data-raw="APPLICANT">Applicant</span></span><button type="button" class="btn-toolbar" data-api="POST /api/v1/auth/sign-out" title="POST /api/v1/auth/sign-out" onclick="snackbar('POST /api/v1/auth/sign-out (204): token cleared, returning to /sign-in')">Sign out</button></div></header>
+<main id="main" tabindex="-1">
+<div class="page-head"><div><h1>My applications</h1><p class="muted small"><span class="api">GET /api/v1/applications</span></p></div></div>
+<div id="empty" class="card empty hidden" role="status"><span class="big" aria-hidden="true">&#128194;</span><h2>You have no applications yet</h2><p>Start one from the Apply page.</p><a class="btn btn-filled" href="#/apply">Apply for a loan</a></div>
+<div class="track-grid" id="grid">
+  <nav aria-label="Your applications"><ul class="app-list" id="app-list"></ul></nav>
+  <div class="stack" id="detail"></div>
+</div>
+</main>
+<div id="snackbar" class="snackbar" role="status" aria-live="polite"></div>
+<script>
+/* ===== TrueLend mockup helpers (mirror Angular pipes inrMoney / maskPan / maskAadhaar, E1-S5) ===== */
+function inr(v){ /* string decimal -> ₹ with Indian grouping, 2dp */
+  if(v===null||v===undefined||v==='') return '—';
+  var s=String(v).trim(), neg=s.charAt(0)==='-'; if(neg) s=s.slice(1);
+  var parts=s.split('.'), ip=parts[0].replace(/^0+(?=\d)/,''), fp=((parts[1]||'')+'00').slice(0,2);
+  var last3=ip.slice(-3), rest=ip.slice(0,-3);
+  if(rest) last3=','+last3;
+  rest=rest.replace(/\B(?=(\d{2})+(?!\d))/g,',');
+  return (neg?'-':'')+'₹'+rest+last3+'.'+fp;
+}
+function maskPan(p){ return p? 'XXXXX'+p.slice(5,9)+'X' : '—'; }
+function maskAadhaar(a){ a=String(a||'').replace(/\D/g,''); return a? 'XXXX XXXX '+a.slice(-4) : '—'; }
+function fmtDate(d){ if(!d) return '—'; var m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; var x=String(d).slice(0,10).split('-'); return parseInt(x[2],10)+' '+m[parseInt(x[1],10)-1]+' '+x[0]; }
+function fmtDateTime(t){ if(!t) return '—'; return fmtDate(t)+', '+String(t).slice(11,16)+(/Z$/.test(t)?' UTC':''); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function $(s,r){ return (r||document).querySelector(s); }
+function $$(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+function snackbar(msg){ var el=$('#snackbar'); el.textContent=msg; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(function(){el.classList.remove('show');},4500); }
+function setInvalid(field,msg){ var f=typeof field==='string'?$(field):field; var e=f.querySelector('.err'); if(msg){ f.classList.add('invalid'); if(e) e.textContent=msg; var c=f.querySelector('input,select,textarea'); if(c){c.setAttribute('aria-invalid','true');} } else { f.classList.remove('invalid'); var c2=f.querySelector('input,select,textarea'); if(c2) c2.removeAttribute('aria-invalid'); } return !!msg; }
+/* money validation shared by repay screens: positive, max 2 decimals */
+function moneyError(v){ v=String(v||'').trim(); if(!v) return 'Amount is required'; if(!/^-?\d+(\.\d+)?$/.test(v)) return 'Enter a valid amount'; if(/\.\d{3,}$/.test(v)) return 'Use at most 2 decimal places'; if(parseFloat(v)<=0) return 'Amount must be greater than zero'; return ''; }
+/* mockup state toggles: <button data-state="x"> in .mock-bar, calls window.onMockState(x) */
+document.addEventListener('click',function(e){ var b=e.target.closest('.mock-bar [data-state]'); if(!b) return; $$('.mock-bar [data-state]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));}); if(window.onMockState) window.onMockState(b.getAttribute('data-state')); });
+/* render all [data-money] and [data-mask] */
+function hydrate(root){ $$('[data-money]',root).forEach(function(el){ el.textContent=inr(el.getAttribute('data-money')); }); }
+document.addEventListener('DOMContentLoaded',function(){ hydrate(document); });
+/* deep link to a mockup state: FILE.html#state=<name> */
+window.addEventListener('load',function(){ var m=/state=([\w-]+)/.exec(location.hash); if(m){ var b=document.querySelector('.mock-bar [data-state="'+m[1]+'"]'); if(b) b.click(); } });
+
+var LABEL={SUBMITTED:'Submitted',SCORED:'Credit check done',AUTO_APPROVED:'Pre-approved',AUTO_REJECTED:'Declined',MANUAL_REVIEW:'Under review',DOCS_PENDING:'Documents needed',DOCS_VERIFIED:'Documents verified',APPROVED:'Approved',DISBURSED:'Funds released',ACTIVE:'Loan active',CLOSED:'Closed',REJECTED:'Declined',OVERRIDDEN:'Reconsidered'};
+var CHIP={AUTO_REJECTED:'st-bad',REJECTED:'st-bad',DOCS_PENDING:'st-warn',ACTIVE:'st-ok',APPROVED:'st-ok',DISBURSED:'st-ok',CLOSED:'st-neutral'};
+var DOC_LABEL={ID_PROOF:'ID proof',ADDRESS_PROOF:'Address proof',SALARY_SLIPS_3M:'Salary slips (last 3 months)',BANK_STATEMENT_6M:'Bank statement (6 months)',INCOME_PROOF:'Income proof',VEHICLE_QUOTATION:'Vehicle quotation',ADMISSION_LETTER:'Admission letter',FEE_STRUCTURE:'Fee structure',CO_APPLICANT_INCOME_PROOF:'Co-applicant income proof'};
+var DS={PENDING:['st-neutral','Pending'],UPLOADED:['st-up','Uploaded'],VERIFIED:['st-ok','Verified'],REJECTED:['st-bad','Rejected']};
+var PATH=['SUBMITTED','SCORED','MANUAL_REVIEW','DOCS_PENDING','DOCS_VERIFIED','APPROVED','DISBURSED','ACTIVE'];
+function H(list){ var prev=null; return list.map(function(x){ var e={from_state:prev,to_state:x[0],business_date:x[1].slice(0,10),changed_at:x[1]}; prev=x[0]; return e; }); }
+function apps(){ return [
+ {id:'APP-000009',product_code:'VEHICLE',product_name:'Vehicle Loan',amount:'900000.00',tenure_months:60,state:'DOCS_PENDING',policy_version:1,submitted_at:'2026-12-07T10:42:00Z',
+  timeline:H([['SUBMITTED','2026-12-07T10:42:00Z'],['SCORED','2026-12-07T10:42:01Z'],['AUTO_APPROVED','2026-12-07T10:42:01Z'],['DOCS_PENDING','2026-12-10T09:40:00Z']]),
+  decision:{outcome:'AUTO_APPROVE',reason_codes:[{code:'A-OK-01',customer_message:'Good news: your application meets our lending criteria. Please upload the required documents so we can complete verification.'}]},
+  documents:[{id:'DOC-000033',document_type:'ID_PROOF',label:'ID proof',status:'VERIFIED',filename:'pan-card.pdf',size_bytes:182300,uploaded_at:'2026-12-07T11:05:00Z',rejection_reason:null},
+   {id:'DOC-000034',document_type:'ADDRESS_PROOF',label:'Address proof',status:'REJECTED',filename:'rent-agreement-2023.pdf',size_bytes:241900,uploaded_at:'2026-12-07T11:06:00Z',rejection_reason:'Rent agreement expired in March 2025. Please upload a current utility bill or a valid rent agreement.'},
+   {id:'DOC-000035',document_type:'INCOME_PROOF',label:'Income proof',status:'VERIFIED',filename:'form16-fy2025-26.pdf',size_bytes:530100,uploaded_at:'2026-12-07T11:08:00Z',rejection_reason:null},
+   {id:'DOC-000036',document_type:'VEHICLE_QUOTATION',label:'Vehicle quotation',status:'VERIFIED',filename:'tata-nexon-quotation.pdf',size_bytes:402800,uploaded_at:'2026-12-07T11:10:00Z',rejection_reason:null}]},
+ {id:'APP-000008',product_code:'VEHICLE',product_name:'Vehicle Loan',amount:'800000.00',tenure_months:60,state:'ACTIVE',policy_version:1,submitted_at:'2026-10-27T09:15:00Z',
+  timeline:H([['SUBMITTED','2026-10-27T09:15:00Z'],['SCORED','2026-10-27T09:15:01Z'],['AUTO_APPROVED','2026-10-27T09:15:01Z'],['DOCS_VERIFIED','2026-10-28T12:30:00Z'],['APPROVED','2026-10-28T16:00:00Z'],['DISBURSED','2026-10-28T17:00:00Z'],['ACTIVE','2026-10-28T17:00:00Z']]),
+  decision:{outcome:'AUTO_APPROVE',reason_codes:[{code:'A-OK-01',customer_message:'Good news: your application meets our lending criteria. Please upload the required documents so we can complete verification.'}]},
+  documents:[['ID_PROOF','ID proof'],['ADDRESS_PROOF','Address proof'],['INCOME_PROOF','Income proof'],['VEHICLE_QUOTATION','Vehicle quotation']].map(function(t,i){return {id:'DOC-00002'+(5+i),document_type:t[0],label:t[1],status:'VERIFIED',filename:t[0].toLowerCase().replace(/_/g,'-')+'.pdf',size_bytes:200000+i*31000,uploaded_at:'2026-10-27T10:00:00Z',rejection_reason:null};})},
+ {id:'APP-000011',product_code:'VEHICLE',product_name:'Vehicle Loan',amount:'500000.00',tenure_months:48,state:'AUTO_REJECTED',policy_version:1,submitted_at:'2026-12-05T18:20:00Z',
+  timeline:H([['SUBMITTED','2026-12-05T18:20:00Z'],['SCORED','2026-12-05T18:20:01Z'],['AUTO_REJECTED','2026-12-05T18:20:01Z']]),
+  decision:{outcome:'AUTO_REJECT',reason_codes:[{code:'R-SCR-01',customer_message:'We are unable to offer this loan based on our credit assessment.'}]},documents:[]}]; }
+var A, sel;
+function renderList(){ $('#app-list').innerHTML=A.map(function(a){ return '<li><button type="button" class="app-btn" data-id="'+a.id+'" aria-current="'+(a.id===sel)+'" data-api="GET /api/v1/applications/'+a.id+'"><span class="p" data-field="product_name">'+a.product_name+'</span><span class="num" data-field="amount">'+inr(a.amount)+'</span><span class="s">Submitted <span data-field="submitted_at" data-raw="'+a.submitted_at+'">'+fmtDate(a.submitted_at)+'</span></span><span class="chip '+(CHIP[a.state]||'st-info')+'" data-field="state" data-raw="'+a.state+'">'+LABEL[a.state]+'</span></button></li>'; }).join(''); }
+$('#app-list').addEventListener('click',function(e){ var b=e.target.closest('[data-id]'); if(!b) return; sel=b.getAttribute('data-id'); renderList(); renderDetail(); $('#det-h').focus(); });
+var FUT=['DOCS_VERIFIED','APPROVED','DISBURSED','ACTIVE'];
+function timeline(a){ var Hs=a.timeline, n=Hs.length, path=Hs.map(function(h){return h.to_state;}), last=path[n-1];
+  if(['AUTO_REJECTED','REJECTED','CLOSED'].indexOf(last)<0){ var r=-1; path.forEach(function(s){ r=Math.max(r,FUT.indexOf(s)); }); FUT.slice(r+1).forEach(function(s){ path.push(s); }); }
+  return '<ol class="timeline" aria-label="Application status timeline">'+path.map(function(s,i){ var done=i<n, cur=i===n-1; var cls=cur?'current':(done?'done':'todo');
+   return '<li class="'+cls+'"'+(cur?' aria-current="step"':'')+'><span class="dot" aria-hidden="true">'+(done&&!cur?'&#10003;':(i+1))+'</span><div class="t-title"><span data-field="timeline[].to_state" data-raw="'+s+'">'+LABEL[s]+'</span> <span class="mono small muted">'+s+'</span>'+(cur?' <span class="sr-only">(current)</span>':'')+(!done?' <span class="sr-only">(not yet reached)</span>':'')+'</div><div class="t-when"'+(done?' data-field="timeline[].changed_at"':'')+'>'+(done?fmtDateTime(Hs[i].changed_at):'Not yet reached')+'</div></li>'; }).join('')+'</ol>'; }
+function docsHtml(a){ if(!a.documents.length) return '<p class="muted small">No documents are needed for this application.</p>';
+  return '<ul class="doc-list">'+a.documents.map(function(d){ var st=DS[d.status]; return '<li><div style="min-width:0"><div class="dn" data-field="label" data-raw="'+d.document_type+'">'+esc(d.label)+'</div>'+(d.filename?'<div class="meta"><span data-field="filename">'+esc(d.filename)+'</span>'+(d.uploaded_at?' &middot; uploaded <span data-field="uploaded_at">'+fmtDate(d.uploaded_at)+'</span>':'')+'</div>':'')+'</div>'+
+   '<div class="row" style="gap:8px"><span class="chip '+st[0]+'" data-field="status" data-raw="'+d.status+'">'+st[1]+'</span>'+(d.status==='REJECTED'?'<label class="btn btn-filled btn-sm upload-btn" data-api="POST /api/v1/applications/'+a.id+'/documents/'+d.id+'/upload">Re-upload<span class="sr-only"> '+esc(d.label)+'</span><input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" data-up="'+d.id+'"></label>':'')+'</div>'+
+   (d.status==='REJECTED'?'<div class="rej-reason"><strong>Why it was rejected:</strong> <span data-field="rejection_reason">'+esc(d.rejection_reason)+'</span></div>':'')+'</li>'; }).join('')+'</ul>'; }
+function renderDetail(){ var a=A.filter(function(x){return x.id===sel;})[0]; var bad=a.decision.outcome==='AUTO_REJECT';
+  var rej=a.documents.filter(function(d){return d.status==='REJECTED';}).length;
+  $('#detail').innerHTML='<section class="card" aria-labelledby="det-h"><div class="card-title"><h2 id="det-h" tabindex="-1">'+a.product_name+' <span class="mono small muted" data-field="id">'+a.id+'</span></h2><span class="chip '+(CHIP[a.state]||'st-info')+'" data-field="state" data-raw="'+a.state+'">'+LABEL[a.state]+'</span></div>'+
+   '<p class="small muted"><span data-field="amount">'+inr(a.amount)+'</span> over <span data-field="tenure_months">'+a.tenure_months+'</span> months &middot; policy v<span data-field="policy_version">'+a.policy_version+'</span> <span class="api">GET /api/v1/applications/'+a.id+'</span></p>'+
+   (rej?'<div class="alert alert-warn" role="status"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg><div><strong>Action needed:</strong> '+rej+' document needs to be uploaded again.</div></div>':'')+
+   timeline(a)+'</section>'+
+   '<section class="card" aria-labelledby="dec-h"><h2 id="dec-h" style="font-size:1rem">Decision</h2><div class="alert '+(bad?'alert-error':'alert-info')+'" style="margin:0"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg><div><p style="margin:0 0 4px"><strong data-field="decision.outcome" data-raw="'+a.decision.outcome+'">'+({AUTO_APPROVE:'Pre-approved',AUTO_REJECT:'Declined',MANUAL_REVIEW:'Under review'})[a.decision.outcome]+'</strong></p><ul>'+a.decision.reason_codes.map(function(r){return '<li data-field="reason_codes[].customer_message" data-code="'+r.code+'">'+esc(r.customer_message)+'</li>';}).join('')+'</ul></div></div></section>'+
+   '<section class="card" aria-labelledby="docs-h"><h2 id="docs-h" style="font-size:1rem">Documents</h2>'+docsHtml(a)+'</section>'; }
+$('#detail').addEventListener('change',function(e){ var i=e.target.closest('[data-up]'); if(!i) return; reupload(i.getAttribute('data-up'), i.files[0]); });
+function reupload(docId,f){ var a=A.filter(function(x){return x.id===sel;})[0]; var d=a.documents.filter(function(x){return x.id===docId;})[0];
+  d.status='UPLOADED'; d.filename=f?f.name:'electricity-bill-nov-2026.pdf'; d.size_bytes=f?f.size:288400; d.uploaded_at='2026-12-12T04:45:00Z'; d.rejection_reason=null;
+  if(!a.documents.some(function(x){return x.status==='REJECTED';})){ a.state='AUTO_APPROVED'; a.timeline.push({from_state:'DOCS_PENDING',to_state:'AUTO_APPROVED',business_date:'2026-12-12',changed_at:'2026-12-12T04:45:00Z'}); }
+  renderList(); renderDetail(); snackbar('Document uploaded. Your application is back with our verification team.'); }
+window.onMockState=function(s){ A=apps(); sel=A[0].id; $('#empty').classList.add('hidden'); $('#grid').classList.remove('hidden');
+  if(s==='empty'){ A=[]; $('#empty').classList.remove('hidden'); $('#grid').classList.add('hidden'); return; }
+  if(s==='rejected') sel=A[2].id;
+  renderList(); renderDetail(); if(s==='reuploaded') reupload('DOC-000034'); };
+window.onMockState('pending');
+</script>
+</body>
+</html>

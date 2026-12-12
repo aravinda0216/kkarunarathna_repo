@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrueLend - Admin - portfolio and audit log (mockup E10-S5)</title>
+<!--
+Mockup E10-S5: Portfolio tab shows loan count and outstanding principal per product and per bucket (CURRENT, DPD-30, DPD-60, DPD-90, NPA)
+plus total overdue in INR format; the chart has an equivalent data table with text bucket labels. Audit log tab lists entries with timestamp,
+actor, role, action, entity, entity id and policy version, filterable by action and paginated at 50 per page; PAN/Aadhaar only ever masked.
+Desktop-first (1280px). Portfolio figures = seed loans L1-L5 at business date 2026-12-12 (BR-09 balances, same as E9-S2).
+API used (specs/design/api-contracts.md):
+  EP-34 GET /api/v1/admin/portfolio  -> {business_date, active_loan_count, total_outstanding_principal, total_overdue,
+                                         by_product:[{product_code, product_name, loan_count, outstanding_principal}],
+                                         by_bucket:[{bucket, loan_count, outstanding_principal}] (all 5, fixed order)}
+  EP-35 GET /api/v1/admin/audit-log?action=&limit=50&offset= -> Page<AuditEntryView> {items:[{id, created_at, business_date, actor_id, actor_name,
+                                         actor_role, action, entity, entity_id, summary, changes, policy_version, correlation_id}], total, limit, offset}
+Schema gaps: none.
+-->
+<style>
+/* ===== TrueLend mockup base: Material-style neutral banking theme (G9) ===== */
+:root{
+  --primary:#1f4b7a; --primary-dark:#163a5f; --on-primary:#ffffff; --primary-container:#dbe6f3; --on-primary-container:#0f2c4a;
+  --bg:#f4f5f7; --surface:#ffffff; --surface-variant:#eef0f3; --text:#1b1f24; --text-2:#454c57;
+  --outline:#757c88; --divider:#d8dce2;
+  --error:#b3261e; --error-container:#fbe5e3; --on-error-container:#5f130f;
+  --success:#1d6a39; --success-container:#dff1e5; --warn:#7a5200; --warn-container:#fdf0d2; --info:#1f4b7a; --info-container:#e3ecf6;
+  --radius:8px; --shadow-1:0 1px 2px rgba(16,24,40,.12),0 1px 3px rgba(16,24,40,.08); --shadow-3:0 8px 24px rgba(16,24,40,.22);
+  --focus:#c25e00;
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;overflow-x:hidden}
+h1,h2,h3,h4{margin:0 0 .5rem;line-height:1.25;font-weight:600}
+h1{font-size:1.5rem} h2{font-size:1.2rem} h3{font-size:1.05rem} h4{font-size:.95rem}
+p{margin:0 0 .75rem}
+a{color:var(--primary)}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--text-2)}
+.small{font-size:.85rem}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+[tabindex="-1"]:focus{outline:none}
+.skip-link{position:absolute;left:8px;top:-48px;background:var(--surface);color:var(--primary);padding:8px 12px;border-radius:4px;z-index:100;box-shadow:var(--shadow-1)}
+.skip-link:focus{top:8px}
+
+/* --- Mockup control strip (not part of the product UI) --- */
+.mock-bar{background:repeating-linear-gradient(45deg,#fffbe9,#fffbe9 10px,#fff5d1 10px,#fff5d1 20px);border-bottom:1px dashed #9a7b00;padding:6px 16px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:.8rem;color:#3d3000}
+.mock-bar strong{margin-right:4px}
+.mock-bar button{font:inherit;font-size:.8rem;border:1px solid #9a7b00;background:#fff;color:#3d3000;border-radius:14px;padding:3px 10px;cursor:pointer}
+.mock-bar button[aria-pressed="true"]{background:#3d3000;color:#fff}
+
+/* --- Toolbar --- */
+.toolbar{background:var(--primary);color:var(--on-primary);min-height:60px;display:flex;align-items:center;gap:12px;padding:0 16px;box-shadow:var(--shadow-1);position:relative;z-index:5;flex-wrap:wrap}
+.toolbar .brand{font-size:1.25rem;font-weight:600;letter-spacing:.2px;display:flex;align-items:center;gap:8px;margin:0;color:inherit}
+.toolbar .brand svg{width:26px;height:26px}
+.toolbar .spacer{flex:1}
+.toolbar nav ul{list-style:none;display:flex;gap:4px;margin:0;padding:0;flex-wrap:wrap}
+.toolbar nav a{color:var(--on-primary);text-decoration:none;padding:8px 12px;border-radius:4px;display:inline-block;font-size:.92rem}
+.toolbar nav a:hover{background:rgba(255,255,255,.12)}
+.toolbar nav a[aria-current="page"]{background:rgba(255,255,255,.2);font-weight:600;box-shadow:inset 0 -3px 0 #fff}
+.toolbar .user{display:flex;align-items:center;gap:10px;font-size:.85rem}
+.toolbar .user .who{display:flex;flex-direction:column;line-height:1.2;text-align:right}
+.toolbar .user .role{opacity:.9;font-size:.75rem}
+.toolbar .bizdate{background:rgba(255,255,255,.14);padding:4px 10px;border-radius:14px;font-size:.8rem;white-space:nowrap}
+.toolbar :focus-visible{outline-color:#ffd08a}
+.btn-toolbar{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.7);border-radius:4px;padding:6px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+.btn-toolbar:hover{background:rgba(255,255,255,.12)}
+
+/* --- Layout --- */
+main{display:block;max-width:1280px;margin:0 auto;padding:24px}
+.staff main{min-width:0}
+.page-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.page-head p{margin:0}
+.grid{display:grid;gap:16px}
+.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid-auto{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.stack>*+*{margin-top:12px}
+@media (max-width:720px){.grid-2,.grid-3{grid-template-columns:minmax(0,1fr)} main{padding:16px 12px}}
+
+/* --- Cards --- */
+.card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-1);padding:16px 20px;min-width:0}
+.card.outlined{box-shadow:none;border:1px solid var(--divider)}
+.card-title{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
+.card-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px;align-items:center}
+.card.selected{outline:2px solid var(--primary)}
+
+/* --- Buttons --- */
+.btn{font:inherit;font-size:.9rem;font-weight:600;letter-spacing:.2px;border-radius:20px;padding:8px 20px;min-height:40px;cursor:pointer;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;line-height:1.2}
+.btn-filled{background:var(--primary);color:var(--on-primary)}
+.btn-filled:hover:not(:disabled){background:var(--primary-dark)}
+.btn-outlined{background:transparent;color:var(--primary);border-color:var(--outline)}
+.btn-outlined:hover:not(:disabled){background:var(--primary-container)}
+.btn-text{background:transparent;color:var(--primary);padding:8px 12px}
+.btn-text:hover:not(:disabled){background:var(--primary-container)}
+.btn-danger{background:var(--error);color:#fff}
+.btn-danger-outlined{background:transparent;color:var(--error);border-color:var(--error)}
+.btn-sm{min-height:32px;padding:4px 14px;font-size:.82rem}
+.btn:disabled{background:#e3e5e8;color:#6b717b;border-color:#d0d3d8;cursor:not-allowed}
+.btn-text:disabled{background:transparent}
+.icon-btn{background:transparent;border:0;border-radius:50%;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2)}
+.icon-btn:hover:not(:disabled){background:var(--surface-variant)}
+.icon-btn:disabled{color:#a3a8b0;cursor:not-allowed}
+
+/* --- API caption --- */
+.api{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.72rem;color:#3b4250;background:#eceff3;border:1px solid #d3d8de;border-radius:4px;padding:1px 6px;white-space:normal;overflow-wrap:anywhere;max-width:100%;vertical-align:middle;font-weight:400;letter-spacing:0}
+.api-block{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+
+/* --- Outlined form field (mat-form-field appearance="outline") --- */
+.field{position:relative;margin:8px 0 4px;min-width:0}
+.field label.fl{position:absolute;left:10px;top:-9px;background:var(--surface);padding:0 4px;font-size:.78rem;color:var(--text-2);z-index:1;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field input,.field select,.field textarea{width:100%;font:inherit;font-size:.95rem;color:var(--text);background:var(--surface);border:1px solid var(--outline);border-radius:4px;padding:12px 12px;min-height:48px}
+.field textarea{min-height:88px;resize:vertical}
+.field input:hover,.field select:hover,.field textarea:hover{border-color:var(--text)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border:2px solid var(--primary);padding:11px 11px}
+.field input:focus-visible,.field select:focus-visible,.field textarea:focus-visible{box-shadow:0 0 0 3px rgba(194,94,0,.35)}
+.field:focus-within label.fl{color:var(--primary)}
+.field input[readonly]{background:var(--surface-variant);border-style:dashed}
+.field .prefix{position:absolute;left:12px;top:13px;color:var(--text-2);pointer-events:none}
+.field.has-prefix input{padding-left:28px}
+.field.has-prefix input:focus{padding-left:27px}
+.field .hint{font-size:.76rem;color:var(--text-2);margin:3px 12px 0;min-height:1em}
+.field .err{font-size:.78rem;color:var(--error);margin:3px 12px 0;display:none;font-weight:500}
+.field .err::before{content:"\26A0  ";}
+.field.invalid input,.field.invalid select,.field.invalid textarea{border:2px solid var(--error);padding:11px}
+.field.invalid.has-prefix input{padding-left:27px}
+.field.invalid label.fl{color:var(--error)}
+.field.invalid .err{display:block}
+.field.invalid .hint{display:none}
+.field-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
+.field-row.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.field-row.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:720px){.field-row,.field-row.three,.field-row.four{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:1px solid var(--divider);border-radius:var(--radius);padding:12px 16px 8px;margin:12px 0;min-width:0}
+legend{font-weight:600;padding:0 6px;font-size:.92rem}
+.check{display:flex;align-items:center;gap:8px;margin:6px 0}
+.check input{width:18px;height:18px;accent-color:var(--primary)}
+
+/* --- Alerts / banners --- */
+.alert{display:flex;gap:12px;align-items:flex-start;border-radius:var(--radius);padding:12px 16px;margin:12px 0;border:1px solid}
+.alert .ico{flex:none;width:22px;height:22px;margin-top:1px}
+.alert h3,.alert h4{margin:0 0 4px}
+.alert p:last-child,.alert ul:last-child{margin-bottom:0}
+.alert ul{margin:4px 0;padding-left:20px}
+.alert-error{background:var(--error-container);border-color:#e2a8a3;color:var(--on-error-container)}
+.alert-success{background:var(--success-container);border-color:#a9d4b6;color:#10391f}
+.alert-warn{background:var(--warn-container);border-color:#e7c97a;color:#4a3200}
+.alert-info{background:var(--info-container);border-color:#b4c8df;color:#10273f}
+
+/* --- Status chips: icon + text, never colour only --- */
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:14px;padding:2px 10px 2px 8px;font-size:.78rem;font-weight:600;line-height:1.6;white-space:nowrap;border:1px solid}
+.chip::before{font-weight:700}
+.st-ok{background:var(--success-container);color:var(--success);border-color:#a9d4b6}
+.st-ok::before{content:"\2714"}
+.st-bad{background:var(--error-container);color:var(--error);border-color:#e2a8a3}
+.st-bad::before{content:"\2716"}
+.st-warn{background:var(--warn-container);color:var(--warn);border-color:#e7c97a}
+.st-warn::before{content:"\25B2"}
+.st-info{background:var(--info-container);color:var(--info);border-color:#b4c8df}
+.st-info::before{content:"\25CF"}
+.st-neutral{background:var(--surface-variant);color:#3b4250;border-color:#cfd3d9}
+.st-neutral::before{content:"\25CB"}
+.st-up{background:#e8eefc;color:#1d3f8f;border-color:#b9c7ec}
+.st-up::before{content:"\2191"}
+.chip-input{display:inline-flex;align-items:center;gap:4px;background:var(--surface-variant);border:1px solid #cfd3d9;border-radius:8px;padding:2px 4px 2px 12px;font-size:.85rem}
+.chip-input button{border:0;background:transparent;border-radius:50%;width:26px;height:26px;cursor:pointer;color:#3b4250;font-size:1rem;line-height:1}
+.chip-input button:hover{background:#dcdfe4}
+.chip-set{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* --- Tables (mat-table) --- */
+.table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--divider);background:var(--surface);max-width:100%}
+table.mt{border-collapse:collapse;width:100%;font-size:.9rem}
+table.mt caption{text-align:left;padding:12px 16px;font-weight:600;color:var(--text)}
+table.mt th{text-align:left;font-size:.78rem;font-weight:600;color:var(--text-2);padding:10px 12px;border-bottom:1px solid var(--divider);background:#fafbfc;white-space:nowrap}
+table.mt td{padding:10px 12px;border-bottom:1px solid var(--divider);vertical-align:middle}
+table.mt tr:last-child td{border-bottom:0}
+table.mt tbody tr:hover{background:#f7f9fb}
+table.mt tr.active-row{background:var(--primary-container)}
+table.mt .r{text-align:right}
+table.mt td.r{font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{padding:32px 16px;text-align:center;color:var(--text-2)}
+.empty .big{font-size:2rem;display:block;margin-bottom:4px}
+
+/* --- Key/value list --- */
+dl.kv{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:6px 16px;margin:0}
+dl.kv dt{color:var(--text-2);font-size:.85rem}
+dl.kv dd{margin:0;font-weight:500;min-width:0;overflow-wrap:anywhere}
+.stat{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-1);padding:14px 16px}
+.stat .label{font-size:.8rem;color:var(--text-2)}
+.stat .value{font-size:1.35rem;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* --- Tabs (mat-tab-group) --- */
+.tabs{display:flex;border-bottom:1px solid var(--divider);gap:0;margin-bottom:16px;overflow-x:auto}
+.tabs [role="tab"]{font:inherit;font-weight:600;font-size:.9rem;background:transparent;border:0;border-bottom:3px solid transparent;padding:12px 20px;cursor:pointer;color:var(--text-2);white-space:nowrap}
+.tabs [role="tab"][aria-selected="true"]{color:var(--primary);border-bottom-color:var(--primary)}
+.tabs [role="tab"]:hover{background:var(--surface-variant)}
+
+/* --- Expansion panel --- */
+details.panel{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-1);margin-bottom:10px}
+details.panel>summary{list-style:none;cursor:pointer;padding:14px 20px;display:flex;align-items:center;gap:12px;font-weight:600}
+details.panel>summary::-webkit-details-marker{display:none}
+details.panel>summary::after{content:"\25BE";margin-left:auto;transition:transform .15s;color:var(--text-2)}
+details.panel[open]>summary::after{transform:rotate(180deg)}
+details.panel>.panel-body{padding:4px 20px 16px;border-top:1px solid var(--divider)}
+
+/* --- Stepper / timeline --- */
+ol.timeline{list-style:none;margin:0;padding:0}
+ol.timeline li{position:relative;padding:0 0 18px 40px;min-height:32px}
+ol.timeline li::before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--divider)}
+ol.timeline li:last-child::before{display:none}
+ol.timeline .dot{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;border:2px solid}
+ol.timeline .done .dot{background:var(--primary);color:#fff;border-color:var(--primary)}
+ol.timeline .current .dot{background:#fff;color:var(--primary);border-color:var(--primary);box-shadow:0 0 0 4px var(--primary-container)}
+ol.timeline .todo .dot{background:#fff;color:#6b717b;border-color:#b8bdc5}
+ol.timeline .t-title{font-weight:600}
+ol.timeline .todo .t-title{color:var(--text-2);font-weight:500}
+.stepper{display:flex;gap:0;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.stepper .step{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--text-2)}
+.stepper .step .n{width:24px;height:24px;border-radius:50%;background:#b8bdc5;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700}
+.stepper .step.on{color:var(--text);font-weight:600}
+.stepper .step.on .n,.stepper .step.done .n{background:var(--primary)}
+.stepper .line{width:36px;height:1px;background:var(--divider);margin:0 8px}
+
+/* --- Dialog (mat-dialog) --- */
+dialog{border:0;border-radius:12px;box-shadow:var(--shadow-3);padding:0;width:min(520px,calc(100vw - 24px));color:var(--text)}
+dialog::backdrop{background:rgba(16,24,40,.45)}
+dialog .d-head{padding:20px 24px 4px}
+dialog .d-body{padding:4px 24px 8px}
+dialog .d-actions{padding:8px 24px 20px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* --- Snackbar --- */
+.snackbar{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140%);background:#2b3038;color:#fff;padding:12px 20px;border-radius:6px;box-shadow:var(--shadow-3);z-index:200;max-width:calc(100vw - 24px);transition:transform .2s;font-size:.9rem}
+.snackbar{visibility:hidden;opacity:0}
+.snackbar.show{transform:translateX(-50%) translateY(0);visibility:visible;opacity:1}
+
+/* --- Misc --- */
+.hidden{display:none!important}
+.divider{height:1px;background:var(--divider);margin:16px 0;border:0}
+.badge-ver{display:inline-flex;align-items:center;gap:4px;background:var(--primary-container);color:var(--on-primary-container);border-radius:12px;padding:2px 10px;font-size:.8rem;font-weight:600}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:12px}
+.filters .field{min-width:200px}
+.bar-chart{display:flex;flex-direction:column;gap:8px}
+.bar-row{display:grid;grid-template-columns:90px 1fr 70px;gap:8px;align-items:center;font-size:.85rem}
+.bar-track{background:var(--surface-variant);border-radius:4px;height:18px;overflow:hidden}
+.bar-fill{height:100%;background:var(--primary)}
+.pager{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:8px 12px;font-size:.85rem;color:var(--text-2);border-top:1px solid var(--divider)}
+
+.bar-row{grid-template-columns:110px 1fr 140px}
+.bar-fill.b-CURRENT{background:#2e7d4f}.bar-fill.b-DPD_30{background:#b98900}.bar-fill.b-DPD_60{background:#b86200}.bar-fill.b-DPD_90{background:#b3261e}.bar-fill.b-NPA{background:#6d1410}
+.bar-fill.p{background:var(--primary)}
+.bar-row .v{text-align:right;font-variant-numeric:tabular-nums}
+.audit td{font-size:.85rem}
+.audit td.sum{max-width:360px}
+tfoot td{font-weight:700;border-top:2px solid var(--divider)}
+</style>
+</head>
+<body class="staff">
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="mock-bar" role="region" aria-label="Mockup controls (not part of product UI)"><strong>Mockup E10-S5</strong><button type="button" data-state="portfolio" aria-pressed="true">Happy path: portfolio</button>
+<button type="button" data-state="audit">Audit log (page 1 of 2)</button>
+<button type="button" data-state="overrides">Audit filtered: DECISION_OVERRIDDEN</button>
+<button type="button" data-state="noaudit">Empty: no audit entries for filter</button>
+<button type="button" data-state="noloans">Empty: no active loans</button></div>
+<header class="toolbar" role="banner"><p class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2 2 7v2h20V7L12 2zm-7 9v7H3v2h18v-2h-2v-7h-2v7h-3v-7h-2v7H8v-7H5z"/></svg><span>TrueLend</span></p><nav aria-label="Main navigation" data-guard="role:ADMIN"><ul><li><a href="#/admin" aria-current="page">Admin Dashboard</a></li></ul></nav><span class="spacer"></span><div class="user"><span class="bizdate" data-api="GET /api/v1/business-date" title="GET /api/v1/business-date">Business date: <span data-field="business_date" data-raw="2026-12-12">12 Dec 2026</span></span><span class="who"><span data-field="display_name">Arjun Kapoor</span><span class="role" data-field="role" data-raw="ADMIN">Admin</span></span><button type="button" class="btn-toolbar" data-api="POST /api/v1/auth/sign-out" title="POST /api/v1/auth/sign-out" onclick="snackbar('POST /api/v1/auth/sign-out (204): token cleared, returning to /sign-in')">Sign out</button></div></header>
+<main id="main" tabindex="-1">
+<div class="page-head"><div><h1>Admin Dashboard</h1><p class="muted small">Credit Head oversight</p></div></div>
+<div class="tabs" role="tablist" aria-label="Admin sections">
+  <button role="tab" aria-selected="false" id="t-apps" title="See mockup E10-S4">Applications</button>
+  <button role="tab" aria-selected="true" aria-controls="tab-port" id="t-port">Portfolio</button>
+  <button role="tab" aria-selected="false" aria-controls="tab-audit" id="t-audit">Audit log</button>
+</div>
+
+<section id="tab-port" role="tabpanel" aria-labelledby="t-port">
+  <p class="small muted">ACTIVE loans only, as of business date <strong data-field="business_date">12 Dec 2026</strong>. <span class="api">GET /api/v1/admin/portfolio</span></p>
+  <div class="grid grid-3" style="margin-bottom:16px">
+    <div class="stat"><div class="label">Active loans</div><div class="value" data-field="active_loan_count" id="k-n"></div></div>
+    <div class="stat"><div class="label">Total outstanding principal</div><div class="value" data-field="total_outstanding_principal" id="k-op"></div></div>
+    <div class="stat"><div class="label">Total overdue</div><div class="value" data-field="total_overdue" id="k-od"></div></div>
+  </div>
+  <div id="port-empty" class="card empty hidden" role="status"><span class="big" aria-hidden="true">&#128202;</span><strong>No active loans in the portfolio.</strong><br>Totals will appear once loans are disbursed.</div>
+  <div class="grid grid-2" id="port-body">
+    <section class="card" aria-labelledby="bp-h">
+      <h2 id="bp-h">By delinquency bucket</h2>
+      <div class="bar-chart" aria-hidden="true" id="b-chart"></div>
+      <div class="table-wrap" style="margin-top:12px"><table class="mt"><caption>Bucket data table (same data as the chart)</caption>
+        <thead><tr><th scope="col">Bucket</th><th scope="col">DPD range</th><th scope="col" class="r">Loans</th><th scope="col" class="r">Outstanding principal</th></tr></thead><tbody id="b-table"></tbody><tfoot id="b-foot"></tfoot></table></div>
+    </section>
+    <section class="card" aria-labelledby="pp-h">
+      <h2 id="pp-h">By product</h2>
+      <div class="bar-chart" aria-hidden="true" id="p-chart"></div>
+      <div class="table-wrap" style="margin-top:12px"><table class="mt"><caption>Product data table (same data as the chart)</caption>
+        <thead><tr><th scope="col">Product</th><th scope="col" class="r">Loans</th><th scope="col" class="r">Outstanding principal</th></tr></thead><tbody id="p-table"></tbody><tfoot id="p-foot"></tfoot></table></div>
+    </section>
+  </div>
+</section>
+
+<section id="tab-audit" role="tabpanel" aria-labelledby="t-audit" class="hidden">
+  <form class="filters" role="search" aria-label="Filter audit log" id="af">
+    <div class="field"><label class="fl" for="action">Action</label><select id="action" name="action" data-field="action"><option value="">All actions</option></select></div>
+    <span class="api" id="a-api">GET /api/v1/admin/audit-log?limit=50&amp;offset=0</span>
+  </form>
+  <div class="table-wrap">
+    <table class="mt audit"><caption>Audit log, newest first. Identifiers are masked; PAN and Aadhaar never appear in full.</caption>
+      <thead><tr><th scope="col">Timestamp</th><th scope="col">Actor</th><th scope="col">Role</th><th scope="col">Action</th><th scope="col">Entity</th><th scope="col">Entity id</th><th scope="col" class="r">Policy</th><th scope="col">Summary</th></tr></thead>
+      <tbody id="a-body"></tbody></table>
+    <div id="a-empty" class="empty hidden" role="status"><strong>No audit entries for this action.</strong></div>
+    <nav class="pager" aria-label="Audit log pages"><span id="a-range" aria-live="polite"></span><button type="button" class="icon-btn" id="prev" aria-label="Previous page">&#8249;</button><button type="button" class="icon-btn" id="next" aria-label="Next page">&#8250;</button></nav>
+  </div>
+</section>
+</main>
+<div id="snackbar" class="snackbar" role="status" aria-live="polite"></div>
+<script>
+/* ===== TrueLend mockup helpers (mirror Angular pipes inrMoney / maskPan / maskAadhaar, E1-S5) ===== */
+function inr(v){ /* string decimal -> ₹ with Indian grouping, 2dp */
+  if(v===null||v===undefined||v==='') return '—';
+  var s=String(v).trim(), neg=s.charAt(0)==='-'; if(neg) s=s.slice(1);
+  var parts=s.split('.'), ip=parts[0].replace(/^0+(?=\d)/,''), fp=((parts[1]||'')+'00').slice(0,2);
+  var last3=ip.slice(-3), rest=ip.slice(0,-3);
+  if(rest) last3=','+last3;
+  rest=rest.replace(/\B(?=(\d{2})+(?!\d))/g,',');
+  return (neg?'-':'')+'₹'+rest+last3+'.'+fp;
+}
+function maskPan(p){ return p? 'XXXXX'+p.slice(5,9)+'X' : '—'; }
+function maskAadhaar(a){ a=String(a||'').replace(/\D/g,''); return a? 'XXXX XXXX '+a.slice(-4) : '—'; }
+function fmtDate(d){ if(!d) return '—'; var m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; var x=String(d).slice(0,10).split('-'); return parseInt(x[2],10)+' '+m[parseInt(x[1],10)-1]+' '+x[0]; }
+function fmtDateTime(t){ if(!t) return '—'; return fmtDate(t)+', '+String(t).slice(11,16)+(/Z$/.test(t)?' UTC':''); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function $(s,r){ return (r||document).querySelector(s); }
+function $$(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+function snackbar(msg){ var el=$('#snackbar'); el.textContent=msg; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(function(){el.classList.remove('show');},4500); }
+function setInvalid(field,msg){ var f=typeof field==='string'?$(field):field; var e=f.querySelector('.err'); if(msg){ f.classList.add('invalid'); if(e) e.textContent=msg; var c=f.querySelector('input,select,textarea'); if(c){c.setAttribute('aria-invalid','true');} } else { f.classList.remove('invalid'); var c2=f.querySelector('input,select,textarea'); if(c2) c2.removeAttribute('aria-invalid'); } return !!msg; }
+/* money validation shared by repay screens: positive, max 2 decimals */
+function moneyError(v){ v=String(v||'').trim(); if(!v) return 'Amount is required'; if(!/^-?\d+(\.\d+)?$/.test(v)) return 'Enter a valid amount'; if(/\.\d{3,}$/.test(v)) return 'Use at most 2 decimal places'; if(parseFloat(v)<=0) return 'Amount must be greater than zero'; return ''; }
+/* mockup state toggles: <button data-state="x"> in .mock-bar, calls window.onMockState(x) */
+document.addEventListener('click',function(e){ var b=e.target.closest('.mock-bar [data-state]'); if(!b) return; $$('.mock-bar [data-state]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));}); if(window.onMockState) window.onMockState(b.getAttribute('data-state')); });
+/* render all [data-money] and [data-mask] */
+function hydrate(root){ $$('[data-money]',root).forEach(function(el){ el.textContent=inr(el.getAttribute('data-money')); }); }
+document.addEventListener('DOMContentLoaded',function(){ hydrate(document); });
+/* deep link to a mockup state: FILE.html#state=<name> */
+window.addEventListener('load',function(){ var m=/state=([\w-]+)/.exec(location.hash); if(m){ var b=document.querySelector('.mock-bar [data-state="'+m[1]+'"]'); if(b) b.click(); } });
+
+var BL={CURRENT:'Current',DPD_30:'DPD-30',DPD_60:'DPD-60',DPD_90:'DPD-90',NPA:'NPA'}, BR={CURRENT:'0 days',DPD_30:'1-30 days',DPD_60:'31-60 days',DPD_90:'61-90 days',NPA:'over 90 days'};
+var PORT={business_date:'2026-12-12',active_loan_count:5,total_outstanding_principal:'2554629.74',total_overdue:'144407.43',
+ by_product:[{product_code:'PERSONAL',product_name:'Personal Loan',loan_count:2,outstanding_principal:'754629.74'},{product_code:'VEHICLE',product_name:'Vehicle Loan',loan_count:2,outstanding_principal:'1400000.00'},{product_code:'EDUCATION',product_name:'Education Loan',loan_count:1,outstanding_principal:'400000.00'}],
+ by_bucket:[{bucket:'CURRENT',loan_count:1,outstanding_principal:'465587.84'},{bucket:'DPD_30',loan_count:1,outstanding_principal:'800000.00'},{bucket:'DPD_60',loan_count:1,outstanding_principal:'600000.00'},{bucket:'DPD_90',loan_count:1,outstanding_principal:'400000.00'},{bucket:'NPA',loan_count:1,outstanding_principal:'289041.90'}]};
+function renderPort(p){ $('#k-n').textContent=p.active_loan_count; $('#k-op').textContent=inr(p.total_outstanding_principal); $('#k-od').textContent=inr(p.total_overdue);
+  var empty=!p.active_loan_count; $('#port-empty').classList.toggle('hidden',!empty); $('#port-body').classList.toggle('hidden',empty); if(empty) return;
+  var mx=Math.max.apply(null,p.by_bucket.map(function(b){return +b.outstanding_principal;}).concat([1]));
+  $('#b-chart').innerHTML=p.by_bucket.map(function(b){ return '<div class="bar-row"><span>'+BL[b.bucket]+'</span><span class="bar-track"><span class="bar-fill b-'+b.bucket+'" style="display:block;width:'+(100*b.outstanding_principal/mx)+'%"></span></span><span class="v">'+inr(b.outstanding_principal)+'</span></div>'; }).join('');
+  $('#b-table').innerHTML=p.by_bucket.map(function(b){ return '<tr><th scope="row" data-field="by_bucket[].bucket" data-raw="'+b.bucket+'">'+BL[b.bucket]+'</th><td>'+BR[b.bucket]+'</td><td class="r" data-field="by_bucket[].loan_count">'+b.loan_count+'</td><td class="r" data-field="by_bucket[].outstanding_principal">'+inr(b.outstanding_principal)+'</td></tr>'; }).join('');
+  $('#b-foot').innerHTML='<tr><td>Total</td><td></td><td class="r">'+p.active_loan_count+'</td><td class="r">'+inr(p.total_outstanding_principal)+'</td></tr>';
+  var mp=Math.max.apply(null,p.by_product.map(function(b){return +b.outstanding_principal;}));
+  $('#p-chart').innerHTML=p.by_product.map(function(b){ return '<div class="bar-row"><span>'+b.product_name+'</span><span class="bar-track"><span class="bar-fill p" style="display:block;width:'+(100*b.outstanding_principal/mp)+'%"></span></span><span class="v">'+inr(b.outstanding_principal)+'</span></div>'; }).join('');
+  $('#p-table').innerHTML=p.by_product.map(function(b){ return '<tr><th scope="row" data-field="by_product[].product_name" data-raw="'+b.product_code+'">'+b.product_name+'</th><td class="r" data-field="by_product[].loan_count">'+b.loan_count+'</td><td class="r" data-field="by_product[].outstanding_principal">'+inr(b.outstanding_principal)+'</td></tr>'; }).join('');
+  $('#p-foot').innerHTML='<tr><td>Total</td><td class="r">'+p.active_loan_count+'</td><td class="r">'+inr(p.total_outstanding_principal)+'</td></tr>'; }
+var ACTIONS=['POLICY_PUBLISHED','APPLICATION_SUBMITTED','DOCUMENT_UPLOADED','DOCUMENT_VERIFIED','DOCUMENT_REJECTED','REUPLOAD_REQUESTED','APPLICATION_REJECTED','LOAN_APPROVED','LOAN_DISBURSED','REPAYMENT_POSTED','LOAN_CLOSED','DECISION_OVERRIDDEN','BUSINESS_DATE_ADVANCED','EOD_RUN','SIGNED_IN'];
+$('#action').innerHTML+=ACTIONS.map(function(a){return '<option>'+a+'</option>';}).join('');
+var ACT={'u-applicant-1':['Asha Verma','APPLICANT'],'u-applicant-2':['Rohan Mehta','APPLICANT'],'u-underwriter':['Vikram Rao','UNDERWRITER'],'u-operations':['Meera Iyer','OPERATIONS'],'u-admin':['Arjun Kapoor','ADMIN'],'u-policy-manager':['Priya Nair','POLICY_MANAGER'],'system':[null,null]};
+function buildAudit(){ var E=[], n=0, t=Date.parse('2026-12-12T11:59:00Z');
+  function add(actor,action,entity,eid,sum,pv){ n++; E.push({id:'AUD-'+String(n).padStart(6,'0'),created_at:new Date(t-n*7*60000).toISOString().replace('.000',''),business_date:'2026-12-12',actor_id:actor,actor_name:ACT[actor][0],actor_role:ACT[actor][1],action:action,entity:entity,entity_id:eid,summary:sum,policy_version:pv}); }
+  add('u-admin','DECISION_OVERRIDDEN','application','APP-000005','AUTO_REJECT overridden with O-OVR-02',1);
+  add('u-admin','SIGNED_IN','session','u-admin','Signed in as ADMIN',null);
+  add('u-operations','EOD_RUN','business_date','1','EOD for 2026-12-12: 5 loans processed, 0 bucket changes',null);
+  add('u-operations','REPAYMENT_POSTED','loan','LN-000002','Repayment 16801.49: interest 6333.33, principal 10468.16; bucket DPD_30 -> CURRENT',1);
+  add('u-operations','LOAN_DISBURSED','loan','LN-000006','Released 250000.00 via NEFT-STUB, reference NEFT-STUB-000007',1);
+  add('u-underwriter','LOAN_APPROVED','application','APP-000007','Approved; loan LN-000006 created, EMI 11944.25 x 24',1);
+  add('u-underwriter','DOCUMENT_VERIFIED','document','DOC-000052','VEHICLE_QUOTATION verified for APP-000013',1);
+  add('u-underwriter','DOCUMENT_REJECTED','document','DOC-000034','ADDRESS_PROOF rejected for APP-000009: document expired',1);
+  add('u-underwriter','REUPLOAD_REQUESTED','application','APP-000009','Re-upload requested; resume_state AUTO_APPROVED',1);
+  add('u-applicant-2','DOCUMENT_UPLOADED','document','DOC-000052','maruti-brezza-quote.pdf, 363234 bytes',1);
+  add('u-applicant-1','APPLICATION_SUBMITTED','application','APP-000021','PERSONAL 500000.00 x 36; PAN XXXXX0002X, Aadhaar XXXX XXXX 0101; outcome AUTO_APPROVE',1);
+  add('u-policy-manager','POLICY_PUBLISHED','policy_version','2','Published v2: Raise PERSONAL minimum income to 30000',2);
+  add('u-admin','DECISION_OVERRIDDEN','application','APP-000017','AUTO_REJECT overridden with O-OVR-01',1);
+  add('u-underwriter','APPLICATION_REJECTED','application','APP-000014','Rejected with R-UW-01',1);
+  add('u-operations','BUSINESS_DATE_ADVANCED','business_date','1','Business date 2026-12-11 -> 2026-12-12',null);
+  var apps=['APP-000003','APP-000006','APP-000013','APP-000019','APP-000020','APP-000014','APP-000009','APP-000011','APP-000010','APP-000017','APP-000018','APP-000004','APP-000005'];
+  for(var i=0;i<48;i++){ var a=apps[i%apps.length]; var k=i%4; if(k===0) add('u-underwriter','DOCUMENT_VERIFIED','document','DOC-0000'+(10+i),'Document verified for '+a,1); else if(k===1) add(i%3?'u-applicant-2':'u-applicant-1','DOCUMENT_UPLOADED','document','DOC-0000'+(10+i),'statement-'+(i+1)+'.pdf, '+(150000+i*3011)+' bytes',1); else if(k===2) add(i%3?'u-applicant-2':'u-applicant-1','APPLICATION_SUBMITTED','application',a,'Application submitted; PAN XXXXX00'+String(10+i%14)+'X',1); else add('u-underwriter','SIGNED_IN','session','u-underwriter','Signed in as UNDERWRITER',null); }
+  add('system','POLICY_PUBLISHED','policy_version','1','Published v1: Initial policy loaded from policy-v1.json',1);
+  return E; }
+var AUD=buildAudit(), off=0;
+function renderAudit(){ var act=$('#action').value; var rows=AUD.filter(function(e){return !act||e.action===act;}); var page=rows.slice(off,off+50);
+  $('#a-api').textContent='GET /api/v1/admin/audit-log?'+(act?'action='+act+'&':'')+'limit=50&offset='+off;
+  $('#a-body').innerHTML=page.map(function(e){ return '<tr><td data-field="created_at" data-raw="'+e.created_at+'" style="white-space:nowrap">'+fmtDateTime(e.created_at)+'</td><td data-field="actor_name" data-raw="'+e.actor_id+'">'+(e.actor_name||'System')+'</td><td data-field="actor_role">'+(e.actor_role||'-')+'</td><td class="mono small" data-field="action">'+e.action+'</td><td data-field="entity">'+e.entity+'</td><td class="mono small" data-field="entity_id">'+e.entity_id+'</td><td class="r" data-field="policy_version">'+(e.policy_version?'v'+e.policy_version:'-')+'</td><td class="sum" data-field="summary">'+esc(e.summary)+'</td></tr>'; }).join('');
+  $('#a-empty').classList.toggle('hidden',rows.length>0); $('#a-range').textContent=rows.length?(off+1)+'-'+Math.min(off+50,rows.length)+' of '+rows.length+' (50 per page)':'0 of 0';
+  $('#prev').disabled=off===0; $('#next').disabled=off+50>=rows.length; }
+$('#action').addEventListener('change',function(){ off=0; renderAudit(); });
+$('#prev').onclick=function(){ off=Math.max(0,off-50); renderAudit(); }; $('#next').onclick=function(){ off+=50; renderAudit(); };
+function tab(id){ $('#tab-port').classList.toggle('hidden',id!=='port'); $('#tab-audit').classList.toggle('hidden',id!=='audit'); $('#t-port').setAttribute('aria-selected',String(id==='port')); $('#t-audit').setAttribute('aria-selected',String(id==='audit')); }
+$('#t-port').onclick=function(){tab('port');}; $('#t-audit').onclick=function(){tab('audit');}; $('#t-apps').onclick=function(){snackbar('See mockup E10-S4');};
+window.onMockState=function(s){ off=0; $('#action').value=''; renderPort(PORT); renderAudit(); tab('port');
+  if(s==='audit') tab('audit');
+  if(s==='overrides'){ $('#action').value='DECISION_OVERRIDDEN'; renderAudit(); tab('audit'); }
+  if(s==='noaudit'){ $('#action').value='LOAN_CLOSED'; renderAudit(); tab('audit'); }
+  if(s==='noloans') renderPort({business_date:'2026-12-12',active_loan_count:0,total_outstanding_principal:'0.00',total_overdue:'0.00',by_product:[],by_bucket:[]}); };
+window.onMockState('portfolio');
+</script>
+</body>
+</html>

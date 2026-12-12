@@ -1,0 +1,1754 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://truelend.local/schemas/data-models.schema.json",
+  "title": "TrueLend data models",
+  "description": "JSON Schema for every persisted entity, the policy document and the score bands. Human-readable version: specs/design/data-models.md. Validate an instance against a specific entity with {\"$ref\": \"data-models.schema.json#/$defs/<Entity>\"}.",
+  "type": "object",
+  "properties": {
+    "entity": {
+      "enum": [
+        "User",
+        "ApplicantProfile",
+        "SessionToken",
+        "BusinessDate",
+        "IdSequence",
+        "PolicyVersion",
+        "Application",
+        "ApplicationStateHistory",
+        "BureauReport",
+        "CreditScore",
+        "Decision",
+        "Document",
+        "Override",
+        "Loan",
+        "Instalment",
+        "InstalmentPayment",
+        "Disbursement",
+        "Repayment",
+        "AuditLogEntry",
+        "PolicyDocument",
+        "ScoringBands"
+      ]
+    },
+    "record": {}
+  },
+  "x-entities": [
+    "User",
+    "ApplicantProfile",
+    "SessionToken",
+    "BusinessDate",
+    "IdSequence",
+    "PolicyVersion",
+    "Application",
+    "ApplicationStateHistory",
+    "BureauReport",
+    "CreditScore",
+    "Decision",
+    "Document",
+    "Override",
+    "Loan",
+    "Instalment",
+    "InstalmentPayment",
+    "Disbursement",
+    "Repayment",
+    "AuditLogEntry",
+    "PolicyDocument",
+    "ScoringBands"
+  ],
+  "$defs": {
+    "Role": {
+      "type": "string",
+      "enum": [
+        "APPLICANT",
+        "POLICY_MANAGER",
+        "UNDERWRITER",
+        "OPERATIONS",
+        "ADMIN"
+      ]
+    },
+    "ApplicationState": {
+      "type": "string",
+      "enum": [
+        "SUBMITTED",
+        "SCORED",
+        "AUTO_APPROVED",
+        "AUTO_REJECTED",
+        "MANUAL_REVIEW",
+        "OVERRIDDEN",
+        "DOCS_PENDING",
+        "DOCS_VERIFIED",
+        "APPROVED",
+        "REJECTED",
+        "DISBURSED",
+        "ACTIVE",
+        "CLOSED"
+      ]
+    },
+    "DecisionOutcome": {
+      "type": "string",
+      "enum": [
+        "AUTO_APPROVE",
+        "AUTO_REJECT",
+        "MANUAL_REVIEW",
+        "APPROVE",
+        "REJECT",
+        "OVERRIDE"
+      ]
+    },
+    "DocumentStatus": {
+      "type": "string",
+      "enum": [
+        "PENDING",
+        "UPLOADED",
+        "VERIFIED",
+        "REJECTED"
+      ]
+    },
+    "Bucket": {
+      "type": "string",
+      "enum": [
+        "CURRENT",
+        "DPD_30",
+        "DPD_60",
+        "DPD_90",
+        "NPA"
+      ]
+    },
+    "LoanState": {
+      "type": "string",
+      "enum": [
+        "APPROVED",
+        "ACTIVE",
+        "CLOSED"
+      ]
+    },
+    "PolicyStatus": {
+      "type": "string",
+      "enum": [
+        "ACTIVE",
+        "SUPERSEDED"
+      ]
+    },
+    "PolicySource": {
+      "type": "string",
+      "enum": [
+        "SEED",
+        "EDITOR",
+        "POLICY_MIGRATION"
+      ]
+    },
+    "FundingSource": {
+      "type": "string",
+      "enum": [
+        "NEFT-STUB",
+        "RTGS-STUB",
+        "IMPS-STUB"
+      ]
+    },
+    "PaymentStatus": {
+      "type": "string",
+      "enum": [
+        "UNPAID",
+        "PARTIALLY_PAID",
+        "PAID"
+      ]
+    },
+    "AuditAction": {
+      "type": "string",
+      "enum": [
+        "POLICY_PUBLISHED",
+        "APPLICATION_SUBMITTED",
+        "DOCUMENT_UPLOADED",
+        "DOCUMENT_VERIFIED",
+        "DOCUMENT_REJECTED",
+        "REUPLOAD_REQUESTED",
+        "APPLICATION_REJECTED",
+        "LOAN_APPROVED",
+        "LOAN_DISBURSED",
+        "REPAYMENT_POSTED",
+        "LOAN_CLOSED",
+        "DECISION_OVERRIDDEN",
+        "BUSINESS_DATE_ADVANCED",
+        "EOD_RUN",
+        "SIGNED_IN"
+      ]
+    },
+    "Money": {
+      "type": "string",
+      "pattern": "^-?\\d{1,12}\\.\\d{2}$",
+      "description": "NUMERIC(14,2) as a 2-dp decimal string; Decimal in Python, never float"
+    },
+    "Rate": {
+      "type": "string",
+      "pattern": "^\\d{1,2}\\.\\d{2}$",
+      "description": "NUMERIC(5,2) annual percent as a 2-dp string"
+    },
+    "Id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "Pan": {
+      "type": "string",
+      "pattern": "^[A-Z]{5}[0-9]{4}[A-Z]$"
+    },
+    "Aadhaar": {
+      "type": "string",
+      "pattern": "^[0-9]{12}$"
+    },
+    "PanMasked": {
+      "type": "string",
+      "pattern": "^XXXXX[0-9]{4}X$"
+    },
+    "AadhaarMasked": {
+      "type": "string",
+      "pattern": "^XXXX XXXX [0-9]{4}$"
+    },
+    "RequiredDocument": {
+      "type": "object",
+      "properties": {
+        "document_type": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{1,39}$"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        }
+      },
+      "required": [
+        "document_type",
+        "label"
+      ],
+      "additionalProperties": false
+    },
+    "ReasonCode": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z]-[A-Z]{2,4}-[0-9]{2}$"
+        },
+        "internal_description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "customer_message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        }
+      },
+      "required": [
+        "code",
+        "internal_description",
+        "customer_message"
+      ],
+      "additionalProperties": false
+    },
+    "Product": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{1,19}$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "min_monthly_income": {
+          "$ref": "#/$defs/Money"
+        },
+        "min_age": {
+          "type": "integer",
+          "minimum": 18,
+          "maximum": 100
+        },
+        "max_age": {
+          "type": "integer",
+          "minimum": 18,
+          "maximum": 100
+        },
+        "min_amount": {
+          "$ref": "#/$defs/Money"
+        },
+        "max_amount": {
+          "$ref": "#/$defs/Money"
+        },
+        "min_tenure_months": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600
+        },
+        "max_tenure_months": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600
+        },
+        "annual_rate": {
+          "$ref": "#/$defs/Rate"
+        },
+        "auto_approve_score": {
+          "type": "integer",
+          "minimum": 300,
+          "maximum": 900
+        },
+        "auto_reject_score": {
+          "type": "integer",
+          "minimum": 300,
+          "maximum": 900
+        },
+        "required_documents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/RequiredDocument"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "code",
+        "name",
+        "min_monthly_income",
+        "min_age",
+        "max_age",
+        "min_amount",
+        "max_amount",
+        "min_tenure_months",
+        "max_tenure_months",
+        "annual_rate",
+        "auto_approve_score",
+        "auto_reject_score",
+        "required_documents"
+      ],
+      "additionalProperties": false,
+      "description": "Policy product. Cross-field BR-19 rules (min<max, reject<approve, rate>0, unique codes, required reason codes) are enforced by backend/src/types/policy_validation.py, not expressible here."
+    },
+    "PolicyDocument": {
+      "type": "object",
+      "properties": {
+        "schema_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "products": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Product"
+          },
+          "minItems": 1
+        },
+        "reason_codes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ReasonCode"
+          },
+          "minItems": 1
+        }
+      },
+      "required": [
+        "schema_version",
+        "products",
+        "reason_codes"
+      ],
+      "additionalProperties": false,
+      "description": "Immutable JSON snapshot stored in policy_versions.document. Engine-required reason codes: A-OK-01, R-AGE-01, R-AMT-01, R-TEN-01, R-INC-01, R-SCR-01, R-SCR-02.",
+      "x-required-reason-codes": [
+        "A-OK-01",
+        "R-AGE-01",
+        "R-AMT-01",
+        "R-TEN-01",
+        "R-INC-01",
+        "R-SCR-01",
+        "R-SCR-02"
+      ]
+    },
+    "ScoreBand": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "min": {
+          "type": [
+            "string",
+            "integer"
+          ]
+        },
+        "max": {
+          "anyOf": [
+            {
+              "type": [
+                "string",
+                "integer"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "points": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "label",
+        "min",
+        "max",
+        "points"
+      ],
+      "additionalProperties": false,
+      "description": "Inclusive min, inclusive max (null = open-ended)"
+    },
+    "ScoringBands": {
+      "type": "object",
+      "properties": {
+        "base": {
+          "const": 600
+        },
+        "min_score": {
+          "const": 300
+        },
+        "max_score": {
+          "const": 900
+        },
+        "income_bands": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ScoreBand"
+          },
+          "minItems": 1
+        },
+        "age_bands": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ScoreBand"
+          },
+          "minItems": 1
+        },
+        "penalties": {
+          "type": "object",
+          "properties": {
+            "prior_default": {
+              "type": "integer",
+              "maximum": 0
+            },
+            "recent_delinquency": {
+              "type": "integer",
+              "maximum": 0
+            },
+            "high_existing_emi": {
+              "type": "integer",
+              "maximum": 0
+            }
+          },
+          "required": [
+            "prior_default",
+            "recent_delinquency",
+            "high_existing_emi"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "base",
+        "min_score",
+        "max_score",
+        "income_bands",
+        "age_bands",
+        "penalties"
+      ],
+      "additionalProperties": false,
+      "description": "Constants in backend/src/config/scoring_bands.py (E5-S2). Values in data-models.md section 5.2.",
+      "examples": [
+        {
+          "base": 600,
+          "min_score": 300,
+          "max_score": 900,
+          "income_bands": [
+            {
+              "label": "0-19999.99",
+              "min": "0.00",
+              "max": "19999.99",
+              "points": -40
+            },
+            {
+              "label": "20000-34999.99",
+              "min": "20000.00",
+              "max": "34999.99",
+              "points": 0
+            },
+            {
+              "label": "35000-59999.99",
+              "min": "35000.00",
+              "max": "59999.99",
+              "points": 50
+            },
+            {
+              "label": "60000-99999.99",
+              "min": "60000.00",
+              "max": "99999.99",
+              "points": 100
+            },
+            {
+              "label": "100000-199999.99",
+              "min": "100000.00",
+              "max": "199999.99",
+              "points": 150
+            },
+            {
+              "label": "200000+",
+              "min": "200000.00",
+              "max": null,
+              "points": 180
+            }
+          ],
+          "age_bands": [
+            {
+              "label": "<=20",
+              "min": 0,
+              "max": 20,
+              "points": -20
+            },
+            {
+              "label": "21-25",
+              "min": 21,
+              "max": 25,
+              "points": 0
+            },
+            {
+              "label": "26-35",
+              "min": 26,
+              "max": 35,
+              "points": 40
+            },
+            {
+              "label": "36-50",
+              "min": 36,
+              "max": 50,
+              "points": 60
+            },
+            {
+              "label": "51-60",
+              "min": 51,
+              "max": 60,
+              "points": 30
+            },
+            {
+              "label": "61+",
+              "min": 61,
+              "max": null,
+              "points": 0
+            }
+          ],
+          "penalties": {
+            "prior_default": -200,
+            "recent_delinquency": -120,
+            "high_existing_emi": -60
+          }
+        }
+      ]
+    },
+    "BureauFlags": {
+      "type": "object",
+      "properties": {
+        "prior_default": {
+          "type": "boolean"
+        },
+        "recent_delinquency": {
+          "type": "boolean"
+        },
+        "high_existing_emi": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "prior_default",
+        "recent_delinquency",
+        "high_existing_emi"
+      ],
+      "additionalProperties": false
+    },
+    "ScoreInputs": {
+      "type": "object",
+      "properties": {
+        "age": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "age_band": {
+          "type": "string"
+        },
+        "income_band": {
+          "type": "string"
+        },
+        "flags": {
+          "$ref": "#/$defs/BureauFlags"
+        },
+        "points": {
+          "type": "object",
+          "properties": {
+            "base": {
+              "type": "integer"
+            },
+            "income": {
+              "type": "integer"
+            },
+            "age": {
+              "type": "integer"
+            },
+            "penalties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "base",
+            "income",
+            "age",
+            "penalties"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "age",
+        "age_band",
+        "income_band",
+        "flags",
+        "points"
+      ],
+      "additionalProperties": false,
+      "description": "credit_scores.inputs; no PAN, Aadhaar or raw income"
+    },
+    "User": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/Id"
+        },
+        "display_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "role": {
+          "$ref": "#/$defs/Role"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "display_name",
+        "role",
+        "created_at"
+      ],
+      "additionalProperties": false,
+      "description": "Table users (seeded)"
+    },
+    "ApplicantProfile": {
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "full_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "date_of_birth": {
+          "type": "string",
+          "format": "date"
+        },
+        "pan": {
+          "$ref": "#/$defs/Pan"
+        },
+        "aadhaar": {
+          "$ref": "#/$defs/Aadhaar"
+        },
+        "declared_monthly_income": {
+          "$ref": "#/$defs/Money"
+        }
+      },
+      "required": [
+        "user_id",
+        "full_name",
+        "date_of_birth",
+        "pan",
+        "aadhaar",
+        "declared_monthly_income"
+      ],
+      "additionalProperties": false,
+      "description": "Table applicant_profiles; PII never logged or returned raw"
+    },
+    "SessionToken": {
+      "type": "object",
+      "properties": {
+        "token_hash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "user_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "revoked_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "token_hash",
+        "user_id",
+        "issued_at",
+        "revoked_at"
+      ],
+      "additionalProperties": false,
+      "description": "Table session_tokens"
+    },
+    "BusinessDate": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "const": 1
+        },
+        "business_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "last_eod_business_date": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "last_eod_run_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "business_date",
+        "last_eod_business_date",
+        "last_eod_run_at",
+        "updated_at"
+      ],
+      "additionalProperties": false,
+      "description": "Table business_date (singleton)"
+    },
+    "IdSequence": {
+      "type": "object",
+      "properties": {
+        "prefix": {
+          "type": "string",
+          "pattern": "^[A-Z]{2,3}$"
+        },
+        "next_value": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "prefix",
+        "next_value"
+      ],
+      "additionalProperties": false,
+      "description": "Table id_sequences"
+    },
+    "PolicyVersion": {
+      "type": "object",
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "$ref": "#/$defs/PolicyStatus"
+        },
+        "schema_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "document": {
+          "$ref": "#/$defs/PolicyDocument"
+        },
+        "document_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "published_by": {
+          "type": "string"
+        },
+        "published_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "change_note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "source": {
+          "$ref": "#/$defs/PolicySource"
+        }
+      },
+      "required": [
+        "version",
+        "status",
+        "schema_version",
+        "document",
+        "document_sha256",
+        "published_by",
+        "published_at",
+        "change_note",
+        "source"
+      ],
+      "additionalProperties": false,
+      "description": "Table policy_versions (append-only; only status ACTIVE->SUPERSEDED may change; partial unique index on ACTIVE)"
+    },
+    "Application": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^APP-[0-9]{6}$"
+        },
+        "applicant_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "product_code": {
+          "type": "string"
+        },
+        "product_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "policy_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "amount": {
+          "$ref": "#/$defs/Money"
+        },
+        "tenure_months": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 600
+        },
+        "declared_monthly_income": {
+          "$ref": "#/$defs/Money"
+        },
+        "date_of_birth": {
+          "type": "string",
+          "format": "date"
+        },
+        "age_at_submission": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pan_masked": {
+          "$ref": "#/$defs/PanMasked"
+        },
+        "aadhaar_masked": {
+          "$ref": "#/$defs/AadhaarMasked"
+        },
+        "pan_sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "state": {
+          "$ref": "#/$defs/ApplicationState"
+        },
+        "resume_state": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "AUTO_APPROVED",
+                "MANUAL_REVIEW",
+                "OVERRIDDEN"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "submitted_business_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "applicant_id",
+        "product_code",
+        "product_name",
+        "policy_version",
+        "amount",
+        "tenure_months",
+        "declared_monthly_income",
+        "date_of_birth",
+        "age_at_submission",
+        "pan_masked",
+        "aadhaar_masked",
+        "pan_sha256",
+        "state",
+        "resume_state",
+        "submitted_business_date",
+        "created_at",
+        "updated_at"
+      ],
+      "additionalProperties": false,
+      "description": "Table applications"
+    },
+    "ApplicationStateHistory": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^ASH-[0-9]{6}$"
+        },
+        "application_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "from_state": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ApplicationState"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "to_state": {
+          "$ref": "#/$defs/ApplicationState"
+        },
+        "actor_id": {
+          "type": "string"
+        },
+        "business_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "changed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "application_id",
+        "from_state",
+        "to_state",
+        "actor_id",
+        "business_date",
+        "changed_at"
+      ],
+      "additionalProperties": false,
+      "description": "Table application_state_history (append-only)"
+    },
+    "BureauReport": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^BUR-[0-9]{6}$"
+        },
+        "application_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "prior_default": {
+          "type": "boolean"
+        },
+        "recent_delinquency": {
+          "type": "boolean"
+        },
+        "high_existing_emi": {
+          "type": "boolean"
+        },
+        "source": {
+          "const": "BUREAU_STUB"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "application_id",
+        "prior_default",
+        "recent_delinquency",
+        "high_existing_emi",
+        "source",
+        "created_at"
+      ],
+      "additionalProperties": false,
+      "description": "Table bureau_reports"
+    },
+    "CreditScore": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^CSC-[0-9]{6}$"
+        },
+        "application_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "score": {
+          "type": "integer",
+          "minimum": 300,
+          "maximum": 900
+        },
+        "inputs": {
+          "$ref": "#/$defs/ScoreInputs"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "application_id",
+        "score",
+        "inputs",
+        "created_at"
+      ],
+      "additionalProperties": false,
+      "description": "Table credit_scores"
+    },
+    "Decision": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^DEC-[0-9]{6}$"
+        },
+        "application_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "outcome": {
+          "$ref": "#/$defs/DecisionOutcome"
+        },
+        "reason_codes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z]-[A-Z]{2,4}-[0-9]{2}$"
+          },
+          "minItems": 1
+        },
+        "policy_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "decided_by": {
+          "type": "string"
+        },
+        "decided_by_role": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Role"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "comment": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 1000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "decided_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "business_date": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [
+        "id",
+        "application_id",
+        "outcome",
+        "reason_codes",
+        "policy_version",
+        "decided_by",
+        "decided_by_role",
+        "comment",
+        "decided_at",
+        "business_date"
+      ],
+      "additionalProperties": false,
+      "description": "Table decisions (append-only)"
+    },
+    "Document": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^DOC-[0-9]{6}$"
+        },
+        "application_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "document_type": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]{1,39}$"
+        },
+        "label": {
+          "type": "string"
+        },
+        "position": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "status": {
+          "$ref": "#/$defs/DocumentStatus"
+        },
+        "filename": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 255
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "content_type": {
+          "anyOf": [
+            {
+              "type": "string",
+              "enum": [
+                "application/pdf",
+                "image/jpeg",
+                "image/png"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "size_bytes": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10485760
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "uploaded_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "rejection_reason": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 500
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reviewed_by": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Id"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reviewed_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "application_id",
+        "document_type",
+        "label",
+        "position",
+        "status",
+        "filename",
+        "content_type",
+        "size_bytes",
+        "uploaded_at",
+        "rejection_reason",
+        "reviewed_by",
+        "reviewed_at",
+        "created_at"
+      ],
+      "additionalProperties": false,
+      "description": "Table documents (metadata only; unique application_id+document_type)",
+      "if": {
+        "properties": {
+          "status": {
+            "const": "REJECTED"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "rejection_reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "Override": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^OVR-[0-9]{6}$"
+        },
+        "application_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "admin_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "original_outcome": {
+          "const": "AUTO_REJECT"
+        },
+        "original_decision_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "reason_code": {
+          "type": "string"
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 1000
+        },
+        "policy_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "business_date": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [
+        "id",
+        "application_id",
+        "admin_id",
+        "original_outcome",
+        "original_decision_id",
+        "reason_code",
+        "comment",
+        "policy_version",
+        "created_at",
+        "business_date"
+      ],
+      "additionalProperties": false,
+      "description": "Table overrides"
+    },
+    "Loan": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^LN-[0-9]{6}$"
+        },
+        "application_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "applicant_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "product_code": {
+          "type": "string"
+        },
+        "product_name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "policy_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "approved_amount": {
+          "$ref": "#/$defs/Money"
+        },
+        "annual_rate": {
+          "$ref": "#/$defs/Rate"
+        },
+        "tenure_months": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "emi": {
+          "$ref": "#/$defs/Money"
+        },
+        "total_interest": {
+          "$ref": "#/$defs/Money"
+        },
+        "total_payable": {
+          "$ref": "#/$defs/Money"
+        },
+        "outstanding_principal": {
+          "$ref": "#/$defs/Money"
+        },
+        "outstanding_interest": {
+          "$ref": "#/$defs/Money"
+        },
+        "dpd": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bucket": {
+          "$ref": "#/$defs/Bucket"
+        },
+        "state": {
+          "$ref": "#/$defs/LoanState"
+        },
+        "approved_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "disbursed_on": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "closed_on": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updated_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "application_id",
+        "applicant_id",
+        "product_code",
+        "product_name",
+        "policy_version",
+        "approved_amount",
+        "annual_rate",
+        "tenure_months",
+        "emi",
+        "total_interest",
+        "total_payable",
+        "outstanding_principal",
+        "outstanding_interest",
+        "dpd",
+        "bucket",
+        "state",
+        "approved_on",
+        "disbursed_on",
+        "closed_on",
+        "created_at",
+        "updated_at"
+      ],
+      "additionalProperties": false,
+      "description": "Table loans"
+    },
+    "Instalment": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^INS-[0-9]{6}$"
+        },
+        "loan_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "instalment_no": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "due_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "opening_balance": {
+          "$ref": "#/$defs/Money"
+        },
+        "emi": {
+          "$ref": "#/$defs/Money"
+        },
+        "principal": {
+          "$ref": "#/$defs/Money"
+        },
+        "interest": {
+          "$ref": "#/$defs/Money"
+        },
+        "closing_balance": {
+          "$ref": "#/$defs/Money"
+        }
+      },
+      "required": [
+        "id",
+        "loan_id",
+        "instalment_no",
+        "due_date",
+        "opening_balance",
+        "emi",
+        "principal",
+        "interest",
+        "closing_balance"
+      ],
+      "additionalProperties": false,
+      "description": "Table instalments (append-only schedule)"
+    },
+    "InstalmentPayment": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^IPY-[0-9]{6}$"
+        },
+        "instalment_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "repayment_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "interest_paid": {
+          "$ref": "#/$defs/Money"
+        },
+        "principal_paid": {
+          "$ref": "#/$defs/Money"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "instalment_id",
+        "repayment_id",
+        "interest_paid",
+        "principal_paid",
+        "created_at"
+      ],
+      "additionalProperties": false,
+      "description": "Table instalment_payments (append-only)"
+    },
+    "Disbursement": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^DSB-[0-9]{6}$"
+        },
+        "loan_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "released_amount": {
+          "$ref": "#/$defs/Money"
+        },
+        "funding_source": {
+          "$ref": "#/$defs/FundingSource"
+        },
+        "reference": {
+          "type": "string",
+          "pattern": "^(NEFT|RTGS|IMPS)-STUB-[0-9]{6}$"
+        },
+        "operator_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "business_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "disbursed_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "loan_id",
+        "released_amount",
+        "funding_source",
+        "reference",
+        "operator_id",
+        "business_date",
+        "disbursed_at"
+      ],
+      "additionalProperties": false,
+      "description": "Table disbursements (one per loan)"
+    },
+    "Repayment": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^RPY-[0-9]{6}$"
+        },
+        "loan_id": {
+          "$ref": "#/$defs/Id"
+        },
+        "amount": {
+          "$ref": "#/$defs/Money"
+        },
+        "interest_allocated": {
+          "$ref": "#/$defs/Money"
+        },
+        "principal_allocated": {
+          "$ref": "#/$defs/Money"
+        },
+        "excess_to_principal": {
+          "$ref": "#/$defs/Money"
+        },
+        "posted_by": {
+          "$ref": "#/$defs/Id"
+        },
+        "posted_by_role": {
+          "$ref": "#/$defs/Role"
+        },
+        "business_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "posted_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "loan_id",
+        "amount",
+        "interest_allocated",
+        "principal_allocated",
+        "excess_to_principal",
+        "posted_by",
+        "posted_by_role",
+        "business_date",
+        "posted_at"
+      ],
+      "additionalProperties": false,
+      "description": "Table repayments"
+    },
+    "AuditLogEntry": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^AUD-[0-9]{6}$"
+        },
+        "actor_id": {
+          "type": "string"
+        },
+        "actor_role": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Role"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "action": {
+          "$ref": "#/$defs/AuditAction"
+        },
+        "entity": {
+          "type": "string",
+          "enum": [
+            "application",
+            "document",
+            "loan",
+            "policy_version",
+            "business_date",
+            "session"
+          ]
+        },
+        "entity_id": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "changes": {
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "before": {
+                  "type": "object"
+                },
+                "after": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "before",
+                "after"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "policy_version": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "correlation_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 128
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "business_date": {
+          "type": "string",
+          "format": "date"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "actor_id",
+        "actor_role",
+        "action",
+        "entity",
+        "entity_id",
+        "summary",
+        "changes",
+        "policy_version",
+        "correlation_id",
+        "business_date",
+        "created_at"
+      ],
+      "additionalProperties": false,
+      "description": "Table audit_log (append-only, PII-masked)"
+    }
+  }
+}

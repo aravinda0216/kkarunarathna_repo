@@ -1,0 +1,4915 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "TrueLend Loan Origination API",
+    "version": "1.0.0",
+    "description": "Contract for the TrueLend demo (FastAPI). Human-readable version: specs/design/api-contracts.md. Money and rates are decimal strings. Every response carries X-Correlation-ID. Rate limits (x-rate-limit-group) are nominal and not enforced in v1."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:8000",
+      "description": "Local (init.sh)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "platform"
+    },
+    {
+      "name": "auth"
+    },
+    {
+      "name": "operations"
+    },
+    {
+      "name": "catalogue"
+    },
+    {
+      "name": "policies"
+    },
+    {
+      "name": "applications"
+    },
+    {
+      "name": "documents"
+    },
+    {
+      "name": "underwriting"
+    },
+    {
+      "name": "loans"
+    },
+    {
+      "name": "disbursements"
+    },
+    {
+      "name": "admin"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "getHealth",
+        "summary": "Liveness check",
+        "tags": [
+          "platform"
+        ],
+        "description": "Roles: public. Rate group: PUBLIC. Story: E1-S4.",
+        "x-roles": [],
+        "x-rate-limit-group": "PUBLIC",
+        "x-story": "E1-S4",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/auth/users": {
+      "get": {
+        "operationId": "listSignInUsers",
+        "summary": "List seeded users for stub sign-in",
+        "tags": [
+          "auth"
+        ],
+        "description": "Roles: public. Rate group: PUBLIC. Story: E2-S4.",
+        "x-roles": [],
+        "x-rate-limit-group": "PUBLIC",
+        "x-story": "E2-S4",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "security": []
+      }
+    },
+    "/api/v1/auth/sign-in": {
+      "post": {
+        "operationId": "signIn",
+        "summary": "Sign in as a seeded user",
+        "tags": [
+          "auth"
+        ],
+        "description": "Roles: public. Rate group: PUBLIC. Story: E2-S4.",
+        "x-roles": [],
+        "x-rate-limit-group": "PUBLIC",
+        "x-story": "E2-S4",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "security": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SignInRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/auth/sign-out": {
+      "post": {
+        "operationId": "signOut",
+        "summary": "Revoke the current token",
+        "tags": [
+          "auth"
+        ],
+        "description": "Roles: APPLICANT, POLICY_MANAGER, UNDERWRITER, OPERATIONS, ADMIN. Rate group: WRITE. Story: E2-S5.",
+        "x-roles": [
+          "APPLICANT",
+          "POLICY_MANAGER",
+          "UNDERWRITER",
+          "OPERATIONS",
+          "ADMIN"
+        ],
+        "x-rate-limit-group": "WRITE",
+        "x-story": "E2-S5",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Signed out",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/me": {
+      "get": {
+        "operationId": "getMe",
+        "summary": "Current user",
+        "tags": [
+          "auth"
+        ],
+        "description": "Roles: APPLICANT, POLICY_MANAGER, UNDERWRITER, OPERATIONS, ADMIN. Rate group: READ. Story: E2-S4.",
+        "x-roles": [
+          "APPLICANT",
+          "POLICY_MANAGER",
+          "UNDERWRITER",
+          "OPERATIONS",
+          "ADMIN"
+        ],
+        "x-rate-limit-group": "READ",
+        "x-story": "E2-S4",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeView"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/business-date": {
+      "get": {
+        "operationId": "getBusinessDate",
+        "summary": "Current simulated business date",
+        "tags": [
+          "operations"
+        ],
+        "description": "Roles: APPLICANT, POLICY_MANAGER, UNDERWRITER, OPERATIONS, ADMIN. Rate group: READ. Story: E2-S4.",
+        "x-roles": [
+          "APPLICANT",
+          "POLICY_MANAGER",
+          "UNDERWRITER",
+          "OPERATIONS",
+          "ADMIN"
+        ],
+        "x-rate-limit-group": "READ",
+        "x-story": "E2-S4",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessDateView"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/business-date/advance": {
+      "post": {
+        "operationId": "advanceBusinessDate",
+        "summary": "Advance the business date",
+        "tags": [
+          "operations"
+        ],
+        "description": "Roles: OPERATIONS, ADMIN. Rate group: ADMIN_BATCH. Story: E8-S4.",
+        "x-roles": [
+          "OPERATIONS",
+          "ADMIN"
+        ],
+        "x-rate-limit-group": "ADMIN_BATCH",
+        "x-story": "E8-S4",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BusinessDateView"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AdvanceBusinessDateRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/operations/eod": {
+      "post": {
+        "operationId": "runEndOfDay",
+        "summary": "Run the end-of-day bucket job synchronously",
+        "tags": [
+          "operations"
+        ],
+        "description": "Roles: OPERATIONS. Rate group: ADMIN_BATCH. Story: E8-S4.",
+        "x-roles": [
+          "OPERATIONS"
+        ],
+        "x-rate-limit-group": "ADMIN_BATCH",
+        "x-story": "E8-S4",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EodResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/catalogue": {
+      "get": {
+        "operationId": "getCatalogue",
+        "summary": "Product catalogue from the active policy",
+        "tags": [
+          "catalogue"
+        ],
+        "description": "Roles: APPLICANT, POLICY_MANAGER, UNDERWRITER, OPERATIONS, ADMIN. Rate group: READ. Story: E3-S4.",
+        "x-roles": [
+          "APPLICANT",
+          "POLICY_MANAGER",
+          "UNDERWRITER",
+          "OPERATIONS",
+          "ADMIN"
+        ],
+        "x-rate-limit-group": "READ",
+        "x-story": "E3-S4",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalogue"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/policies": {
+      "get": {
+        "operationId": "listPolicyVersions",
+        "summary": "Policy version history (newest first)",
+        "tags": [
+          "policies"
+        ],
+        "description": "Roles: POLICY_MANAGER, ADMIN, UNDERWRITER. Rate group: READ. Story: E4-S1.",
+        "x-roles": [
+          "POLICY_MANAGER",
+          "ADMIN",
+          "UNDERWRITER"
+        ],
+        "x-rate-limit-group": "READ",
+        "x-story": "E4-S1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyVersionPage"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "post": {
+        "operationId": "publishPolicy",
+        "summary": "Publish a new immutable policy version",
+        "tags": [
+          "policies"
+        ],
+        "description": "Roles: POLICY_MANAGER. Rate group: ADMIN_BATCH. Story: E4-S1.",
+        "x-roles": [
+          "POLICY_MANAGER"
+        ],
+        "x-rate-limit-group": "ADMIN_BATCH",
+        "x-story": "E4-S1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Published",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Location": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyVersionSummary"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyPublishRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/policies/active": {
+      "get": {
+        "operationId": "getActivePolicy",
+        "summary": "Active policy version with full document",
+        "tags": [
+          "policies"
+        ],
+        "description": "Roles: POLICY_MANAGER, ADMIN, UNDERWRITER. Rate group: READ. Story: E4-S1.",
+        "x-roles": [
+          "POLICY_MANAGER",
+          "ADMIN",
+          "UNDERWRITER"
+        ],
+        "x-rate-limit-group": "READ",
+        "x-story": "E4-S1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyVersionDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/policies/validate": {
+      "post": {
+        "operationId": "validatePolicy",
+        "summary": "Dry-run validation of a policy document",
+        "tags": [
+          "policies"
+        ],
+        "description": "Roles: POLICY_MANAGER. Rate group: ADMIN_BATCH. Story: E4-S1.",
+        "x-roles": [
+          "POLICY_MANAGER"
+        ],
+        "x-rate-limit-group": "ADMIN_BATCH",
+        "x-story": "E4-S1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyValidationResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PolicyValidateRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/policies/editor-metadata": {
+      "get": {
+        "operationId": "getPolicyEditorMetadata",
+        "summary": "Engine-required reason codes and known document types for the Policy Editor",
+        "tags": [
+          "policies"
+        ],
+        "description": "Roles: POLICY_MANAGER, ADMIN. Rate group: READ. Story: E4-S1 AC5 (amendment AMD-001).",
+        "x-roles": [
+          "POLICY_MANAGER",
+          "ADMIN"
+        ],
+        "x-rate-limit-group": "READ",
+        "x-story": "E4-S1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyEditorMetadata"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/policies/{version}": {
+      "get": {
+        "operationId": "getPolicyVersion",
+        "summary": "A specific policy version",
+        "tags": [
+          "policies"
+        ],
+        "description": "Roles: POLICY_MANAGER, ADMIN, UNDERWRITER. Rate group: READ. Story: E4-S1.",
+        "x-roles": [
+          "POLICY_MANAGER",
+          "ADMIN",
+          "UNDERWRITER"
+        ],
+        "x-rate-limit-group": "READ",
+        "x-story": "E4-S1",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          },
+          {
+            "$ref": "#/components/parameters/PolicyVersion"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyVersionDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/applications": {
+      "post": {
+        "operationId": "submitApplication",
+        "summary": "Submit an application (scored and decided synchronously)",
+        "tags": [
+          "applications"
+        ],
+        "description": "Income below product minimum returns 422 POLICY_VIOLATION and persists nothing. Roles: APPLICANT. Rate group: WRITE. Story: E5-S5.",
+        "x-roles": [
+          "APPLICANT"
+        ],
+        "x-rate-limit-group": "WRITE",
+        "x-story": "E5-S5",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Location": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApplicationCreateRequest"
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "listApplications",
+        "summary": "List applications (applicants see only their own)",
+        "tags": [
+          "applications"
+        ],
+        "description": "Roles: APPLICANT, UNDERWRITER, ADMIN. Rate group: READ. Story: E5-S5.",
+        "x-roles": [
+          "APPLICANT",
+          "UNDERWRITER",
+          "ADMIN"
+        ],
+        "x-rate-limit-group": "READ",
+        "x-story": "E5-S5",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          },
+          {
+            "$ref": "#/components/parameters/StatusFilter"
+          },
+          {
+            "$ref": "#/components/parameters/ProductFilter"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationPage"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/applications/{application_id}": {
+      "get": {
+        "operationId": "getApplication",
+        "summary": "Application detail",
+        "tags": [
+          "applications"
+        ],
+        "description": "Roles: APPLICANT, UNDERWRITER, ADMIN. Rate group: READ. Story: E5-S5.",
+        "x-roles": [
+          "APPLICANT",
+          "UNDERWRITER",
+          "ADMIN"
+        ],
+        "x-rate-limit-group": "READ",
+        "x-story": "E5-S5",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          },
+          {
+            "$ref": "#/components/parameters/ApplicationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/applications/{application_id}/documents/{document_id}/upload": {
+      "post": {
+        "operationId": "uploadDocument",
+        "summary": "Upload a document (metadata only; content discarded)",
+        "tags": [
+          "documents"
+        ],
+        "description": "Roles: APPLICANT. Rate group: UPLOAD. Story: E6-S2.",
+        "x-roles": [
+          "APPLICANT"
+        ],
+        "x-rate-limit-group": "UPLOAD",
+        "x-story": "E6-S2",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          },
+          {
+            "$ref": "#/components/parameters/ApplicationId"
+          },
+          {
+            "$ref": "#/components/parameters/DocumentId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentActionResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/InvalidState"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                },
+                "required": [
+                  "file"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/applications/{application_id}/documents/{document_id}/verify": {
+      "post": {
+        "operationId": "verifyDocument",
+        "summary": "Mark a document VERIFIED",
+        "tags": [
+          "documents"
+        ],
+        "description": "Roles: UNDERWRITER. Rate group: WRITE. Story: E6-S2.",
+        "x-roles": [
+          "UNDERWRITER"
+        ],
+        "x-rate-limit-group": "WRITE",
+        "x-story": "E6-S2",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          },
+          {
+            "$ref": "#/components/parameters/ApplicationId"
+          },
+          {
+            "$ref": "#/components/parameters/DocumentId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentActionResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/InvalidState"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/applications/{application_id}/documents/{document_id}/reject": {
+      "post": {
+        "operationId": "rejectDocument",
+        "summary": "Mark a document REJECTED with a reason",
+        "tags": [
+          "documents"
+        ],
+        "description": "Roles: UNDERWRITER. Rate group: WRITE. Story: E6-S2.",
+        "x-roles": [
+          "UNDERWRITER"
+        ],
+        "x-rate-limit-group": "WRITE",
+        "x-story": "E6-S2",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          },
+          {
+            "$ref": "#/components/parameters/ApplicationId"
+          },
+          {
+            "$ref": "#/components/parameters/DocumentId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentActionResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/InvalidState"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectDocumentRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/underwriting/queue": {
+      "get": {
+        "operationId": "getUnderwritingQueue",
+        "summary": "Underwriting queue, oldest first",
+        "tags": [
+          "underwriting"
+        ],
+        "description": "Roles: UNDERWRITER, ADMIN. Rate group: READ. Story: E6-S2.",
+        "x-roles": [
+          "UNDERWRITER",
+          "ADMIN"
+        ],
+        "x-rate-limit-group": "READ",
+        "x-story": "E6-S2",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          },
+          {
+            "$ref": "#/components/parameters/StatusFilter"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationPage"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/applications/{application_id}/request-reupload": {
+      "post": {
+        "operationId": "requestReupload",
+        "summary": "Move application to DOCS_PENDING",
+        "tags": [
+          "underwriting"
+        ],
+        "description": "Roles: UNDERWRITER. Rate group: WRITE. Story: E6-S2.",
+        "x-roles": [
+          "UNDERWRITER"
+        ],
+        "x-rate-limit-group": "WRITE",
+        "x-story": "E6-S2",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          },
+          {
+            "$ref": "#/components/parameters/ApplicationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationStateResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/InvalidState"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestReuploadRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/applications/{application_id}/reject": {
+      "post": {
+        "operationId": "rejectApplication",
+        "summary": "Reject an application with a reason code",
+        "tags": [
+          "underwriting"
+        ],
+        "description": "Roles: UNDERWRITER. Rate group: WRITE. Story: E6-S2.",
+        "x-roles": [
+          "UNDERWRITER"
+        ],
+        "x-rate-limit-group": "WRITE",
+        "x-story": "E6-S2",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          },
+          {
+            "$ref": "#/components/parameters/ApplicationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationStateResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/InvalidState"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectApplicationRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/applications/{application_id}/approve": {
+      "post": {
+        "operationId": "approveApplication",
+        "summary": "Approve a DOCS_VERIFIED application into a loan",
+        "tags": [
+          "underwriting"
+        ],
+        "description": "Roles: UNDERWRITER. Rate group: WRITE. Story: E7-S4.",
+        "x-roles": [
+          "UNDERWRITER"
+        ],
+        "x-rate-limit-group": "WRITE",
+        "x-story": "E7-S4",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          },
+          {
+            "$ref": "#/components/parameters/ApplicationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationStateResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/InvalidState"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/loans": {
+      "get": {
+        "operationId": "listLoans",
+        "summary": "List loans (applicants see only their own)",
+        "tags": [
+          "loans"
+        ],
+        "description": "Roles: APPLICANT, OPERATIONS, ADMIN. Rate group: READ. Story: E7-S4.",
+        "x-roles": [
+          "APPLICANT",
+          "OPERATIONS",
+          "ADMIN"
+        ],
+        "x-rate-limit-group": "READ",
+        "x-story": "E7-S4",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          },
+          {
+            "$ref": "#/components/parameters/LoanStatusFilter"
+          },
+          {
+            "$ref": "#/components/parameters/BucketFilter"
+          },
+          {
+            "$ref": "#/components/parameters/ProductFilter"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanPage"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/loans/{loan_id}": {
+      "get": {
+        "operationId": "getLoan",
+        "summary": "Loan detail",
+        "tags": [
+          "loans"
+        ],
+        "description": "Roles: APPLICANT, OPERATIONS, ADMIN. Rate group: READ. Story: E7-S4.",
+        "x-roles": [
+          "APPLICANT",
+          "OPERATIONS",
+          "ADMIN"
+        ],
+        "x-rate-limit-group": "READ",
+        "x-story": "E7-S4",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          },
+          {
+            "$ref": "#/components/parameters/LoanId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/loans/{loan_id}/schedule": {
+      "get": {
+        "operationId": "getLoanSchedule",
+        "summary": "Repayment schedule with payment progress",
+        "tags": [
+          "loans"
+        ],
+        "description": "Roles: APPLICANT, OPERATIONS, ADMIN. Rate group: READ. Story: E7-S4.",
+        "x-roles": [
+          "APPLICANT",
+          "OPERATIONS",
+          "ADMIN"
+        ],
+        "x-rate-limit-group": "READ",
+        "x-story": "E7-S4",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          },
+          {
+            "$ref": "#/components/parameters/LoanId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduleView"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/loans/{loan_id}/repayments": {
+      "get": {
+        "operationId": "listRepayments",
+        "summary": "Repayment history (newest first)",
+        "tags": [
+          "loans"
+        ],
+        "description": "Roles: APPLICANT, OPERATIONS, ADMIN. Rate group: READ. Story: E9-S3.",
+        "x-roles": [
+          "APPLICANT",
+          "OPERATIONS",
+          "ADMIN"
+        ],
+        "x-rate-limit-group": "READ",
+        "x-story": "E9-S3",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          },
+          {
+            "$ref": "#/components/parameters/LoanId"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepaymentPage"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      },
+      "post": {
+        "operationId": "postRepayment",
+        "summary": "Post a repayment (interest first, then principal)",
+        "tags": [
+          "loans"
+        ],
+        "description": "Roles: APPLICANT, OPERATIONS. Rate group: WRITE. Story: E8-S4.",
+        "x-roles": [
+          "APPLICANT",
+          "OPERATIONS"
+        ],
+        "x-rate-limit-group": "WRITE",
+        "x-story": "E8-S4",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          },
+          {
+            "$ref": "#/components/parameters/LoanId"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Posted",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepaymentResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/InvalidState"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepaymentRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/disbursements/pending": {
+      "get": {
+        "operationId": "listPendingDisbursements",
+        "summary": "Approved loans awaiting disbursement",
+        "tags": [
+          "disbursements"
+        ],
+        "description": "Roles: OPERATIONS. Rate group: READ. Story: E8-S4.",
+        "x-roles": [
+          "OPERATIONS"
+        ],
+        "x-rate-limit-group": "READ",
+        "x-story": "E8-S4",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoanPage"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/loans/{loan_id}/disburse": {
+      "post": {
+        "operationId": "disburseLoan",
+        "summary": "Single full release via a stub funding source",
+        "tags": [
+          "disbursements"
+        ],
+        "description": "Roles: OPERATIONS. Rate group: WRITE. Story: E8-S4.",
+        "x-roles": [
+          "OPERATIONS"
+        ],
+        "x-rate-limit-group": "WRITE",
+        "x-story": "E8-S4",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          },
+          {
+            "$ref": "#/components/parameters/LoanId"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Disbursed",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisbursementResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/InvalidState"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DisburseRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/applications": {
+      "get": {
+        "operationId": "adminListApplications",
+        "summary": "Filter applications by status and product",
+        "tags": [
+          "admin"
+        ],
+        "description": "Roles: ADMIN. Rate group: READ. Story: E10-S3.",
+        "x-roles": [
+          "ADMIN"
+        ],
+        "x-rate-limit-group": "READ",
+        "x-story": "E10-S3",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          },
+          {
+            "$ref": "#/components/parameters/StatusFilter"
+          },
+          {
+            "$ref": "#/components/parameters/ProductFilter"
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApplicationPage"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/applications/{application_id}/override": {
+      "post": {
+        "operationId": "overrideAutoReject",
+        "summary": "Override an AUTO_REJECT decision",
+        "tags": [
+          "admin"
+        ],
+        "description": "Roles: ADMIN. Rate group: WRITE. Story: E10-S3.",
+        "x-roles": [
+          "ADMIN"
+        ],
+        "x-rate-limit-group": "WRITE",
+        "x-story": "E10-S3",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          },
+          {
+            "$ref": "#/components/parameters/ApplicationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverrideResult"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/InvalidState"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OverrideRequest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/admin/portfolio": {
+      "get": {
+        "operationId": "getPortfolio",
+        "summary": "Portfolio aggregates by product and bucket",
+        "tags": [
+          "admin"
+        ],
+        "description": "Roles: ADMIN. Rate group: READ. Story: E10-S3.",
+        "x-roles": [
+          "ADMIN"
+        ],
+        "x-rate-limit-group": "READ",
+        "x-story": "E10-S3",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PortfolioView"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    },
+    "/api/v1/admin/audit-log": {
+      "get": {
+        "operationId": "getAuditLog",
+        "summary": "Audit log, newest first",
+        "tags": [
+          "admin"
+        ],
+        "description": "Roles: ADMIN. Rate group: READ. Story: E10-S3.",
+        "x-roles": [
+          "ADMIN"
+        ],
+        "x-rate-limit-group": "READ",
+        "x-story": "E10-S3",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/CorrelationId"
+          },
+          {
+            "name": "action",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/AuditAction"
+            }
+          },
+          {
+            "name": "entity",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "entity_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "actor_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "$ref": "#/components/parameters/Limit"
+          },
+          {
+            "$ref": "#/components/parameters/Offset"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "X-Correlation-ID": {
+                "description": "Echoed or generated correlation id",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuditEntryPage"
+                }
+              }
+            }
+          },
+          "403": {
+            "$ref": "#/components/responses/Forbidden"
+          },
+          "422": {
+            "$ref": "#/components/responses/ValidationError"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthenticated"
+          },
+          "500": {
+            "$ref": "#/components/responses/InternalError"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Opaque token from POST /api/v1/auth/sign-in"
+      }
+    },
+    "parameters": {
+      "CorrelationId": {
+        "name": "X-Correlation-ID",
+        "in": "header",
+        "required": false,
+        "schema": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[A-Za-z0-9._-]{1,128}$"
+        }
+      },
+      "Limit": {
+        "name": "limit",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 200,
+          "default": 50
+        }
+      },
+      "Offset": {
+        "name": "offset",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "integer",
+          "minimum": 0,
+          "default": 0
+        }
+      },
+      "ApplicationId": {
+        "name": "application_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "DocumentId": {
+        "name": "document_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "LoanId": {
+        "name": "loan_id",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "PolicyVersion": {
+        "name": "version",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "StatusFilter": {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "style": "form",
+        "explode": true,
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/ApplicationState"
+          }
+        }
+      },
+      "LoanStatusFilter": {
+        "name": "status",
+        "in": "query",
+        "required": false,
+        "style": "form",
+        "explode": true,
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/LoanState"
+          }
+        }
+      },
+      "BucketFilter": {
+        "name": "bucket",
+        "in": "query",
+        "required": false,
+        "style": "form",
+        "explode": true,
+        "schema": {
+          "type": "array",
+          "items": {
+            "$ref": "#/components/schemas/Bucket"
+          }
+        }
+      },
+      "ProductFilter": {
+        "name": "product",
+        "in": "query",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      }
+    },
+    "responses": {
+      "Unauthenticated": {
+        "description": "401 UNAUTHENTICATED",
+        "headers": {
+          "X-Correlation-ID": {
+            "description": "Echoed or generated correlation id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Forbidden": {
+        "description": "403 FORBIDDEN",
+        "headers": {
+          "X-Correlation-ID": {
+            "description": "Echoed or generated correlation id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "404 NOT_FOUND",
+        "headers": {
+          "X-Correlation-ID": {
+            "description": "Echoed or generated correlation id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "InvalidState": {
+        "description": "409 INVALID_STATE",
+        "headers": {
+          "X-Correlation-ID": {
+            "description": "Echoed or generated correlation id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "ValidationError": {
+        "description": "422 VALIDATION_ERROR or POLICY_VIOLATION",
+        "headers": {
+          "X-Correlation-ID": {
+            "description": "Echoed or generated correlation id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "InternalError": {
+        "description": "500 INTERNAL_ERROR",
+        "headers": {
+          "X-Correlation-ID": {
+            "description": "Echoed or generated correlation id",
+            "schema": {
+              "type": "string"
+            }
+          }
+        },
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "Role": {
+        "type": "string",
+        "enum": [
+          "APPLICANT",
+          "POLICY_MANAGER",
+          "UNDERWRITER",
+          "OPERATIONS",
+          "ADMIN"
+        ]
+      },
+      "ApplicationState": {
+        "type": "string",
+        "enum": [
+          "SUBMITTED",
+          "SCORED",
+          "AUTO_APPROVED",
+          "AUTO_REJECTED",
+          "MANUAL_REVIEW",
+          "OVERRIDDEN",
+          "DOCS_PENDING",
+          "DOCS_VERIFIED",
+          "APPROVED",
+          "REJECTED",
+          "DISBURSED",
+          "ACTIVE",
+          "CLOSED"
+        ]
+      },
+      "DecisionOutcome": {
+        "type": "string",
+        "enum": [
+          "AUTO_APPROVE",
+          "AUTO_REJECT",
+          "MANUAL_REVIEW",
+          "APPROVE",
+          "REJECT",
+          "OVERRIDE"
+        ]
+      },
+      "DocumentStatus": {
+        "type": "string",
+        "enum": [
+          "PENDING",
+          "UPLOADED",
+          "VERIFIED",
+          "REJECTED"
+        ]
+      },
+      "Bucket": {
+        "type": "string",
+        "enum": [
+          "CURRENT",
+          "DPD_30",
+          "DPD_60",
+          "DPD_90",
+          "NPA"
+        ]
+      },
+      "LoanState": {
+        "type": "string",
+        "enum": [
+          "APPROVED",
+          "ACTIVE",
+          "CLOSED"
+        ]
+      },
+      "PolicyStatus": {
+        "type": "string",
+        "enum": [
+          "ACTIVE",
+          "SUPERSEDED"
+        ]
+      },
+      "PolicySource": {
+        "type": "string",
+        "enum": [
+          "SEED",
+          "EDITOR",
+          "POLICY_MIGRATION"
+        ]
+      },
+      "FundingSource": {
+        "type": "string",
+        "enum": [
+          "NEFT-STUB",
+          "RTGS-STUB",
+          "IMPS-STUB"
+        ]
+      },
+      "PaymentStatus": {
+        "type": "string",
+        "enum": [
+          "UNPAID",
+          "PARTIALLY_PAID",
+          "PAID"
+        ]
+      },
+      "AuditAction": {
+        "type": "string",
+        "enum": [
+          "POLICY_PUBLISHED",
+          "APPLICATION_SUBMITTED",
+          "DOCUMENT_UPLOADED",
+          "DOCUMENT_VERIFIED",
+          "DOCUMENT_REJECTED",
+          "REUPLOAD_REQUESTED",
+          "APPLICATION_REJECTED",
+          "LOAN_APPROVED",
+          "LOAN_DISBURSED",
+          "REPAYMENT_POSTED",
+          "LOAN_CLOSED",
+          "DECISION_OVERRIDDEN",
+          "BUSINESS_DATE_ADVANCED",
+          "EOD_RUN",
+          "SIGNED_IN"
+        ]
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "UNAUTHENTICATED",
+          "FORBIDDEN",
+          "NOT_FOUND",
+          "INVALID_STATE",
+          "VALIDATION_ERROR",
+          "POLICY_VIOLATION",
+          "RATE_LIMITED",
+          "INTERNAL_ERROR"
+        ]
+      },
+      "Money": {
+        "type": "string",
+        "pattern": "^-?\\d{1,12}\\.\\d{2}$",
+        "example": "1500000.00",
+        "description": "Decimal string, exactly 2 dp (responses)"
+      },
+      "MoneyInput": {
+        "type": "string",
+        "pattern": "^\\d{1,12}(\\.\\d{1,2})?$",
+        "example": "8884.88",
+        "description": "Decimal string input; JSON numbers rejected with 422"
+      },
+      "Rate": {
+        "type": "string",
+        "pattern": "^\\d{1,2}\\.\\d{2}$",
+        "example": "13.50",
+        "description": "Annual percent, 2 dp"
+      },
+      "RateInput": {
+        "type": "string",
+        "pattern": "^\\d{1,2}(\\.\\d{1,2})?$",
+        "example": "13.5"
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": "object",
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "details"
+        ],
+        "additionalProperties": false
+      },
+      "FieldError": {
+        "type": "object",
+        "properties": {
+          "field": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "field",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "UserView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          }
+        },
+        "required": [
+          "id",
+          "display_name",
+          "role"
+        ],
+        "additionalProperties": false
+      },
+      "ApplicantProfileView": {
+        "type": "object",
+        "properties": {
+          "full_name": {
+            "type": "string"
+          },
+          "date_of_birth": {
+            "type": "string",
+            "format": "date"
+          },
+          "declared_monthly_income": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "pan_masked": {
+            "type": "string",
+            "example": "XXXXX1234X"
+          },
+          "aadhaar_masked": {
+            "type": "string",
+            "example": "XXXX XXXX 9012"
+          }
+        },
+        "required": [
+          "full_name",
+          "date_of_birth",
+          "declared_monthly_income",
+          "pan_masked",
+          "aadhaar_masked"
+        ],
+        "additionalProperties": false
+      },
+      "MeView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "profile": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ApplicantProfileView"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "display_name",
+          "role",
+          "profile"
+        ],
+        "additionalProperties": false
+      },
+      "SignInRequest": {
+        "type": "object",
+        "properties": {
+          "user_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "user_id"
+        ],
+        "additionalProperties": false
+      },
+      "SignInResponse": {
+        "type": "object",
+        "properties": {
+          "token": {
+            "type": "string",
+            "minLength": 32
+          },
+          "token_type": {
+            "type": "string",
+            "enum": [
+              "Bearer"
+            ]
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserView"
+          }
+        },
+        "required": [
+          "token",
+          "token_type",
+          "user"
+        ],
+        "additionalProperties": false
+      },
+      "BusinessDateView": {
+        "type": "object",
+        "properties": {
+          "business_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "last_eod_business_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "last_eod_run_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "business_date",
+          "last_eod_business_date",
+          "last_eod_run_at"
+        ],
+        "additionalProperties": false
+      },
+      "AdvanceBusinessDateRequest": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 366
+          }
+        },
+        "required": [
+          "days"
+        ],
+        "additionalProperties": false
+      },
+      "RequiredDocument": {
+        "type": "object",
+        "properties": {
+          "document_type": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{1,39}$"
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          }
+        },
+        "required": [
+          "document_type",
+          "label"
+        ],
+        "additionalProperties": false
+      },
+      "PolicyProduct": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z][A-Z0-9_]{1,19}$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "min_monthly_income": {
+            "$ref": "#/components/schemas/MoneyInput"
+          },
+          "min_age": {
+            "type": "integer",
+            "minimum": 18,
+            "maximum": 100
+          },
+          "max_age": {
+            "type": "integer",
+            "minimum": 18,
+            "maximum": 100
+          },
+          "min_amount": {
+            "$ref": "#/components/schemas/MoneyInput"
+          },
+          "max_amount": {
+            "$ref": "#/components/schemas/MoneyInput"
+          },
+          "min_tenure_months": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600
+          },
+          "max_tenure_months": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600
+          },
+          "annual_rate": {
+            "$ref": "#/components/schemas/RateInput"
+          },
+          "auto_approve_score": {
+            "type": "integer",
+            "minimum": 300,
+            "maximum": 900
+          },
+          "auto_reject_score": {
+            "type": "integer",
+            "minimum": 300,
+            "maximum": 900
+          },
+          "required_documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequiredDocument"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "code",
+          "name",
+          "min_monthly_income",
+          "min_age",
+          "max_age",
+          "min_amount",
+          "max_amount",
+          "min_tenure_months",
+          "max_tenure_months",
+          "annual_rate",
+          "auto_approve_score",
+          "auto_reject_score",
+          "required_documents"
+        ],
+        "additionalProperties": false
+      },
+      "ReasonCode": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z]-[A-Z]{2,4}-[0-9]{2}$"
+          },
+          "internal_description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "customer_message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "required": [
+          "code",
+          "internal_description",
+          "customer_message"
+        ],
+        "additionalProperties": false
+      },
+      "PolicyDocument": {
+        "type": "object",
+        "properties": {
+          "schema_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PolicyProduct"
+            },
+            "minItems": 1
+          },
+          "reason_codes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReasonCode"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "schema_version",
+          "products",
+          "reason_codes"
+        ],
+        "additionalProperties": false
+      },
+      "PolicyVersionSummary": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "$ref": "#/components/schemas/PolicyStatus"
+          },
+          "published_by": {
+            "type": "string"
+          },
+          "published_by_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "published_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "change_note": {
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/components/schemas/PolicySource"
+          }
+        },
+        "required": [
+          "version",
+          "status",
+          "published_by",
+          "published_by_name",
+          "published_at",
+          "change_note",
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "PolicyVersionDetail": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PolicyVersionSummary"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "document": {
+                "$ref": "#/components/schemas/PolicyDocument"
+              }
+            },
+            "required": [
+              "document"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "PolicyValidationError": {
+        "type": "object",
+        "properties": {
+          "product_code": {
+            "type": "string",
+            "nullable": true
+          },
+          "field": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_code",
+          "field",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "PolicyValidateRequest": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "PolicyDocument; shape errors are reported in errors[] rather than 422"
+          }
+        },
+        "required": [
+          "document"
+        ],
+        "additionalProperties": false
+      },
+      "PolicyValidationResult": {
+        "type": "object",
+        "properties": {
+          "valid": {
+            "type": "boolean"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PolicyValidationError"
+            }
+          }
+        },
+        "required": [
+          "valid",
+          "errors"
+        ],
+        "additionalProperties": false
+      },
+      "PolicyPublishRequest": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/PolicyDocument"
+          },
+          "change_note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "document",
+          "change_note"
+        ],
+        "additionalProperties": false
+      },
+      "CatalogueProduct": {
+        "type": "object",
+        "properties": {
+          "product_code": {
+            "type": "string"
+          },
+          "product_name": {
+            "type": "string"
+          },
+          "min_monthly_income": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "min_age": {
+            "type": "integer"
+          },
+          "max_age": {
+            "type": "integer"
+          },
+          "min_amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "max_amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "min_tenure_months": {
+            "type": "integer"
+          },
+          "max_tenure_months": {
+            "type": "integer"
+          },
+          "annual_rate": {
+            "$ref": "#/components/schemas/Rate"
+          },
+          "required_documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequiredDocument"
+            }
+          }
+        },
+        "required": [
+          "product_code",
+          "product_name",
+          "min_monthly_income",
+          "min_age",
+          "max_age",
+          "min_amount",
+          "max_amount",
+          "min_tenure_months",
+          "max_tenure_months",
+          "annual_rate",
+          "required_documents"
+        ],
+        "additionalProperties": false
+      },
+      "Catalogue": {
+        "type": "object",
+        "properties": {
+          "policy_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CatalogueProduct"
+            }
+          }
+        },
+        "required": [
+          "policy_version",
+          "products"
+        ],
+        "additionalProperties": false
+      },
+      "ApplicationCreateRequest": {
+        "type": "object",
+        "properties": {
+          "product_code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyInput"
+          },
+          "tenure_months": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 600
+          },
+          "declared_monthly_income": {
+            "$ref": "#/components/schemas/MoneyInput"
+          },
+          "date_of_birth": {
+            "type": "string",
+            "format": "date"
+          },
+          "pan": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{5}[0-9]{4}[A-Za-z]$"
+          },
+          "aadhaar": {
+            "type": "string",
+            "pattern": "^[0-9 ]{12,14}$"
+          }
+        },
+        "required": [
+          "product_code",
+          "amount",
+          "tenure_months",
+          "declared_monthly_income",
+          "date_of_birth",
+          "pan",
+          "aadhaar"
+        ],
+        "additionalProperties": false
+      },
+      "ReasonCodeView": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "customer_message": {
+            "type": "string"
+          },
+          "internal_description": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "code",
+          "customer_message",
+          "internal_description"
+        ],
+        "additionalProperties": false
+      },
+      "DecisionView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/DecisionOutcome"
+          },
+          "reason_codes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReasonCodeView"
+            },
+            "minItems": 1
+          },
+          "customer_messages": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "policy_version": {
+            "type": "integer"
+          },
+          "decided_by": {
+            "type": "string"
+          },
+          "decided_by_role": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Role"
+              }
+            ],
+            "nullable": true
+          },
+          "comment": {
+            "type": "string",
+            "nullable": true
+          },
+          "decided_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "business_date": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "id",
+          "outcome",
+          "reason_codes",
+          "customer_messages",
+          "policy_version",
+          "decided_by",
+          "decided_by_role",
+          "comment",
+          "decided_at",
+          "business_date"
+        ],
+        "additionalProperties": false
+      },
+      "BureauFlags": {
+        "type": "object",
+        "properties": {
+          "prior_default": {
+            "type": "boolean"
+          },
+          "recent_delinquency": {
+            "type": "boolean"
+          },
+          "high_existing_emi": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "prior_default",
+          "recent_delinquency",
+          "high_existing_emi"
+        ],
+        "additionalProperties": false
+      },
+      "DocumentView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "application_id": {
+            "type": "string"
+          },
+          "document_type": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "$ref": "#/components/schemas/DocumentStatus"
+          },
+          "filename": {
+            "type": "string",
+            "nullable": true
+          },
+          "content_type": {
+            "type": "string",
+            "enum": [
+              "application/pdf",
+              "image/jpeg",
+              "image/png"
+            ],
+            "nullable": true
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10485760,
+            "nullable": true
+          },
+          "uploaded_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "rejection_reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "reviewed_by": {
+            "type": "string",
+            "nullable": true
+          },
+          "reviewed_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "application_id",
+          "document_type",
+          "label",
+          "position",
+          "status",
+          "filename",
+          "content_type",
+          "size_bytes",
+          "uploaded_at",
+          "rejection_reason",
+          "reviewed_by",
+          "reviewed_at"
+        ],
+        "additionalProperties": false
+      },
+      "DocumentActionResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "application_id": {
+            "type": "string"
+          },
+          "document_type": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "position": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "$ref": "#/components/schemas/DocumentStatus"
+          },
+          "filename": {
+            "type": "string",
+            "nullable": true
+          },
+          "content_type": {
+            "type": "string",
+            "enum": [
+              "application/pdf",
+              "image/jpeg",
+              "image/png"
+            ],
+            "nullable": true
+          },
+          "size_bytes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10485760,
+            "nullable": true
+          },
+          "uploaded_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "rejection_reason": {
+            "type": "string",
+            "nullable": true
+          },
+          "reviewed_by": {
+            "type": "string",
+            "nullable": true
+          },
+          "reviewed_at": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "application_state": {
+            "$ref": "#/components/schemas/ApplicationState"
+          }
+        },
+        "required": [
+          "id",
+          "application_id",
+          "document_type",
+          "label",
+          "position",
+          "status",
+          "filename",
+          "content_type",
+          "size_bytes",
+          "uploaded_at",
+          "rejection_reason",
+          "reviewed_by",
+          "reviewed_at",
+          "application_state"
+        ],
+        "additionalProperties": false
+      },
+      "DocumentCounts": {
+        "type": "object",
+        "properties": {
+          "pending": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "uploaded": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "verified": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "rejected": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "pending",
+          "uploaded",
+          "verified",
+          "rejected",
+          "total"
+        ],
+        "additionalProperties": false
+      },
+      "TimelineEntry": {
+        "type": "object",
+        "properties": {
+          "from_state": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/ApplicationState"
+              }
+            ],
+            "nullable": true
+          },
+          "to_state": {
+            "$ref": "#/components/schemas/ApplicationState"
+          },
+          "business_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "changed_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "from_state",
+          "to_state",
+          "business_date",
+          "changed_at"
+        ],
+        "additionalProperties": false
+      },
+      "OverrideView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "application_id": {
+            "type": "string"
+          },
+          "admin_id": {
+            "type": "string"
+          },
+          "original_outcome": {
+            "type": "string",
+            "enum": [
+              "AUTO_REJECT"
+            ]
+          },
+          "reason_code": {
+            "type": "string"
+          },
+          "comment": {
+            "type": "string"
+          },
+          "policy_version": {
+            "type": "integer"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "application_id",
+          "admin_id",
+          "original_outcome",
+          "reason_code",
+          "comment",
+          "policy_version",
+          "created_at"
+        ],
+        "additionalProperties": false
+      },
+      "ApplicationSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "applicant_id": {
+            "type": "string"
+          },
+          "applicant_name": {
+            "type": "string"
+          },
+          "product_code": {
+            "type": "string"
+          },
+          "product_name": {
+            "type": "string"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "tenure_months": {
+            "type": "integer"
+          },
+          "state": {
+            "$ref": "#/components/schemas/ApplicationState"
+          },
+          "policy_version": {
+            "type": "integer"
+          },
+          "latest_outcome": {
+            "$ref": "#/components/schemas/DecisionOutcome"
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 300,
+            "maximum": 900,
+            "nullable": true
+          },
+          "document_counts": {
+            "$ref": "#/components/schemas/DocumentCounts"
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "applicant_id",
+          "applicant_name",
+          "product_code",
+          "product_name",
+          "amount",
+          "tenure_months",
+          "state",
+          "policy_version",
+          "latest_outcome",
+          "score",
+          "document_counts",
+          "submitted_at",
+          "updated_at"
+        ],
+        "additionalProperties": false
+      },
+      "ApplicationDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "applicant_id": {
+            "type": "string"
+          },
+          "applicant_name": {
+            "type": "string"
+          },
+          "product_code": {
+            "type": "string"
+          },
+          "product_name": {
+            "type": "string"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "tenure_months": {
+            "type": "integer"
+          },
+          "state": {
+            "$ref": "#/components/schemas/ApplicationState"
+          },
+          "policy_version": {
+            "type": "integer"
+          },
+          "latest_outcome": {
+            "$ref": "#/components/schemas/DecisionOutcome"
+          },
+          "score": {
+            "type": "integer",
+            "minimum": 300,
+            "maximum": 900,
+            "nullable": true
+          },
+          "document_counts": {
+            "$ref": "#/components/schemas/DocumentCounts"
+          },
+          "submitted_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "annual_rate": {
+            "$ref": "#/components/schemas/Rate"
+          },
+          "declared_monthly_income": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "date_of_birth": {
+            "type": "string",
+            "format": "date"
+          },
+          "pan_masked": {
+            "type": "string"
+          },
+          "aadhaar_masked": {
+            "type": "string"
+          },
+          "submitted_business_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "bureau_flags": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/BureauFlags"
+              }
+            ],
+            "nullable": true
+          },
+          "decision": {
+            "$ref": "#/components/schemas/DecisionView"
+          },
+          "decisions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DecisionView"
+            }
+          },
+          "documents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DocumentView"
+            }
+          },
+          "timeline": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TimelineEntry"
+            }
+          },
+          "loan_id": {
+            "type": "string",
+            "nullable": true
+          },
+          "override": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/OverrideView"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "applicant_id",
+          "applicant_name",
+          "product_code",
+          "product_name",
+          "amount",
+          "tenure_months",
+          "state",
+          "policy_version",
+          "latest_outcome",
+          "score",
+          "document_counts",
+          "submitted_at",
+          "updated_at",
+          "annual_rate",
+          "declared_monthly_income",
+          "date_of_birth",
+          "pan_masked",
+          "aadhaar_masked",
+          "submitted_business_date",
+          "bureau_flags",
+          "decision",
+          "decisions",
+          "documents",
+          "timeline",
+          "loan_id",
+          "override"
+        ],
+        "additionalProperties": false
+      },
+      "ApplicationStateResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/ApplicationState"
+          },
+          "loan_id": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "loan_id"
+        ],
+        "additionalProperties": false
+      },
+      "RejectDocumentRequest": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "RequestReuploadRequest": {
+        "type": "object",
+        "properties": {
+          "comment": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "additionalProperties": false
+      },
+      "RejectApplicationRequest": {
+        "type": "object",
+        "properties": {
+          "reason_code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "comment": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "reason_code",
+          "comment"
+        ],
+        "additionalProperties": false
+      },
+      "OverrideRequest": {
+        "type": "object",
+        "properties": {
+          "reason_code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "comment": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1000
+          }
+        },
+        "required": [
+          "reason_code",
+          "comment"
+        ],
+        "additionalProperties": false
+      },
+      "OverrideResult": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "state": {
+            "$ref": "#/components/schemas/ApplicationState"
+          },
+          "override": {
+            "$ref": "#/components/schemas/OverrideView"
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "override"
+        ],
+        "additionalProperties": false
+      },
+      "LoanSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "application_id": {
+            "type": "string"
+          },
+          "applicant_id": {
+            "type": "string"
+          },
+          "applicant_name": {
+            "type": "string"
+          },
+          "product_code": {
+            "type": "string"
+          },
+          "product_name": {
+            "type": "string"
+          },
+          "approved_amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "annual_rate": {
+            "$ref": "#/components/schemas/Rate"
+          },
+          "tenure_months": {
+            "type": "integer"
+          },
+          "emi": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "outstanding_principal": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "outstanding_interest": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "dpd": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "bucket": {
+            "$ref": "#/components/schemas/Bucket"
+          },
+          "state": {
+            "$ref": "#/components/schemas/LoanState"
+          },
+          "approved_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "disbursed_on": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "next_due_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "total_overdue": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "id",
+          "application_id",
+          "applicant_id",
+          "applicant_name",
+          "product_code",
+          "product_name",
+          "approved_amount",
+          "annual_rate",
+          "tenure_months",
+          "emi",
+          "outstanding_principal",
+          "outstanding_interest",
+          "dpd",
+          "bucket",
+          "state",
+          "approved_on",
+          "disbursed_on",
+          "next_due_date",
+          "total_overdue"
+        ],
+        "additionalProperties": false
+      },
+      "DisbursementView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "loan_id": {
+            "type": "string"
+          },
+          "released_amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "funding_source": {
+            "$ref": "#/components/schemas/FundingSource"
+          },
+          "reference": {
+            "type": "string"
+          },
+          "operator_id": {
+            "type": "string"
+          },
+          "business_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "disbursed_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "loan_id",
+          "released_amount",
+          "funding_source",
+          "reference",
+          "operator_id",
+          "business_date",
+          "disbursed_at"
+        ],
+        "additionalProperties": false
+      },
+      "LoanDetail": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "application_id": {
+            "type": "string"
+          },
+          "applicant_id": {
+            "type": "string"
+          },
+          "applicant_name": {
+            "type": "string"
+          },
+          "product_code": {
+            "type": "string"
+          },
+          "product_name": {
+            "type": "string"
+          },
+          "approved_amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "annual_rate": {
+            "$ref": "#/components/schemas/Rate"
+          },
+          "tenure_months": {
+            "type": "integer"
+          },
+          "emi": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "outstanding_principal": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "outstanding_interest": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "dpd": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "bucket": {
+            "$ref": "#/components/schemas/Bucket"
+          },
+          "state": {
+            "$ref": "#/components/schemas/LoanState"
+          },
+          "approved_on": {
+            "type": "string",
+            "format": "date"
+          },
+          "disbursed_on": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "next_due_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "total_overdue": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "policy_version": {
+            "type": "integer"
+          },
+          "total_interest": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "total_payable": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "payoff_amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "closed_on": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "disbursement": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/DisbursementView"
+              }
+            ],
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "application_id",
+          "applicant_id",
+          "applicant_name",
+          "product_code",
+          "product_name",
+          "approved_amount",
+          "annual_rate",
+          "tenure_months",
+          "emi",
+          "outstanding_principal",
+          "outstanding_interest",
+          "dpd",
+          "bucket",
+          "state",
+          "approved_on",
+          "disbursed_on",
+          "next_due_date",
+          "total_overdue",
+          "policy_version",
+          "total_interest",
+          "total_payable",
+          "payoff_amount",
+          "closed_on",
+          "disbursement"
+        ],
+        "additionalProperties": false
+      },
+      "InstalmentView": {
+        "type": "object",
+        "properties": {
+          "instalment_no": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "due_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "opening_balance": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "emi": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "principal": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "interest": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "closing_balance": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "interest_paid": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "principal_paid": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "payment_status": {
+            "$ref": "#/components/schemas/PaymentStatus"
+          },
+          "overdue": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "instalment_no",
+          "due_date",
+          "opening_balance",
+          "emi",
+          "principal",
+          "interest",
+          "closing_balance",
+          "interest_paid",
+          "principal_paid",
+          "payment_status",
+          "overdue"
+        ],
+        "additionalProperties": false
+      },
+      "ScheduleView": {
+        "type": "object",
+        "properties": {
+          "loan_id": {
+            "type": "string"
+          },
+          "approved_amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "annual_rate": {
+            "$ref": "#/components/schemas/Rate"
+          },
+          "tenure_months": {
+            "type": "integer"
+          },
+          "emi": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "total_principal": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "total_interest": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "total_payable": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "instalments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InstalmentView"
+            }
+          }
+        },
+        "required": [
+          "loan_id",
+          "approved_amount",
+          "annual_rate",
+          "tenure_months",
+          "emi",
+          "total_principal",
+          "total_interest",
+          "total_payable",
+          "instalments"
+        ],
+        "additionalProperties": false
+      },
+      "RepaymentRequest": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "$ref": "#/components/schemas/MoneyInput"
+          }
+        },
+        "required": [
+          "amount"
+        ],
+        "additionalProperties": false
+      },
+      "RepaymentView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "loan_id": {
+            "type": "string"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "interest_allocated": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "principal_allocated": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "excess_to_principal": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "posted_by": {
+            "type": "string"
+          },
+          "posted_by_role": {
+            "$ref": "#/components/schemas/Role"
+          },
+          "business_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "posted_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "loan_id",
+          "amount",
+          "interest_allocated",
+          "principal_allocated",
+          "excess_to_principal",
+          "posted_by",
+          "posted_by_role",
+          "business_date",
+          "posted_at"
+        ],
+        "additionalProperties": false
+      },
+      "RepaymentResult": {
+        "type": "object",
+        "properties": {
+          "repayment": {
+            "$ref": "#/components/schemas/RepaymentView"
+          },
+          "outstanding_principal": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "outstanding_interest": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "dpd": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "bucket": {
+            "$ref": "#/components/schemas/Bucket"
+          },
+          "loan_state": {
+            "$ref": "#/components/schemas/LoanState"
+          },
+          "next_due_date": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          },
+          "total_overdue": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "repayment",
+          "outstanding_principal",
+          "outstanding_interest",
+          "dpd",
+          "bucket",
+          "loan_state",
+          "next_due_date",
+          "total_overdue"
+        ],
+        "additionalProperties": false
+      },
+      "DisburseRequest": {
+        "type": "object",
+        "properties": {
+          "funding_source": {
+            "$ref": "#/components/schemas/FundingSource"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/MoneyInput"
+          }
+        },
+        "required": [
+          "funding_source"
+        ],
+        "additionalProperties": false
+      },
+      "DisbursementResult": {
+        "type": "object",
+        "properties": {
+          "disbursement": {
+            "$ref": "#/components/schemas/DisbursementView"
+          },
+          "loan_state": {
+            "$ref": "#/components/schemas/LoanState"
+          },
+          "application_state": {
+            "$ref": "#/components/schemas/ApplicationState"
+          }
+        },
+        "required": [
+          "disbursement",
+          "loan_state",
+          "application_state"
+        ],
+        "additionalProperties": false
+      },
+      "BucketChange": {
+        "type": "object",
+        "properties": {
+          "loan_id": {
+            "type": "string"
+          },
+          "from_bucket": {
+            "$ref": "#/components/schemas/Bucket"
+          },
+          "to_bucket": {
+            "$ref": "#/components/schemas/Bucket"
+          },
+          "dpd": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "loan_id",
+          "from_bucket",
+          "to_bucket",
+          "dpd"
+        ],
+        "additionalProperties": false
+      },
+      "BucketCounts": {
+        "type": "object",
+        "properties": {
+          "CURRENT": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "DPD_30": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "DPD_60": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "DPD_90": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "NPA": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "CURRENT",
+          "DPD_30",
+          "DPD_60",
+          "DPD_90",
+          "NPA"
+        ],
+        "additionalProperties": false
+      },
+      "EodResult": {
+        "type": "object",
+        "properties": {
+          "business_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "loans_processed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "bucket_changes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BucketChange"
+            }
+          },
+          "counts_by_bucket": {
+            "$ref": "#/components/schemas/BucketCounts"
+          },
+          "last_eod_run_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "business_date",
+          "loans_processed",
+          "bucket_changes",
+          "changes",
+          "counts_by_bucket",
+          "last_eod_run_at"
+        ],
+        "additionalProperties": false
+      },
+      "ProductAggregate": {
+        "type": "object",
+        "properties": {
+          "product_code": {
+            "type": "string"
+          },
+          "product_name": {
+            "type": "string"
+          },
+          "loan_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "outstanding_principal": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "product_code",
+          "product_name",
+          "loan_count",
+          "outstanding_principal"
+        ],
+        "additionalProperties": false
+      },
+      "BucketAggregate": {
+        "type": "object",
+        "properties": {
+          "bucket": {
+            "$ref": "#/components/schemas/Bucket"
+          },
+          "loan_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "outstanding_principal": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "bucket",
+          "loan_count",
+          "outstanding_principal"
+        ],
+        "additionalProperties": false
+      },
+      "PortfolioView": {
+        "type": "object",
+        "properties": {
+          "business_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "active_loan_count": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total_outstanding_principal": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "total_overdue": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "by_product": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProductAggregate"
+            }
+          },
+          "by_bucket": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BucketAggregate"
+            },
+            "minItems": 5,
+            "maxItems": 5
+          }
+        },
+        "required": [
+          "business_date",
+          "active_loan_count",
+          "total_outstanding_principal",
+          "total_overdue",
+          "by_product",
+          "by_bucket"
+        ],
+        "additionalProperties": false
+      },
+      "AuditEntryView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "business_date": {
+            "type": "string",
+            "format": "date"
+          },
+          "actor_id": {
+            "type": "string"
+          },
+          "actor_name": {
+            "type": "string",
+            "nullable": true
+          },
+          "actor_role": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/Role"
+              }
+            ],
+            "nullable": true
+          },
+          "action": {
+            "$ref": "#/components/schemas/AuditAction"
+          },
+          "entity": {
+            "type": "string"
+          },
+          "entity_id": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "changes": {
+            "type": "object",
+            "nullable": true,
+            "additionalProperties": true
+          },
+          "policy_version": {
+            "type": "integer",
+            "nullable": true
+          },
+          "correlation_id": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "business_date",
+          "actor_id",
+          "actor_name",
+          "actor_role",
+          "action",
+          "entity",
+          "entity_id",
+          "summary",
+          "changes",
+          "policy_version",
+          "correlation_id"
+        ],
+        "additionalProperties": false
+      },
+      "HealthResponse": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "UserPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserView"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "additionalProperties": false
+      },
+      "PolicyVersionPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PolicyVersionSummary"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "additionalProperties": false
+      },
+      "ApplicationPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ApplicationSummary"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "additionalProperties": false
+      },
+      "LoanPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LoanSummary"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "additionalProperties": false
+      },
+      "RepaymentPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RepaymentView"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "additionalProperties": false
+      },
+      "AuditEntryPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AuditEntryView"
+            }
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "limit",
+          "offset"
+        ],
+        "additionalProperties": false
+      },
+      "PolicyEditorMetadata": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "required_reason_codes",
+          "document_types"
+        ],
+        "properties": {
+          "required_reason_codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "document_types": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequiredDocument"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,3651 @@
+[
+  {
+    "id": "F001",
+    "category": "functional",
+    "story": "E1-S1",
+    "group": "A",
+    "description": "Domain enums expose exactly the member sets defined in the BRD.",
+    "steps": [
+      "Import Role, ApplicationState, DecisionOutcome, DocumentStatus and Bucket from the types package",
+      "Assert each enum's member names equal the expected set exactly (no extra, none missing)"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F002",
+    "category": "functional",
+    "story": "E1-S1",
+    "group": "A",
+    "description": "Money quantizes to 2 decimal places with ROUND_HALF_UP and serialises as a string.",
+    "steps": [
+      "Construct Money from Decimal('10.005') and assert its value is Decimal('10.01')",
+      "Serialise a Pydantic model holding Money('1500000') and assert the JSON value is the string \"1500000.00\""
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F003",
+    "category": "security",
+    "story": "E1-S1",
+    "group": "A",
+    "description": "Money rejects float input.",
+    "steps": [
+      "Construct Money from the float 10.5",
+      "Assert a TypeError is raised"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F004",
+    "category": "functional",
+    "story": "E1-S1",
+    "group": "A",
+    "description": "Allowed state transitions pass and disallowed transitions raise InvalidStateTransitionError.",
+    "steps": [
+      "Call assert_transition(SCORED, AUTO_APPROVED) and assert no error",
+      "Call assert_transition(AUTO_REJECTED, OVERRIDDEN) and assert no error",
+      "Call assert_transition(SUBMITTED, DISBURSED) and assert InvalidStateTransitionError is raised"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F005",
+    "category": "functional",
+    "story": "E1-S1",
+    "group": "A",
+    "description": "Each domain error exposes its stable machine code and PolicyViolationError carries reason codes.",
+    "steps": [
+      "Instantiate PolicyViolationError(reason_codes=['R-INC-01'])",
+      "Assert .code == 'POLICY_VIOLATION' and .reason_codes == ['R-INC-01']",
+      "Assert NotFoundError().code == 'NOT_FOUND' and InvalidStateTransitionError().code == 'INVALID_STATE'"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F006",
+    "category": "functional",
+    "story": "E1-S2",
+    "group": "B",
+    "description": "Settings returns typed defaults and honours environment overrides.",
+    "steps": [
+      "Instantiate Settings with no environment variables set and assert DATABASE_URL points to in-memory SQLite and LOG_LEVEL == 'INFO'",
+      "Set LOG_LEVEL=DEBUG in the environment, instantiate Settings, assert LOG_LEVEL == 'DEBUG'"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F007",
+    "category": "functional",
+    "story": "E1-S2",
+    "group": "B",
+    "description": "Log output is single-line JSON with the required keys.",
+    "steps": [
+      "Bind correlation_id 'abc-123' in the logging context and emit logger.info('hello')",
+      "Parse the captured output line as JSON",
+      "Assert keys timestamp, level, logger, message, correlation_id exist and correlation_id == 'abc-123'"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F008",
+    "category": "functional",
+    "story": "E1-S2",
+    "group": "B",
+    "description": "PAN and Aadhaar masking helpers produce the documented masked formats.",
+    "steps": [
+      "Call mask_pan('ABCDE1234F') and assert the result is 'XXXXX1234X'",
+      "Call mask_aadhaar('123456789012') and assert the result is 'XXXX XXXX 9012'"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F009",
+    "category": "security",
+    "story": "E1-S2",
+    "group": "B",
+    "description": "Log filter redacts PAN and Aadhaar patterns found in log messages.",
+    "steps": [
+      "Emit logger.info('applicant PAN ABCDE1234F aadhaar 123456789012')",
+      "Assert the captured log line contains neither 'ABCDE1234F' nor '123456789012'"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F010",
+    "category": "security",
+    "story": "E1-S2",
+    "group": "B",
+    "description": "Log filter removes pan, aadhaar and file_content keys from structured extras.",
+    "steps": [
+      "Emit logger.info('x', extra={'pan': 'ABCDE1234F', 'file_content': 'secret-bytes'})",
+      "Assert the captured line contains neither 'ABCDE1234F' nor 'secret-bytes'"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F011",
+    "category": "integration",
+    "story": "E1-S3",
+    "group": "C",
+    "description": "Two sessions opened from the shared engine see the same in-memory data.",
+    "steps": [
+      "Open session A, insert a row into a test table, commit",
+      "Open session B from the same session factory and assert the row is readable"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F012",
+    "category": "integration",
+    "story": "E1-S3",
+    "group": "C",
+    "description": "Startup migration brings the in-memory DB to the Alembic head revision.",
+    "steps": [
+      "Call init_database() on a fresh engine",
+      "Query alembic_version and assert it equals the script directory head revision"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F013",
+    "category": "functional",
+    "story": "E1-S3",
+    "group": "C",
+    "description": "Manifest test passes for unchanged migrations.",
+    "steps": [
+      "Run the migration manifest test against the repository",
+      "Assert it passes when all hashes match"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F014",
+    "category": "functional",
+    "story": "E1-S3",
+    "group": "C",
+    "description": "Manifest test fails when a merged migration file is edited.",
+    "steps": [
+      "Copy the migrations directory to a temp location and append a comment to one listed migration",
+      "Run the manifest check against the temp copy and assert it reports a hash mismatch for that file"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F015",
+    "category": "integration",
+    "story": "E1-S3",
+    "group": "C",
+    "description": "Session dependency rolls back writes when the request raises.",
+    "steps": [
+      "Use get_session() in a test, insert a row, raise an exception inside the context",
+      "Open a fresh session and assert the row does not exist"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F016",
+    "category": "functional",
+    "story": "E1-S4",
+    "group": "D",
+    "description": "Health endpoint returns 200 with status ok.",
+    "steps": [
+      "Start the app with the test client",
+      "GET /health",
+      "Assert status 200 and body {\"status\": \"ok\"}"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F017",
+    "category": "performance",
+    "story": "E1-S4",
+    "group": "D",
+    "description": "Health endpoint answers within 1 second of startup.",
+    "steps": [
+      "Start the backend process and record the startup-complete log time",
+      "Poll GET /health and assert the first 200 arrives within 1 second of that log line"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F018",
+    "category": "functional",
+    "story": "E1-S4",
+    "group": "D",
+    "description": "Supplied correlation ID is echoed back in the response header.",
+    "steps": [
+      "GET /health with header X-Correlation-ID: test-cid-1",
+      "Assert response header X-Correlation-ID == 'test-cid-1'"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F019",
+    "category": "functional",
+    "story": "E1-S4",
+    "group": "D",
+    "description": "A UUID correlation ID is generated when none is supplied.",
+    "steps": [
+      "GET /health without X-Correlation-ID",
+      "Assert response header X-Correlation-ID is a valid UUID4"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F020",
+    "category": "functional",
+    "story": "E1-S4",
+    "group": "D",
+    "description": "PolicyViolationError is returned as HTTP 422 with code POLICY_VIOLATION and reason codes.",
+    "steps": [
+      "Register a test route that raises PolicyViolationError(reason_codes=['R-INC-01'])",
+      "Call the route",
+      "Assert status 422, body.code == 'POLICY_VIOLATION' and body.details.reason_codes == ['R-INC-01']"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F021",
+    "category": "functional",
+    "story": "E1-S4",
+    "group": "D",
+    "description": "Other domain errors map to 404, 403 and 409 with the standard envelope.",
+    "steps": [
+      "Register test routes raising NotFoundError, ForbiddenError and InvalidStateTransitionError",
+      "Assert statuses 404, 403 and 409 and each body has code, message and details keys"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F022",
+    "category": "security",
+    "story": "E1-S4",
+    "group": "D",
+    "description": "Unhandled exceptions return a generic 500 envelope without internals.",
+    "steps": [
+      "Register a test route that raises RuntimeError('db password leaked')",
+      "Assert status 500, body.code == 'INTERNAL_ERROR' and the body contains neither 'db password leaked' nor 'Traceback'"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F023",
+    "category": "ui",
+    "story": "E1-S5",
+    "group": "A",
+    "description": "App shell renders the TrueLend toolbar and a main landmark.",
+    "steps": [
+      "Run the root component test",
+      "Assert a toolbar with text 'TrueLend' and a single <main> element containing a router-outlet"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F024",
+    "category": "functional",
+    "story": "E1-S5",
+    "group": "A",
+    "description": "Frontend compiles under strict TypeScript with zero errors.",
+    "steps": [
+      "Run npx tsc --noEmit -p tsconfig.app.json",
+      "Assert exit code 0"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F025",
+    "category": "functional",
+    "story": "E1-S5",
+    "group": "A",
+    "description": "inrMoney pipe applies Indian digit grouping and 2 decimals.",
+    "steps": [
+      "Transform '1500000.00' with inrMoney and assert '₹15,00,000.00'",
+      "Transform '999.5' with inrMoney and assert '₹999.50'"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F026",
+    "category": "functional",
+    "story": "E1-S5",
+    "group": "A",
+    "description": "Masking pipes produce the documented masked formats.",
+    "steps": [
+      "Transform 'ABCDE1234F' with maskPan and assert 'XXXXX1234X'",
+      "Transform '123456789012' with maskAadhaar and assert 'XXXX XXXX 9012'"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F027",
+    "category": "functional",
+    "story": "E1-S5",
+    "group": "A",
+    "description": "Interceptor attaches the bearer token to API requests.",
+    "steps": [
+      "Store token 'tok-1' in the session service",
+      "Issue an HttpClient GET to /api/v1/auth/me via HttpTestingController",
+      "Assert the request has header Authorization: Bearer tok-1"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F028",
+    "category": "functional",
+    "story": "E1-S5",
+    "group": "A",
+    "description": "Interceptor redirects to sign-in on 401.",
+    "steps": [
+      "Flush a 401 response for an API call",
+      "Assert the router navigated to /sign-in"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F029",
+    "category": "ui",
+    "story": "E1-S5",
+    "group": "A",
+    "description": "App shell has no serious or critical accessibility violations at 360 px and 1280 px.",
+    "steps": [
+      "Open the app shell in Playwright at a 360 px viewport and run axe-core",
+      "Repeat at 1280 px",
+      "Assert zero violations with impact serious or critical in both runs"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F030",
+    "category": "integration",
+    "story": "E2-S1",
+    "group": "D",
+    "description": "Seed creates six users with the expected role distribution.",
+    "steps": [
+      "Call init_database() and the identity seed",
+      "Query users grouped by role and assert APPLICANT=2, POLICY_MANAGER=1, UNDERWRITER=1, OPERATIONS=1, ADMIN=1"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F031",
+    "category": "integration",
+    "story": "E2-S1",
+    "group": "D",
+    "description": "Seeded applicants have complete profiles with Decimal income.",
+    "steps": [
+      "Load both applicant profiles via the profile repository",
+      "Assert name, date_of_birth, pan, aadhaar are non-null and monthly_income is a Decimal"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F032",
+    "category": "functional",
+    "story": "E2-S1",
+    "group": "D",
+    "description": "Issued tokens resolve to their user and unknown tokens resolve to None.",
+    "steps": [
+      "Call issue(user_id) for the underwriter and assert len(token) >= 32",
+      "Call resolve(token) and assert the underwriter is returned",
+      "Call resolve('unknown') and assert None"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F033",
+    "category": "security",
+    "story": "E2-S1",
+    "group": "D",
+    "description": "Profile string representations never expose raw PAN or Aadhaar.",
+    "steps": [
+      "Create a profile with PAN 'ABCDE1234F' and Aadhaar '123456789012'",
+      "Assert str(profile) and repr(profile) contain neither raw value"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F034",
+    "category": "functional",
+    "story": "E2-S2",
+    "group": "D",
+    "description": "Audit record persists actor, action, entity, policy version, timestamp and correlation ID.",
+    "steps": [
+      "Bind correlation_id 'cid-9' and call record(actor_id=4, role=UNDERWRITER, action='DOCUMENT_VERIFIED', entity='Document', entity_id=12, summary={}, policy_version=1)",
+      "Read back the row and assert all fields match, timestamp is set and correlation_id == 'cid-9'"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F035",
+    "category": "security",
+    "story": "E2-S2",
+    "group": "D",
+    "description": "Audit repository exposes no update or delete operations.",
+    "steps": [
+      "Inspect AuditLogRepository public methods",
+      "Assert no method name starts with 'update' or 'delete'"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F036",
+    "category": "security",
+    "story": "E2-S2",
+    "group": "D",
+    "description": "ORM-level updates or deletes of audit rows are blocked.",
+    "steps": [
+      "Insert an audit row, then attempt session.delete(row) and flush",
+      "Assert an AppendOnlyViolationError (or equivalent) is raised and the row still exists"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F037",
+    "category": "security",
+    "story": "E2-S2",
+    "group": "D",
+    "description": "Audit summaries are stored without raw PAN.",
+    "steps": [
+      "Call record() with summary {'pan': 'ABCDE1234F'}",
+      "Read the stored row and assert it does not contain 'ABCDE1234F'"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F038",
+    "category": "functional",
+    "story": "E2-S2",
+    "group": "D",
+    "description": "Audit query filters by entity and returns newest entries first.",
+    "steps": [
+      "Record three entries for entity 'Application' and one for 'Loan'",
+      "Call query(entity='Application') and assert 3 rows ordered by timestamp descending"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F039",
+    "category": "integration",
+    "story": "E2-S3",
+    "group": "D",
+    "description": "Business date defaults to today with no EOD run recorded.",
+    "steps": [
+      "Call init_database() and seed",
+      "Call ClockService.today() and assert it equals date.today(); assert last_eod_run is None"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F040",
+    "category": "functional",
+    "story": "E2-S3",
+    "group": "D",
+    "description": "Advancing by N days moves the business date forward by N days.",
+    "steps": [
+      "Set business date to 2027-01-01",
+      "Call advance(30) and assert the returned and stored date is 2027-01-31"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F041",
+    "category": "functional",
+    "story": "E2-S3",
+    "group": "D",
+    "description": "Advance rejects zero, negative and over-range values.",
+    "steps": [
+      "Call advance(0), advance(-1) and advance(367)",
+      "Assert each raises ValidationError and the business date is unchanged"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F042",
+    "category": "functional",
+    "story": "E2-S3",
+    "group": "D",
+    "description": "Recording an EOD run stores the current business date.",
+    "steps": [
+      "Set business date to 2027-03-10 and call record_eod_run()",
+      "Assert last_eod_run == 2027-03-10"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F043",
+    "category": "functional",
+    "story": "E2-S3",
+    "group": "D",
+    "description": "Only the clock module reads the wall clock.",
+    "steps": [
+      "Scan backend/src/services for 'date.today(' and 'datetime.now('",
+      "Assert the only matches are in the clock service module"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F044",
+    "category": "functional",
+    "story": "E2-S4",
+    "group": "E",
+    "description": "Seeded user list returns six users with id, display name and role only.",
+    "steps": [
+      "GET /api/v1/auth/users without a token",
+      "Assert status 200, 6 items, and each item has exactly the keys id, display_name, role"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F045",
+    "category": "functional",
+    "story": "E2-S4",
+    "group": "E",
+    "description": "Sign-in with a seeded user id returns a token and user.",
+    "steps": [
+      "POST /api/v1/auth/sign-in with the Policy Manager's user_id",
+      "Assert status 200, a non-empty token, and user.role == 'POLICY_MANAGER'"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F046",
+    "category": "functional",
+    "story": "E2-S4",
+    "group": "E",
+    "description": "Sign-in with an unknown user id returns 404.",
+    "steps": [
+      "POST /api/v1/auth/sign-in with user_id 9999",
+      "Assert status 404 with code NOT_FOUND"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F047",
+    "category": "security",
+    "story": "E2-S4",
+    "group": "E",
+    "description": "Requests without a valid bearer token are rejected with 401.",
+    "steps": [
+      "GET /api/v1/auth/me with no Authorization header and assert 401 UNAUTHENTICATED",
+      "GET /api/v1/auth/me with 'Bearer bogus' and assert 401 UNAUTHENTICATED"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F048",
+    "category": "security",
+    "story": "E2-S4",
+    "group": "E",
+    "description": "Role-restricted routes reject users without the required role.",
+    "steps": [
+      "Call an ADMIN-only test route with an APPLICANT token and assert 403 FORBIDDEN",
+      "Call it with the ADMIN token and assert 200"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F049",
+    "category": "functional",
+    "story": "E2-S4",
+    "group": "E",
+    "description": "Business date endpoint returns ISO dates for signed-in users.",
+    "steps": [
+      "Sign in as an applicant and GET /api/v1/business-date",
+      "Assert 200 and business_date matches YYYY-MM-DD"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F050",
+    "category": "ui",
+    "story": "E2-S5",
+    "group": "F",
+    "description": "Sign-in screen lists all seeded users with role labels.",
+    "steps": [
+      "Open /sign-in in Playwright",
+      "Assert 6 selectable options are visible, each showing a display name and role"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F051",
+    "category": "ui",
+    "story": "E2-S5",
+    "group": "F",
+    "description": "Signing in routes each role to its home screen.",
+    "steps": [
+      "Sign in as the Underwriter and assert the URL is /workbench",
+      "Sign out, sign in as an Applicant and assert the URL is /apply"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F052",
+    "category": "security",
+    "story": "E2-S5",
+    "group": "F",
+    "description": "Role guard blocks navigation to another role's screens.",
+    "steps": [
+      "Sign in as an Applicant",
+      "Navigate directly to /admin",
+      "Assert the URL becomes /apply and admin content is not rendered"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F053",
+    "category": "ui",
+    "story": "E2-S5",
+    "group": "F",
+    "description": "Toolbar shows user, role and business date, and sign-out returns to sign-in.",
+    "steps": [
+      "Sign in as Operations and assert the toolbar shows the user name, 'OPERATIONS' and a date",
+      "Click 'Sign out' and assert the URL is /sign-in and the session token is cleared"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F054",
+    "category": "functional",
+    "story": "E3-S1",
+    "group": "B",
+    "description": "PolicyDocument parses a valid snapshot with Decimal money and rate fields.",
+    "steps": [
+      "Parse the seed policy-v1.json into PolicyDocument",
+      "Assert 3 products parse and min_monthly_income, min_amount and annual_rate are Decimal instances"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F055",
+    "category": "functional",
+    "story": "E3-S1",
+    "group": "B",
+    "description": "Reason codes require code, internal description and customer message.",
+    "steps": [
+      "Parse a reason code missing customer_message",
+      "Assert a validation error naming customer_message"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F056",
+    "category": "functional",
+    "story": "E3-S1",
+    "group": "B",
+    "description": "Validation rejects reversed ranges and reversed score cut-offs with field-specific errors.",
+    "steps": [
+      "Validate a policy where PERSONAL has min_age 60 and max_age 21",
+      "Assert an error referencing product PERSONAL and field age",
+      "Validate a policy where VEHICLE has auto_reject_score 750 and auto_approve_score 700 and assert an error referencing VEHICLE score cut-offs"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F057",
+    "category": "functional",
+    "story": "E3-S1",
+    "group": "B",
+    "description": "Validation rejects out-of-range cut-offs, non-positive rate, empty checklist and duplicate codes.",
+    "steps": [
+      "Validate separate policies with auto_approve_score 950, annual_rate 0, required_documents [], and two products coded PERSONAL",
+      "Assert each fails with an error naming the offending product and field"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F058",
+    "category": "functional",
+    "story": "E3-S1",
+    "group": "B",
+    "description": "Validation fails when a required reason code is missing from the policy.",
+    "steps": [
+      "Remove R-SCR-01 from a copy of the seed policy and validate",
+      "Assert an error stating reason code R-SCR-01 is missing"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F059",
+    "category": "integration",
+    "story": "E3-S2",
+    "group": "D",
+    "description": "Seed loads policy v1 as the single ACTIVE version with BRD seed values.",
+    "steps": [
+      "Start the app and read the active policy version from the repository",
+      "Assert version == 1 and status == ACTIVE",
+      "Assert PERSONAL min_monthly_income == Decimal('25000.00'), annual_rate == Decimal('13.50'), auto_approve_score == 750, auto_reject_score == 600"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F060",
+    "category": "security",
+    "story": "E3-S2",
+    "group": "D",
+    "description": "Policy repository exposes no update or delete of snapshots.",
+    "steps": [
+      "Inspect PolicyVersionRepository public methods and assert none update a snapshot or delete a row",
+      "Load version 1, mutate its snapshot attribute and flush",
+      "Assert an AppendOnlyViolationError (or equivalent) is raised"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F061",
+    "category": "integration",
+    "story": "E3-S2",
+    "group": "D",
+    "description": "The database rejects a second ACTIVE policy version.",
+    "steps": [
+      "Insert a new policy_versions row with status ACTIVE while version 1 is ACTIVE",
+      "Assert IntegrityError is raised"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F062",
+    "category": "integration",
+    "story": "E3-S2",
+    "group": "D",
+    "description": "Applying a policy migration creates a new version without changing the old one.",
+    "steps": [
+      "Register a test policy migration that adds a field default",
+      "Apply it and assert a new version 2 exists and version 1's stored JSON is identical to before"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F063",
+    "category": "functional",
+    "story": "E3-S3",
+    "group": "E",
+    "description": "Policy service returns the active version and historical versions by number.",
+    "steps": [
+      "Call get_active() and assert version 1",
+      "Call get_version(1) and assert the same snapshot",
+      "Call get_version(999) and assert NotFoundError"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F064",
+    "category": "functional",
+    "story": "E3-S3",
+    "group": "E",
+    "description": "Publishing a valid document creates version N+1 as ACTIVE and supersedes N.",
+    "steps": [
+      "Change PERSONAL min_monthly_income to 30000.00 and call publish with change note 'Raise min income'",
+      "Assert get_active().version == 2 with min income 30000.00 and version 1 status == SUPERSEDED"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F065",
+    "category": "functional",
+    "story": "E3-S3",
+    "group": "E",
+    "description": "Publishing an invalid document writes nothing and returns all validation errors.",
+    "steps": [
+      "Call publish with auto_reject_score >= auto_approve_score and an empty checklist",
+      "Assert ValidationError listing both errors and get_active().version is unchanged"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F066",
+    "category": "functional",
+    "story": "E3-S3",
+    "group": "E",
+    "description": "Policy publish is audited with actor, version and change note.",
+    "steps": [
+      "Publish version 2 as the Policy Manager",
+      "Query the audit log and assert one POLICY_PUBLISHED entry with the Policy Manager as actor, policy_version 2 and the change note"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F067",
+    "category": "functional",
+    "story": "E3-S3",
+    "group": "E",
+    "description": "Policy history lists versions newest first with metadata.",
+    "steps": [
+      "Publish versions 2 and 3",
+      "Call list_history() and assert versions [3, 2, 1] with statuses [ACTIVE, SUPERSEDED, SUPERSEDED]"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F068",
+    "category": "functional",
+    "story": "E3-S3",
+    "group": "E",
+    "description": "A new product added by publish appears in the active policy.",
+    "steps": [
+      "Publish a document containing a 4th valid product GOLD",
+      "Assert get_active().products contains GOLD alongside PERSONAL, VEHICLE, EDUCATION"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F069",
+    "category": "functional",
+    "story": "E3-S4",
+    "group": "F",
+    "description": "Catalogue returns the three seed products and the active policy version (AC-01).",
+    "steps": [
+      "Sign in as an applicant and GET /api/v1/catalogue",
+      "Assert status 200, policy_version == 1 and product codes == {PERSONAL, VEHICLE, EDUCATION}"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F070",
+    "category": "functional",
+    "story": "E3-S4",
+    "group": "F",
+    "description": "Catalogue products carry distinct rule sets matching policy v1.",
+    "steps": [
+      "GET /api/v1/catalogue",
+      "Assert PERSONAL min_monthly_income == '25000.00', annual_rate == '13.50' and 4 required documents",
+      "Assert VEHICLE annual_rate == '9.50' and EDUCATION min_age == 18 and max_age == 35"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F071",
+    "category": "functional",
+    "story": "E3-S4",
+    "group": "F",
+    "description": "Catalogue money and rate fields are string decimals.",
+    "steps": [
+      "GET /api/v1/catalogue and inspect the raw JSON",
+      "Assert min_monthly_income, min_amount, max_amount and annual_rate are strings matching ^\\d+\\.\\d{2}$"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F072",
+    "category": "integration",
+    "story": "E3-S4",
+    "group": "F",
+    "description": "Catalogue reflects a newly published policy version immediately.",
+    "steps": [
+      "Publish version 2 with PERSONAL annual_rate 12.75",
+      "GET /api/v1/catalogue and assert policy_version == 2 and PERSONAL annual_rate == '12.75'"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F073",
+    "category": "security",
+    "story": "E3-S4",
+    "group": "F",
+    "description": "Catalogue requires authentication.",
+    "steps": [
+      "GET /api/v1/catalogue without Authorization",
+      "Assert 401 UNAUTHENTICATED"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F074",
+    "category": "functional",
+    "story": "E4-S1",
+    "group": "F",
+    "description": "Policy read endpoints return the active document, history and specific versions.",
+    "steps": [
+      "Sign in as Policy Manager; GET /api/v1/policies/active and assert version 1 with 3 products and reason codes",
+      "GET /api/v1/policies and assert a list containing version 1",
+      "GET /api/v1/policies/999 and assert 404"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F075",
+    "category": "functional",
+    "story": "E4-S1",
+    "group": "F",
+    "description": "Validate endpoint reports field-level errors without persisting.",
+    "steps": [
+      "POST /api/v1/policies/validate with PERSONAL min_tenure_months 60 and max_tenure_months 12",
+      "Assert 200, valid == false and an error with product_code PERSONAL and field tenure",
+      "GET /api/v1/policies and assert still only version 1"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F076",
+    "category": "functional",
+    "story": "E4-S1",
+    "group": "F",
+    "description": "Publish endpoint returns 201 with the new version for a valid document.",
+    "steps": [
+      "POST /api/v1/policies with a valid edited document and change_note 'Lower vehicle rate'",
+      "Assert 201 and body.version == 2"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F077",
+    "category": "functional",
+    "story": "E4-S1",
+    "group": "F",
+    "description": "Publish endpoint returns 422 for an invalid document or missing change note.",
+    "steps": [
+      "POST /api/v1/policies with reversed score cut-offs and assert 422 VALIDATION_ERROR",
+      "POST /api/v1/policies with a valid document and change_note '' and assert 422"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F078",
+    "category": "security",
+    "story": "E4-S1",
+    "group": "F",
+    "description": "Only Policy Managers can validate or publish policies.",
+    "steps": [
+      "POST /api/v1/policies and /api/v1/policies/validate with Admin, Underwriter, Operations and Applicant tokens",
+      "Assert 403 FORBIDDEN for each and no new version is created"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F079",
+    "category": "ui",
+    "story": "E4-S2",
+    "group": "G",
+    "description": "Policy Editor shows the active version with a pre-filled panel per product.",
+    "steps": [
+      "Sign in as Policy Manager and open /policy",
+      "Assert 'Version 1' is shown and 3 product panels exist",
+      "Expand PERSONAL and assert the min monthly income input value is 25000.00"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F080",
+    "category": "ui",
+    "story": "E4-S2",
+    "group": "G",
+    "description": "Reversed age range shows an inline error and disables Publish.",
+    "steps": [
+      "Set PERSONAL min age to 60 and max age to 21",
+      "Assert the inline error text is visible next to the age fields and the Publish button is disabled"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F081",
+    "category": "ui",
+    "story": "E4-S2",
+    "group": "G",
+    "description": "Invalid score cut-offs and zero rate show field-level errors.",
+    "steps": [
+      "Set PERSONAL auto-reject score to 760 and assert a cut-off error is shown",
+      "Set auto-approve score to 950 and assert an out-of-range error",
+      "Set annual rate to 0 and assert a rate error"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F082",
+    "category": "ui",
+    "story": "E4-S2",
+    "group": "G",
+    "description": "Checklist chips can be edited and the last document cannot be silently removed.",
+    "steps": [
+      "Add 'Form 16' to PERSONAL documents and assert a new chip appears",
+      "Remove all VEHICLE documents and assert the at-least-one error is shown"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F083",
+    "category": "ui",
+    "story": "E4-S2",
+    "group": "G",
+    "description": "Policy Editor forms are labelled and keyboard operable with no serious axe violations.",
+    "steps": [
+      "Tab through the PERSONAL panel and assert focus reaches every input in order",
+      "Run axe-core at 1280 px and assert zero serious or critical violations"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F084",
+    "category": "ui",
+    "story": "E4-S3",
+    "group": "I",
+    "description": "Reason-code table lists codes with editable descriptions and required validation.",
+    "steps": [
+      "Open the Reason codes tab and assert R-SCR-01 and A-OK-01 rows are listed",
+      "Clear the customer message for R-SCR-01 and assert 'Required' is shown"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F085",
+    "category": "ui",
+    "story": "E4-S3",
+    "group": "I",
+    "description": "New reason codes can be added and duplicates or required-code deletions are blocked.",
+    "steps": [
+      "Add code R-CUS-01 with both texts and assert a new row",
+      "Try adding R-SCR-01 again and assert 'Code already exists'",
+      "Assert the delete control for R-AGE-01 is disabled"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F086",
+    "category": "ui",
+    "story": "E4-S3",
+    "group": "I",
+    "description": "Add product opens an empty form and rejects duplicate product codes.",
+    "steps": [
+      "Click 'Add product' and assert a new empty panel opens",
+      "Enter code PERSONAL and assert the uniqueness error"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F087",
+    "category": "integration",
+    "story": "E4-S3",
+    "group": "I",
+    "description": "A product added in the editor appears in the applicant catalogue after publish.",
+    "steps": [
+      "As Policy Manager add product GOLD with valid fields and publish with a change note",
+      "Sign in as an applicant, open /apply and assert a GOLD product card is visible"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F088",
+    "category": "ui",
+    "story": "E4-S4",
+    "group": "H",
+    "description": "Publish requires a change note and confirms the new version number.",
+    "steps": [
+      "Change PERSONAL min income to 30000.00 and click Publish",
+      "Assert the confirm button is disabled until a change note is typed",
+      "Confirm and assert the snackbar 'Published version 2' and the header shows Version 2"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F089",
+    "category": "ui",
+    "story": "E4-S4",
+    "group": "H",
+    "description": "Server validation errors are displayed against the matching fields.",
+    "steps": [
+      "Mock POST /api/v1/policies to return 422 with an error for VEHICLE tenure",
+      "Assert the error message appears on the VEHICLE tenure field"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F090",
+    "category": "ui",
+    "story": "E4-S4",
+    "group": "H",
+    "description": "History tab lists versions newest first with metadata.",
+    "steps": [
+      "After publishing version 2, open the History tab",
+      "Assert the first row is version 2 ACTIVE with the change note and the second is version 1 SUPERSEDED"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F091",
+    "category": "ui",
+    "story": "E4-S4",
+    "group": "H",
+    "description": "Superseded versions open read-only.",
+    "steps": [
+      "Click version 1 in History",
+      "Assert all inputs are read-only or disabled and no Publish button is present"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F092",
+    "category": "integration",
+    "story": "E4-S4",
+    "group": "H",
+    "description": "A published threshold change applies to the next new application.",
+    "steps": [
+      "Publish version 2 raising PERSONAL min income to 30000.00",
+      "As an applicant submit a PERSONAL application with income 28000.00",
+      "Assert a 422 POLICY_VIOLATION response referencing R-INC-01"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F093",
+    "category": "integration",
+    "story": "E5-S1",
+    "group": "D",
+    "description": "Application and related records round-trip with Decimal money.",
+    "steps": [
+      "Insert an application with amount Decimal('500000.00') and read it back",
+      "Assert amount is Decimal('500000.00') and policy_version is stored"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F094",
+    "category": "security",
+    "story": "E5-S1",
+    "group": "D",
+    "description": "Decisions are append-only.",
+    "steps": [
+      "Inspect DecisionRepository and assert no update or delete methods",
+      "Load a stored decision, change its outcome, flush, and assert an AppendOnlyViolationError (or equivalent)"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F095",
+    "category": "functional",
+    "story": "E5-S1",
+    "group": "D",
+    "description": "Application list filters by applicant, state and product.",
+    "steps": [
+      "Insert applications in states MANUAL_REVIEW and AUTO_REJECTED for products PERSONAL and VEHICLE",
+      "Call list(states=[MANUAL_REVIEW], product_code='PERSONAL') and assert only matching rows are returned"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F096",
+    "category": "functional",
+    "story": "E5-S1",
+    "group": "D",
+    "description": "Checklist creation produces one PENDING document per type.",
+    "steps": [
+      "Call create_checklist(app_id, ['ID proof', 'Address proof'])",
+      "Assert two documents with status PENDING"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F097",
+    "category": "functional",
+    "story": "E5-S2",
+    "group": "E",
+    "description": "Bureau stub returns identical flags for the same PAN across calls.",
+    "steps": [
+      "Call lookup('ABCDE1234F') 50 times",
+      "Assert all 50 results are identical"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F098",
+    "category": "functional",
+    "story": "E5-S2",
+    "group": "E",
+    "description": "Bureau stub flags are stable across process restarts.",
+    "steps": [
+      "Run lookup('ABCDE1234F') in two separate Python subprocesses with different PYTHONHASHSEED values",
+      "Assert both outputs are identical"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F099",
+    "category": "functional",
+    "story": "E5-S2",
+    "group": "E",
+    "description": "Score is always an integer within 300..900.",
+    "steps": [
+      "Score a grid of ages 18..70, incomes 0..500000 and all 8 flag combinations",
+      "Assert every result is an int with 300 <= score <= 900"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F100",
+    "category": "functional",
+    "story": "E5-S2",
+    "group": "E",
+    "description": "Scoring is deterministic for fixed inputs (AC-03).",
+    "steps": [
+      "Call score(age=30, monthly_income=Decimal('60000.00'), flags=no flags) 100 times",
+      "Assert a single distinct value is returned"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F101",
+    "category": "functional",
+    "story": "E5-S2",
+    "group": "E",
+    "description": "Each adverse bureau flag lowers the score.",
+    "steps": [
+      "Score age 30, income 60000.00 with no flags",
+      "Score again with only prior_default, only recent_delinquency and only high_existing_emi set",
+      "Assert each flagged score is lower than the unflagged score"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F102",
+    "category": "security",
+    "story": "E5-S2",
+    "group": "E",
+    "description": "Stored score inputs exclude raw PAN and Aadhaar.",
+    "steps": [
+      "Score an application for PAN 'ABCDE1234F' and read the CreditScore row",
+      "Assert the inputs snapshot contains age and flags and does not contain 'ABCDE1234F'"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F103",
+    "category": "functional",
+    "story": "E5-S3",
+    "group": "C",
+    "description": "Income check fails strictly below the product minimum.",
+    "steps": [
+      "Evaluate PERSONAL with income 24999.99 and assert ['R-INC-01']",
+      "Evaluate PERSONAL with income 25000.00 and assert []"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F104",
+    "category": "functional",
+    "story": "E5-S3",
+    "group": "C",
+    "description": "Hard-rule range checks are inclusive at both bounds.",
+    "steps": [
+      "Evaluate PERSONAL ages 21 and 58 and assert no codes",
+      "Evaluate ages 20 and 59 and assert ['R-AGE-01']",
+      "Evaluate amount 49999.99 and tenure 61 and assert R-AMT-01 and R-TEN-01"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F105",
+    "category": "functional",
+    "story": "E5-S3",
+    "group": "C",
+    "description": "Decision bands follow BR-06 at the PERSONAL cut-off boundaries.",
+    "steps": [
+      "Call decide(PERSONAL, [], s) for s in 750, 749, 600, 599",
+      "Assert AUTO_APPROVE, MANUAL_REVIEW, MANUAL_REVIEW, AUTO_REJECT"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F106",
+    "category": "functional",
+    "story": "E5-S3",
+    "group": "C",
+    "description": "Any hard-rule failure forces AUTO_REJECT regardless of score.",
+    "steps": [
+      "Call decide(PERSONAL, ['R-AGE-01'], 880)",
+      "Assert AUTO_REJECT with reason codes including R-AGE-01"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F107",
+    "category": "functional",
+    "story": "E5-S3",
+    "group": "C",
+    "description": "Every engine decision carries at least one reason code from the policy.",
+    "steps": [
+      "Run decide over all three outcomes for each seed product",
+      "Assert each result has >= 1 reason code and every code is in the policy's reason_codes"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F108",
+    "category": "functional",
+    "story": "E5-S3",
+    "group": "C",
+    "description": "Checklist equals the product's required documents from the policy.",
+    "steps": [
+      "Call checklist(VEHICLE) on policy v1",
+      "Assert it equals VEHICLE.required_documents from the seed (ID proof, address proof, income proof, vehicle quotation)"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F109",
+    "category": "functional",
+    "story": "E5-S3",
+    "group": "C",
+    "description": "Rules engine contains no product-specific literals.",
+    "steps": [
+      "Scan the rules-engine source for 'PERSONAL', 'VEHICLE', 'EDUCATION'",
+      "Assert zero matches"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F110",
+    "category": "functional",
+    "story": "E5-S4",
+    "group": "F",
+    "description": "Below-minimum income raises PolicyViolationError and persists nothing (AC-05).",
+    "steps": [
+      "Count rows in applications, decisions, credit_scores and documents",
+      "Submit PERSONAL with income 20000.00 and assert PolicyViolationError with R-INC-01",
+      "Assert all four row counts are unchanged"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F111",
+    "category": "functional",
+    "story": "E5-S4",
+    "group": "F",
+    "description": "Valid submission records a SYSTEM decision with reason codes and the pinned policy version (AC-04).",
+    "steps": [
+      "Submit a PERSONAL application that scores >= 750",
+      "Assert state AUTO_APPROVED, one Decision with decided_by SYSTEM, outcome AUTO_APPROVE, >= 1 reason code and policy_version 1"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F112",
+    "category": "functional",
+    "story": "E5-S4",
+    "group": "F",
+    "description": "Generated document checklist matches the product in the pinned policy version (AC-02).",
+    "steps": [
+      "Submit an EDUCATION application",
+      "Assert its documents are exactly ID proof, admission letter, fee structure and co-applicant income proof, all PENDING"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F113",
+    "category": "integration",
+    "story": "E5-S4",
+    "group": "F",
+    "description": "In-flight applications stay on their original policy version after a publish (BR-16).",
+    "steps": [
+      "Submit application A under version 1",
+      "Publish version 2 adding a document to PERSONAL",
+      "Assert A still has policy_version 1 and its original checklist; submit B and assert policy_version 2 with the extra document"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F114",
+    "category": "functional",
+    "story": "E5-S4",
+    "group": "F",
+    "description": "Identical inputs under the same version yield identical decisions (SM-05).",
+    "steps": [
+      "Submit the same applicant, product, amount, tenure and income twice",
+      "Assert both decisions have the same outcome and reason codes"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F115",
+    "category": "functional",
+    "story": "E5-S5",
+    "group": "G",
+    "description": "Submitting a valid application returns 201 with decision, checklist and policy version.",
+    "steps": [
+      "Sign in as applicant 1 and POST a valid PERSONAL application",
+      "Assert 201 and the body contains id, state, policy_version 1, decision.outcome, decision.reason_codes and 4 documents"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F116",
+    "category": "functional",
+    "story": "E5-S5",
+    "group": "G",
+    "description": "Below-minimum income returns 422 POLICY_VIOLATION and creates no application (AC-05).",
+    "steps": [
+      "POST a PERSONAL application with declared_monthly_income '20000.00'",
+      "Assert 422, code POLICY_VIOLATION and details.reason_codes == ['R-INC-01']",
+      "GET /api/v1/applications and assert the count is unchanged"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F117",
+    "category": "functional",
+    "story": "E5-S5",
+    "group": "G",
+    "description": "Malformed application payloads return 422 VALIDATION_ERROR.",
+    "steps": [
+      "POST with product_code 'NOPE', then amount 'abc', then amount as JSON number 500000, then pan '123'",
+      "Assert each returns 422 VALIDATION_ERROR"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F118",
+    "category": "security",
+    "story": "E5-S5",
+    "group": "G",
+    "description": "Applicants can only see their own applications.",
+    "steps": [
+      "Applicant 1 submits an application",
+      "Sign in as applicant 2; GET /api/v1/applications and assert it is not listed",
+      "GET /api/v1/applications/{id} as applicant 2 and assert 404"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F119",
+    "category": "security",
+    "story": "E5-S5",
+    "group": "G",
+    "description": "Application responses and logs never contain raw PAN or Aadhaar.",
+    "steps": [
+      "Submit with pan 'ABCDE1234F' and aadhaar '123456789012' while capturing logs",
+      "Assert the response shows 'XXXXX1234X' and 'XXXX XXXX 9012' and the captured logs contain neither raw value"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F120",
+    "category": "functional",
+    "story": "E6-S1",
+    "group": "F",
+    "description": "Upload stub stores metadata only and marks the document UPLOADED.",
+    "steps": [
+      "Upload 'slip1.pdf' of 2048 bytes for a PENDING document",
+      "Assert status UPLOADED, filename 'slip1.pdf', size_bytes 2048 and that no content column or file exists"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F121",
+    "category": "security",
+    "story": "E6-S1",
+    "group": "F",
+    "description": "Uploaded file content never appears in logs.",
+    "steps": [
+      "Upload a document whose content is the string 'SALARY-SECRET-123' while capturing logs",
+      "Assert the captured logs do not contain 'SALARY-SECRET-123'"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F122",
+    "category": "functional",
+    "story": "E6-S1",
+    "group": "F",
+    "description": "Underwriter can verify or reject an uploaded document and each action is audited (AC-06).",
+    "steps": [
+      "Verify one UPLOADED document and reject another with reason 'Blurred image'",
+      "Assert statuses VERIFIED and REJECTED with rejection_reason stored",
+      "Assert audit entries DOCUMENT_VERIFIED and DOCUMENT_REJECTED with the underwriter id and policy version"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F123",
+    "category": "functional",
+    "story": "E6-S1",
+    "group": "F",
+    "description": "Rejecting without a reason or marking a non-uploaded document fails.",
+    "steps": [
+      "Call reject(doc, reason='') and assert ValidationError",
+      "Call verify on a PENDING document and assert InvalidStateTransitionError"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F124",
+    "category": "functional",
+    "story": "E6-S1",
+    "group": "F",
+    "description": "Verifying the last document moves the application to DOCS_VERIFIED.",
+    "steps": [
+      "Verify all 4 documents of an AUTO_APPROVED PERSONAL application",
+      "Assert application state DOCS_VERIFIED"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F125",
+    "category": "functional",
+    "story": "E6-S1",
+    "group": "F",
+    "description": "Re-upload request moves the application to DOCS_PENDING and re-upload returns it to the queue.",
+    "steps": [
+      "Reject one document of a MANUAL_REVIEW application and call request_reupload",
+      "Assert state DOCS_PENDING and an audit entry REUPLOAD_REQUESTED",
+      "Re-upload the rejected document as the applicant and assert it is UPLOADED and the application state is MANUAL_REVIEW"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F126",
+    "category": "functional",
+    "story": "E6-S1",
+    "group": "F",
+    "description": "Underwriter rejection records a REJECT decision with a valid reason code and an audit entry.",
+    "steps": [
+      "Call reject_application with a reason code present in policy v1 on a MANUAL_REVIEW application",
+      "Assert state REJECTED, a Decision REJECT decided_by the underwriter, and an audit entry APPLICATION_REJECTED"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F127",
+    "category": "functional",
+    "story": "E6-S1",
+    "group": "F",
+    "description": "Rejection with a reason code not in the pinned policy version fails.",
+    "steps": [
+      "Call reject_application with reason_code 'R-NOPE-99'",
+      "Assert ValidationError and the state is unchanged"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F128",
+    "category": "functional",
+    "story": "E6-S2",
+    "group": "G",
+    "description": "Owning applicant can upload a document via multipart.",
+    "steps": [
+      "As applicant 1 upload a 1 KB file to their PENDING document",
+      "Assert 200 and status UPLOADED with filename and size"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F129",
+    "category": "security",
+    "story": "E6-S2",
+    "group": "G",
+    "description": "Applicants cannot upload to another applicant's application.",
+    "steps": [
+      "As applicant 2 upload to applicant 1's document",
+      "Assert 404"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F130",
+    "category": "functional",
+    "story": "E6-S2",
+    "group": "G",
+    "description": "Underwriting queue lists actionable applications oldest first with summary fields.",
+    "steps": [
+      "Create applications in MANUAL_REVIEW, AUTO_APPROVED, AUTO_REJECTED and ACTIVE",
+      "GET /api/v1/underwriting/queue as Underwriter",
+      "Assert only MANUAL_REVIEW and AUTO_APPROVED appear, ordered by created_at ascending, with score and document counts"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F131",
+    "category": "functional",
+    "story": "E6-S2",
+    "group": "G",
+    "description": "Verify and reject endpoints update document status.",
+    "steps": [
+      "POST verify for one uploaded document and reject with reason 'Expired ID' for another",
+      "Assert 200 with statuses VERIFIED and REJECTED",
+      "POST reject with an empty body and assert 422"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F132",
+    "category": "functional",
+    "story": "E6-S2",
+    "group": "G",
+    "description": "Re-upload request and application rejection endpoints return the new state.",
+    "steps": [
+      "POST request-reupload on an application with a rejected document and assert 200 with state DOCS_PENDING",
+      "POST reject with a valid reason code on another application and assert 200 with state REJECTED",
+      "POST request-reupload on an ACTIVE application and assert 409 INVALID_STATE"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F133",
+    "category": "security",
+    "story": "E6-S2",
+    "group": "G",
+    "description": "Only underwriters can verify, reject or request re-upload.",
+    "steps": [
+      "Call verify, reject and request-reupload with Applicant, Operations and Policy Manager tokens",
+      "Assert 403 FORBIDDEN for each"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F134",
+    "category": "ui",
+    "story": "E6-S3",
+    "group": "H",
+    "description": "Apply screen renders a card per catalogue product with formatted terms.",
+    "steps": [
+      "Sign in as an applicant and open /apply",
+      "Assert 3 product cards and the PERSONAL card shows '13.50%' and '₹50,000.00 - ₹15,00,000.00'"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F135",
+    "category": "ui",
+    "story": "E6-S3",
+    "group": "H",
+    "description": "Product form shows the checklist and warns (non-blocking) on out-of-range amount/tenure.",
+    "steps": [
+      "Select VEHICLE and assert its 4 required documents are listed",
+      "Enter amount 50000 (below ₹1,00,000) and assert an inline amount warning while Submit stays enabled",
+      "Submit and assert the decision is AUTO_REJECT with reason R-AMT-01"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F136",
+    "category": "ui",
+    "story": "E6-S3",
+    "group": "H",
+    "description": "Policy violation is shown inline with the customer message and form values preserved.",
+    "steps": [
+      "Submit PERSONAL with income 20000",
+      "Assert an element with role='alert' shows the R-INC-01 customer message and the amount field keeps its value"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F137",
+    "category": "ui",
+    "story": "E6-S3",
+    "group": "H",
+    "description": "Successful submission shows the decision and supports per-document upload.",
+    "steps": [
+      "Submit a valid PERSONAL application",
+      "Assert the decision outcome and customer message are shown",
+      "Upload a file for the ID proof document and assert the row shows 'Uploaded'"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F138",
+    "category": "ui",
+    "story": "E6-S3",
+    "group": "H",
+    "description": "Apply screen is responsive at 360 px with no serious accessibility violations.",
+    "steps": [
+      "Open /apply at 360 px width",
+      "Assert document.scrollWidth <= 360 and axe-core shows zero serious or critical violations"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F139",
+    "category": "ui",
+    "story": "E6-S4",
+    "group": "H",
+    "description": "Track screen lists the applicant's applications and shows a state timeline.",
+    "steps": [
+      "Sign in as an applicant with 2 applications and open /track",
+      "Assert 2 rows; select one and assert a timeline including SUBMITTED and SCORED"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F140",
+    "category": "ui",
+    "story": "E6-S4",
+    "group": "H",
+    "description": "Decision panel shows customer messages only.",
+    "steps": [
+      "Open an AUTO_REJECTED application",
+      "Assert the R-SCR-01 customer message is shown and its internal description text is absent"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F141",
+    "category": "ui",
+    "story": "E6-S4",
+    "group": "H",
+    "description": "Rejected documents show the reason and a Re-upload control, with status shown as text.",
+    "steps": [
+      "Open an application in DOCS_PENDING with one rejected document",
+      "Assert the row shows 'Rejected', the reason 'Blurred image' and a Re-upload button",
+      "Assert every status is conveyed as text, not colour only"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F142",
+    "category": "ui",
+    "story": "E6-S4",
+    "group": "H",
+    "description": "Re-uploading the last rejected document moves the application out of DOCS_PENDING.",
+    "steps": [
+      "Click Re-upload and choose a file",
+      "Assert the row shows 'Uploaded' and the state label is no longer DOCS_PENDING"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F143",
+    "category": "ui",
+    "story": "E6-S4",
+    "group": "H",
+    "description": "Track screen is responsive at 360 px with no serious accessibility violations.",
+    "steps": [
+      "Open /track at 360 px width",
+      "Assert no horizontal scroll and zero serious or critical axe violations"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F144",
+    "category": "functional",
+    "story": "E7-S1",
+    "group": "B",
+    "description": "EMI matches the BR-09 formula for a known example.",
+    "steps": [
+      "Call emi(Decimal('100000.00'), Decimal('12.00'), 12)",
+      "Assert the result equals Decimal('8884.88')"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F145",
+    "category": "functional",
+    "story": "E7-S1",
+    "group": "B",
+    "description": "Schedule due dates start one month after approval and step monthly with month-end clamping.",
+    "steps": [
+      "Build a 12-month schedule with approval_date 2027-01-31",
+      "Assert instalment 1 is due 2027-02-28, instalment 2 is due 2027-03-31 and there are 12 instalments"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F146",
+    "category": "functional",
+    "story": "E7-S1",
+    "group": "B",
+    "description": "Final instalment absorbs rounding and closes the balance at zero.",
+    "steps": [
+      "Build the 100000.00 / 12% / 12 schedule",
+      "Assert row 1 interest == 1000.00 and principal == 7884.88",
+      "Assert the last row closing_balance == 0.00"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F147",
+    "category": "functional",
+    "story": "E7-S1",
+    "group": "B",
+    "description": "Schedule totals reconcile exactly across random inputs (EMI invariant).",
+    "steps": [
+      "Run a Hypothesis test generating principal, rate and tenure in the stated ranges",
+      "For each schedule assert sum(principal) == principal and sum(principal + interest) == sum of the emi column"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F148",
+    "category": "security",
+    "story": "E7-S1",
+    "group": "B",
+    "description": "EMI calculator contains no float arithmetic.",
+    "steps": [
+      "Parse the calculator module AST",
+      "Assert there are no float constants and no calls to float()"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F149",
+    "category": "integration",
+    "story": "E7-S2",
+    "group": "D",
+    "description": "Loan and instalment rows round-trip with Decimal values.",
+    "steps": [
+      "Insert a loan with approved_amount Decimal('100000.00') and 12 instalments",
+      "Read them back and assert Decimal types and values are unchanged"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F150",
+    "category": "security",
+    "story": "E7-S2",
+    "group": "D",
+    "description": "Repayment schedules are append-only.",
+    "steps": [
+      "Inspect ScheduleRepository and assert no update or delete methods",
+      "Change an instalment's principal, flush, and assert AppendOnlyViolationError (or equivalent)"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F151",
+    "category": "functional",
+    "story": "E7-S2",
+    "group": "D",
+    "description": "Unpaid instalments are derived from payment rows in due-date order.",
+    "steps": [
+      "Create a 3-instalment loan and record a full payment against instalment 1",
+      "Assert unpaid_instalments returns instalments 2 and 3 in that order"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F152",
+    "category": "integration",
+    "story": "E7-S2",
+    "group": "D",
+    "description": "Loans filter by state and bucket and a second disbursement row is rejected.",
+    "steps": [
+      "Insert loans in buckets CURRENT and NPA, call list(buckets=[NPA]) and assert only the NPA loan is returned",
+      "Insert two disbursements for one loan and assert IntegrityError"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F153",
+    "category": "functional",
+    "story": "E7-S3",
+    "group": "G",
+    "description": "Approval is blocked until all documents are verified.",
+    "steps": [
+      "Call approve on an AUTO_APPROVED application with one UPLOADED document and assert InvalidStateTransitionError",
+      "Verify all documents, call approve, and assert success"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F154",
+    "category": "functional",
+    "story": "E7-S3",
+    "group": "G",
+    "description": "Approval records an APPROVE decision and an audit entry.",
+    "steps": [
+      "Approve a DOCS_VERIFIED application",
+      "Assert state APPROVED, a Decision APPROVE with the underwriter id and policy version, and an audit entry LOAN_APPROVED"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F155",
+    "category": "functional",
+    "story": "E7-S3",
+    "group": "G",
+    "description": "Loan uses the pinned policy version's rate, not the active version's.",
+    "steps": [
+      "Submit a PERSONAL application under v1 (13.50%), then publish v2 with 12.00%",
+      "Approve the application and assert loan.annual_rate == Decimal('13.50')"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F156",
+    "category": "functional",
+    "story": "E7-S3",
+    "group": "G",
+    "description": "Schedule is generated at approval from the business date and reconciles (AC-07).",
+    "steps": [
+      "Set business date to 2027-01-10 and approve a 100000.00 / 12-month loan",
+      "Assert 12 instalments, the first due 2027-02-10, and sum(principal) == 100000.00"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F157",
+    "category": "functional",
+    "story": "E7-S4",
+    "group": "H",
+    "description": "Approve endpoint returns 200 with the new loan for a DOCS_VERIFIED application.",
+    "steps": [
+      "POST approve as Underwriter on a DOCS_VERIFIED application",
+      "Assert 200, state APPROVED and a loan_id"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F158",
+    "category": "security",
+    "story": "E7-S4",
+    "group": "H",
+    "description": "Approve is restricted to underwriters and to the right state.",
+    "steps": [
+      "POST approve on a MANUAL_REVIEW application with unverified documents and assert 409",
+      "POST approve as Admin and as Applicant and assert 403"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F159",
+    "category": "functional",
+    "story": "E7-S4",
+    "group": "H",
+    "description": "Loan endpoints return scoped lists and full loan detail.",
+    "steps": [
+      "As applicant 1 GET /api/v1/loans and assert only their loans are returned",
+      "GET /api/v1/loans/{id} and assert all listed fields are present"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F160",
+    "category": "functional",
+    "story": "E7-S4",
+    "group": "H",
+    "description": "Schedule endpoint returns string-decimal instalments that reconcile.",
+    "steps": [
+      "GET /api/v1/loans/{id}/schedule for a 100000.00 loan",
+      "Assert every money field matches ^\\d+\\.\\d{2}$ and the Decimal sum of principal == 100000.00"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F161",
+    "category": "security",
+    "story": "E7-S4",
+    "group": "H",
+    "description": "Applicants cannot read another applicant's loan or schedule.",
+    "steps": [
+      "As applicant 2 GET applicant 1's /api/v1/loans/{id} and /api/v1/loans/{id}/schedule",
+      "Assert 404 for both"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F162",
+    "category": "ui",
+    "story": "E7-S5",
+    "group": "I",
+    "description": "Workbench queue table shows the summary columns oldest first.",
+    "steps": [
+      "Sign in as Underwriter and open /workbench",
+      "Assert the table columns and that rows are ordered by submission date ascending"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F163",
+    "category": "ui",
+    "story": "E7-S5",
+    "group": "I",
+    "description": "Application detail shows score, bureau flags, reason codes, policy version and masked identifiers.",
+    "steps": [
+      "Open a MANUAL_REVIEW application",
+      "Assert the score, three flags as Yes/No, reason code R-SCR-02 with its internal description and 'Policy v1' are shown",
+      "Assert the PAN is shown in XXXXX####X form"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F164",
+    "category": "ui",
+    "story": "E7-S5",
+    "group": "I",
+    "description": "Per-document Verify and Reject controls with a mandatory reason dialog.",
+    "steps": [
+      "Click Verify on an uploaded document and assert status 'Verified'",
+      "Click Reject on another and assert the dialog's confirm button is disabled until a reason is typed"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F165",
+    "category": "ui",
+    "story": "E7-S5",
+    "group": "I",
+    "description": "Action buttons enable according to document status.",
+    "steps": [
+      "With one document Rejected assert Approve is disabled and Request re-upload is enabled",
+      "With all documents Verified assert Approve is enabled; click it and assert the state shows APPROVED"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F166",
+    "category": "ui",
+    "story": "E7-S5",
+    "group": "I",
+    "description": "Workbench has no serious accessibility violations and is keyboard operable.",
+    "steps": [
+      "Tab from the queue to the document actions and trigger Verify with Enter",
+      "Run axe-core at 1280 px and assert zero serious or critical violations"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F167",
+    "category": "functional",
+    "story": "E8-S1",
+    "group": "E",
+    "description": "DPD is measured from the oldest unpaid instalment's due date to the business date.",
+    "steps": [
+      "Create a loan whose oldest unpaid instalment is due 2027-01-15",
+      "Assert dpd at 2027-01-15 == 0 and at 2027-02-14 == 30"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F168",
+    "category": "functional",
+    "story": "E8-S1",
+    "group": "E",
+    "description": "Bucket boundaries follow BR-13 exactly.",
+    "steps": [
+      "Call bucket_for for 0, 1, 30, 31, 60, 61, 90, 91",
+      "Assert CURRENT, DPD_30, DPD_30, DPD_60, DPD_60, DPD_90, DPD_90, NPA"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F169",
+    "category": "functional",
+    "story": "E8-S1",
+    "group": "E",
+    "description": "EOD job recalculates all active loan buckets and returns a summary.",
+    "steps": [
+      "Create 3 ACTIVE loans and advance the business date 45 days past one loan's first due date",
+      "Call run_eod and assert loans_processed == 3, that loan is DPD_60, and an EOD_RUN audit entry exists"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F170",
+    "category": "functional",
+    "story": "E8-S1",
+    "group": "E",
+    "description": "EOD skips non-active loans and is idempotent on the same date.",
+    "steps": [
+      "Include one CLOSED and one APPROVED loan and run EOD twice",
+      "Assert both are excluded from loans_processed and the second run reports bucket_changes == 0"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F171",
+    "category": "functional",
+    "story": "E8-S2",
+    "group": "E",
+    "description": "Disbursement records released amount, stub funding source, operator and reference (AC-08).",
+    "steps": [
+      "Disburse an APPROVED 100000.00 loan with funding_source NEFT-STUB as Operations",
+      "Assert a Disbursement with released_amount 100000.00, funding_source NEFT-STUB, the operator id, a timestamp and a reference starting 'NEFT-STUB-'"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F172",
+    "category": "functional",
+    "story": "E8-S2",
+    "group": "E",
+    "description": "Invalid funding source or over-approved amount is rejected.",
+    "steps": [
+      "Call disburse with funding_source 'SWIFT' and assert ValidationError",
+      "Call disburse with amount 100000.01 on a 100000.00 loan and assert ValidationError"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F173",
+    "category": "functional",
+    "story": "E8-S2",
+    "group": "E",
+    "description": "Disbursement activates the loan and application and leaves the schedule untouched.",
+    "steps": [
+      "Snapshot the schedule, then disburse",
+      "Assert loan ACTIVE, application ACTIVE, audit entry LOAN_DISBURSED, and the schedule equals the snapshot"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F174",
+    "category": "functional",
+    "story": "E8-S2",
+    "group": "E",
+    "description": "A loan cannot be disbursed twice.",
+    "steps": [
+      "Disburse a loan, then call disburse again",
+      "Assert InvalidStateTransitionError and still exactly one Disbursement row"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F175",
+    "category": "functional",
+    "story": "E8-S3",
+    "group": "F",
+    "description": "Full EMI payment allocates interest first then principal and reduces outstanding principal (AC-09).",
+    "steps": [
+      "Advance the business date to instalment 1's due date and post 8884.88",
+      "Assert interest_allocated 1000.00, principal_allocated 7884.88 and outstanding_principal 92115.12"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F176",
+    "category": "functional",
+    "story": "E8-S3",
+    "group": "F",
+    "description": "Partial payment is applied to interest only.",
+    "steps": [
+      "Post 600.00 against instalment 1",
+      "Assert interest_allocated 600.00, principal_allocated 0.00 and outstanding_principal unchanged at 100000.00"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F177",
+    "category": "functional",
+    "story": "E8-S3",
+    "group": "F",
+    "description": "Zero, negative or over-precise amounts are rejected.",
+    "steps": [
+      "Post 0.00, -1.00 and 10.001",
+      "Assert ValidationError for each and no Repayment row"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F178",
+    "category": "functional",
+    "story": "E8-S3",
+    "group": "F",
+    "description": "Posting a repayment recalculates the bucket and is audited.",
+    "steps": [
+      "Put a loan in DPD_30 by advancing the date 10 days past instalment 1, then post the full overdue EMI",
+      "Assert bucket CURRENT, a Repayment row with business_date, and an audit entry REPAYMENT_POSTED"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F179",
+    "category": "functional",
+    "story": "E8-S3",
+    "group": "F",
+    "description": "A fully repaid loan closes automatically and rejects further postings.",
+    "steps": [
+      "Pay every instalment of a 3-month loan in order",
+      "Assert loan and application state CLOSED and an audit entry LOAN_CLOSED",
+      "Post 1.00 more and assert InvalidStateTransitionError"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F180",
+    "category": "functional",
+    "story": "E8-S4",
+    "group": "G",
+    "description": "Operations can list pending disbursements and disburse a loan.",
+    "steps": [
+      "GET /api/v1/disbursements/pending as Operations and assert the approved loan is listed",
+      "POST disburse with funding_source RTGS-STUB and assert 201 with released_amount and reference",
+      "POST disburse again and assert 409"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F181",
+    "category": "functional",
+    "story": "E8-S4",
+    "group": "G",
+    "description": "Repayment endpoint returns allocation, balances and bucket.",
+    "steps": [
+      "POST repayments {\"amount\": \"8884.88\"} as Operations",
+      "Assert 201 with interest_allocated, principal_allocated, outstanding_principal and bucket",
+      "POST {\"amount\": 8884.88} (JSON number) and assert 422"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F182",
+    "category": "security",
+    "story": "E8-S4",
+    "group": "G",
+    "description": "Applicants can only repay their own loans.",
+    "steps": [
+      "As applicant 2 POST a repayment to applicant 1's loan",
+      "Assert 404"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F183",
+    "category": "functional",
+    "story": "E8-S4",
+    "group": "G",
+    "description": "Business date advance endpoint moves the date for Operations and Admin.",
+    "steps": [
+      "POST advance {days: 31} as Operations and assert 200 with the date 31 days later",
+      "POST advance {days: 0} and assert 422; POST as Applicant and assert 403"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F184",
+    "category": "functional",
+    "story": "E8-S4",
+    "group": "G",
+    "description": "EOD endpoint runs the job and returns the summary.",
+    "steps": [
+      "POST /api/v1/operations/eod as Operations",
+      "Assert 200 and the four summary keys"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F185",
+    "category": "security",
+    "story": "E8-S4",
+    "group": "G",
+    "description": "Only Operations can disburse or run EOD.",
+    "steps": [
+      "Call disburse and EOD with Applicant, Underwriter and Policy Manager tokens",
+      "Assert 403 for each"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F186",
+    "category": "ui",
+    "story": "E9-S1",
+    "group": "H",
+    "description": "Disbursement screen lists approved loans with formatted amounts.",
+    "steps": [
+      "Sign in as Operations and open /operations/disbursements",
+      "Assert each row shows applicant, product, an amount like '₹1,00,000.00' and the approval date"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F187",
+    "category": "ui",
+    "story": "E9-S1",
+    "group": "H",
+    "description": "Disburse dialog requires a funding source and shows the fixed release amount.",
+    "steps": [
+      "Click Disburse on a row",
+      "Assert three funding-source options, the confirm button disabled until one is chosen, and the amount read-only"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F188",
+    "category": "ui",
+    "story": "E9-S1",
+    "group": "H",
+    "description": "Confirmed disbursement shows the reference and removes the row.",
+    "steps": [
+      "Choose IMPS-STUB and confirm",
+      "Assert a snackbar containing 'IMPS-STUB-' and the row is no longer listed"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F189",
+    "category": "ui",
+    "story": "E9-S1",
+    "group": "H",
+    "description": "Disbursement screen has no serious accessibility violations.",
+    "steps": [
+      "Run axe-core at 1280 px on /operations/disbursements and on the open dialog",
+      "Assert zero serious or critical violations"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F190",
+    "category": "ui",
+    "story": "E9-S2",
+    "group": "I",
+    "description": "Business date panel advances the date and updates the display.",
+    "steps": [
+      "Open /operations, enter 30 and click Advance",
+      "Assert the displayed business date is 30 days later",
+      "Enter 0 and assert an inline error and a disabled button"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F191",
+    "category": "ui",
+    "story": "E9-S2",
+    "group": "I",
+    "description": "Run end-of-day shows the job summary with counts per bucket.",
+    "steps": [
+      "Click 'Run end-of-day'",
+      "Assert loans processed, bucket changes and five bucket counts are displayed"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F192",
+    "category": "ui",
+    "story": "E9-S2",
+    "group": "I",
+    "description": "Posting a repayment shows the allocation and the updated balance and bucket.",
+    "steps": [
+      "Select an ACTIVE loan and post 8884.88",
+      "Assert interest allocated, principal allocated, new outstanding principal and bucket are shown"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F193",
+    "category": "ui",
+    "story": "E9-S2",
+    "group": "I",
+    "description": "Repayment amount input validates inline.",
+    "steps": [
+      "Enter 0, -5 and 10.001 in turn",
+      "Assert an inline error for each and the Post button disabled"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F194",
+    "category": "ui",
+    "story": "E9-S3",
+    "group": "I",
+    "description": "Repay screen shows the loan summary with the bucket as text.",
+    "steps": [
+      "Sign in as an applicant with an ACTIVE loan and open /repay",
+      "Assert EMI, outstanding principal, next due date, total overdue and a bucket text label are visible"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F195",
+    "category": "ui",
+    "story": "E9-S3",
+    "group": "I",
+    "description": "Schedule table lists all instalments with formatted money and status.",
+    "steps": [
+      "Open the schedule for a 12-month loan",
+      "Assert 12 rows, money like '₹8,884.88', and a status column"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F196",
+    "category": "ui",
+    "story": "E9-S3",
+    "group": "I",
+    "description": "Applicant repayment updates the displayed balance and bucket.",
+    "steps": [
+      "Enter 8884.88 and submit",
+      "Assert the allocation is shown and outstanding principal decreases",
+      "Enter 0 and assert an inline error"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F197",
+    "category": "ui",
+    "story": "E9-S3",
+    "group": "I",
+    "description": "Repay screen is responsive at 360 px with no serious accessibility violations.",
+    "steps": [
+      "Open /repay at 360 px width",
+      "Assert no page-level horizontal scroll and zero serious or critical axe violations"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F198",
+    "category": "functional",
+    "story": "E10-S1",
+    "group": "F",
+    "description": "Admin filter returns only applications matching status and product.",
+    "steps": [
+      "Create applications across states AUTO_REJECTED and MANUAL_REVIEW and products PERSONAL and VEHICLE",
+      "Call list_applications(states=[AUTO_REJECTED], product_code='VEHICLE') and assert only matching rows, newest first"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F199",
+    "category": "functional",
+    "story": "E10-S1",
+    "group": "F",
+    "description": "Overriding an AUTO_REJECT moves the application to OVERRIDDEN with a stored Override record.",
+    "steps": [
+      "Override an AUTO_REJECTED application with a reason code from policy v1 and comment 'Verified employer letter'",
+      "Assert state OVERRIDDEN, an Override row with original decision AUTO_REJECT and the policy version, and a Decision OVERRIDE"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F200",
+    "category": "functional",
+    "story": "E10-S1",
+    "group": "F",
+    "description": "Override is audited with admin, original decision, reason code and policy version (AC-10).",
+    "steps": [
+      "Perform an override",
+      "Query the audit log and assert a DECISION_OVERRIDDEN entry with all listed fields"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F201",
+    "category": "functional",
+    "story": "E10-S1",
+    "group": "F",
+    "description": "Overrides are limited to AUTO_REJECT with a comment and a valid reason code.",
+    "steps": [
+      "Attempt an override on a MANUAL_REVIEW application and assert InvalidStateTransitionError",
+      "Attempt an override on AUTO_REJECTED with comment '' and assert ValidationError",
+      "Attempt with reason_code 'X-NOPE' and assert ValidationError"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F202",
+    "category": "functional",
+    "story": "E10-S2",
+    "group": "E",
+    "description": "Portfolio aggregates by product and bucket and always lists all five buckets.",
+    "steps": [
+      "Create ACTIVE loans: 2 PERSONAL CURRENT (100000.00 and 50000.00) and 1 VEHICLE NPA (200000.00)",
+      "Assert PERSONAL count 2 / 150000.00, VEHICLE 1 / 200000.00, NPA count 1 / 200000.00, and DPD_60 count 0"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F203",
+    "category": "functional",
+    "story": "E10-S2",
+    "group": "E",
+    "description": "Total overdue equals the sum of past-due unpaid instalment amounts.",
+    "steps": [
+      "Create a loan with 2 overdue unpaid instalments of 8884.88 each",
+      "Assert total_overdue == Decimal('17769.76')"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F204",
+    "category": "functional",
+    "story": "E10-S2",
+    "group": "E",
+    "description": "Closed and undisbursed loans are excluded from portfolio totals.",
+    "steps": [
+      "Add one CLOSED and one APPROVED loan",
+      "Assert the portfolio totals are unchanged"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F205",
+    "category": "functional",
+    "story": "E10-S2",
+    "group": "E",
+    "description": "Audit log query filters by action and date range with a total count.",
+    "steps": [
+      "Record entries across two days with actions DOCUMENT_VERIFIED and POLICY_PUBLISHED",
+      "Query action='POLICY_PUBLISHED' and assert only those rows, newest first, with the correct total"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F206",
+    "category": "functional",
+    "story": "E10-S3",
+    "group": "G",
+    "description": "Admin applications endpoint filters by status and product (AC-10).",
+    "steps": [
+      "GET /api/v1/admin/applications?status=AUTO_REJECTED&product=PERSONAL as Admin",
+      "Assert 200 and every item has state AUTO_REJECTED and product PERSONAL",
+      "GET with status=NOPE and assert 422"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F207",
+    "category": "functional",
+    "story": "E10-S3",
+    "group": "G",
+    "description": "Override endpoint returns OVERRIDDEN for AUTO_REJECT and rejects other cases.",
+    "steps": [
+      "POST override on an AUTO_REJECTED application and assert 200 with state OVERRIDDEN",
+      "POST override on a MANUAL_REVIEW application and assert 409",
+      "POST override with no comment and assert 422"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F208",
+    "category": "functional",
+    "story": "E10-S3",
+    "group": "G",
+    "description": "Portfolio endpoint returns string-decimal aggregates.",
+    "steps": [
+      "GET /api/v1/admin/portfolio as Admin",
+      "Assert by_product, by_bucket (5 entries) and total_overdue, with money matching ^\\d+\\.\\d{2}$"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F209",
+    "category": "functional",
+    "story": "E10-S3",
+    "group": "G",
+    "description": "Audit-log endpoint returns filtered paginated entries.",
+    "steps": [
+      "Perform an override, then GET /api/v1/admin/audit-log?action=DECISION_OVERRIDDEN",
+      "Assert total >= 1 and the first item references the overridden application"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F210",
+    "category": "security",
+    "story": "E10-S3",
+    "group": "G",
+    "description": "Admin endpoints are restricted to the ADMIN role.",
+    "steps": [
+      "Call each /api/v1/admin/* endpoint with Applicant, Underwriter, Operations and Policy Manager tokens",
+      "Assert 403 for every call"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F211",
+    "category": "ui",
+    "story": "E10-S4",
+    "group": "H",
+    "description": "Admin filters narrow the applications table and sync to the URL.",
+    "steps": [
+      "Sign in as Admin, open /admin and choose status AUTO_REJECTED and product VEHICLE",
+      "Assert every row shows AUTO_REJECTED and VEHICLE and the URL contains status=AUTO_REJECTED&product=VEHICLE"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F212",
+    "category": "ui",
+    "story": "E10-S4",
+    "group": "H",
+    "description": "Override action is shown only for AUTO_REJECTED applications.",
+    "steps": [
+      "Clear the filters",
+      "Assert Override buttons exist on AUTO_REJECTED rows and not on MANUAL_REVIEW or AUTO_APPROVED rows"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F213",
+    "category": "ui",
+    "story": "E10-S4",
+    "group": "H",
+    "description": "Override dialog requires a reason code and a comment.",
+    "steps": [
+      "Open the override dialog",
+      "Assert Confirm is disabled; select a reason code, type 'short' and assert it is still disabled",
+      "Type a comment of 10+ characters and assert Confirm is enabled"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F214",
+    "category": "ui",
+    "story": "E10-S4",
+    "group": "H",
+    "description": "Confirmed override updates the row to OVERRIDDEN.",
+    "steps": [
+      "Confirm an override",
+      "Assert the row shows OVERRIDDEN and a snackbar confirms the override"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F215",
+    "category": "ui",
+    "story": "E10-S5",
+    "group": "H",
+    "description": "Portfolio tab shows product and bucket totals plus total overdue.",
+    "steps": [
+      "Open the Portfolio tab",
+      "Assert one row per product, five bucket rows including NPA, and a total overdue value in ₹ format"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F216",
+    "category": "ui",
+    "story": "E10-S5",
+    "group": "H",
+    "description": "Portfolio information is available as text, not colour alone.",
+    "steps": [
+      "Inspect the portfolio section",
+      "Assert every bucket value shown in a chart is also present as labelled text in a table"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F217",
+    "category": "ui",
+    "story": "E10-S5",
+    "group": "H",
+    "description": "Audit log tab lists and filters entries with pagination.",
+    "steps": [
+      "Open the Audit log tab and filter by action DECISION_OVERRIDDEN",
+      "Assert only matching rows with the listed columns and a paginator set to 50 per page"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F218",
+    "category": "security",
+    "story": "E10-S5",
+    "group": "H",
+    "description": "Audit log view shows no raw PAN or Aadhaar.",
+    "steps": [
+      "Render the audit log after seeded activity",
+      "Assert the page text has no unmasked match for the PAN pattern [A-Z]{5}[0-9]{4}[A-Z] and no run of 12 consecutive digits"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F219",
+    "category": "ui",
+    "story": "E10-S5",
+    "group": "H",
+    "description": "Admin dashboard has no serious accessibility violations.",
+    "steps": [
+      "Run axe-core at 1280 px on both tabs",
+      "Assert zero serious or critical violations"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F220",
+    "category": "integration",
+    "story": "E11-S1",
+    "group": "H",
+    "description": "Startup seeds 18-22 applications through the intake service.",
+    "steps": [
+      "Start the app and list all applications through the application repository",
+      "Assert 18 <= count <= 22 and every application has policy_version 1 and a SYSTEM decision"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F221",
+    "category": "functional",
+    "story": "E11-S1",
+    "group": "H",
+    "description": "Seeded data yields at least 60% automatic decisions (SM-03).",
+    "steps": [
+      "Count seeded SYSTEM decisions by outcome",
+      "Assert (AUTO_APPROVE + AUTO_REJECT) / total >= 0.60"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F222",
+    "category": "functional",
+    "story": "E11-S1",
+    "group": "H",
+    "description": "Every product has all three automated outcomes in the seed.",
+    "steps": [
+      "Group seeded decisions by product and outcome",
+      "Assert all 9 product/outcome combinations have count >= 1"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F223",
+    "category": "integration",
+    "story": "E11-S1",
+    "group": "H",
+    "description": "Seeded loans cover every delinquency bucket.",
+    "steps": [
+      "Start the app and call the portfolio service's portfolio()",
+      "Assert by_bucket count >= 1 for CURRENT, DPD_30, DPD_60, DPD_90 and NPA"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F224",
+    "category": "functional",
+    "story": "E11-S1",
+    "group": "H",
+    "description": "Seed data is identical across restarts.",
+    "steps": [
+      "Start the app twice and export applications (product, amount, outcome) and loan buckets each time",
+      "Assert both exports are equal"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F225",
+    "category": "integration",
+    "story": "E11-S2",
+    "group": "I",
+    "description": "init.sh starts the backend and frontend on their ports.",
+    "steps": [
+      "Run ./init.sh on a clean checkout",
+      "Assert GET http://localhost:8000/health returns 200 and http://localhost:4200 returns 200"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F226",
+    "category": "functional",
+    "story": "E11-S2",
+    "group": "I",
+    "description": "init.sh fails clearly when a port is in use.",
+    "steps": [
+      "Occupy port 8000 with another process and run ./init.sh",
+      "Assert a non-zero exit code and a message naming port 8000"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F227",
+    "category": "performance",
+    "story": "E11-S2",
+    "group": "I",
+    "description": "Health is green within 1 second of backend startup completing.",
+    "steps": [
+      "Start the backend via init.sh and record the startup-complete log timestamp",
+      "Assert the first successful /health response is within 1 second of it"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F228",
+    "category": "functional",
+    "story": "E11-S2",
+    "group": "I",
+    "description": "Stopping init.sh terminates both services.",
+    "steps": [
+      "Start ./init.sh, then send SIGINT",
+      "Assert ports 8000 and 4200 are free within 5 seconds"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F229",
+    "category": "functional",
+    "story": "E11-S3",
+    "group": "I",
+    "description": "Layering test fails on an upward import.",
+    "steps": [
+      "Run the layering test on the codebase and assert it passes",
+      "Add a temporary fixture module in repositories that imports from services and assert the test reports it"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F230",
+    "category": "functional",
+    "story": "E11-S3",
+    "group": "I",
+    "description": "No-float-money test detects float-typed money fields.",
+    "steps": [
+      "Run the scan and assert it passes",
+      "Run it against a fixture schema with 'amount: float' and assert it fails naming that field"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F231",
+    "category": "security",
+    "story": "E11-S3",
+    "group": "I",
+    "description": "Full-lifecycle log capture contains zero raw PII (SM-08).",
+    "steps": [
+      "Run the lifecycle via the API with PAN 'PQRSX6789Z', Aadhaar '987654321098' and document content 'PAYSLIP-RAW-XYZ' while capturing logs",
+      "Assert none of the three raw values appears in the captured log output"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F232",
+    "category": "security",
+    "story": "E11-S3",
+    "group": "I",
+    "description": "All append-only tables reject updates and deletes.",
+    "steps": [
+      "For each of policy_versions, decisions, instalments and audit_log, attempt an ORM update and delete",
+      "Assert each attempt raises and the stored rows are unchanged"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F233",
+    "category": "performance",
+    "story": "E11-S3",
+    "group": "I",
+    "description": "p95 API latency is under 500 ms at seed data volume.",
+    "steps": [
+      "Send 200 requests spread over the five endpoints against the seeded app",
+      "Compute the p95 latency and assert it is < 500 ms"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F234",
+    "category": "functional",
+    "story": "E11-S3",
+    "group": "I",
+    "description": "CI quality gate fails when backend or frontend coverage drops below 80%, type checks are not strict, or a function exceeds 50 lines or a file exceeds 300 lines.",
+    "steps": [
+      "Run the quality-gate job (pytest --cov with fail-under 80, vitest coverage threshold 80, mypy --strict, tsc --noEmit with strict: true, and the size-limit check) and assert it passes",
+      "Add a temporary 51-line function in a backend module and assert the size-limit check fails naming that function",
+      "Set the backend coverage fail-under to a value above the measured coverage and assert the job exits non-zero"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F235",
+    "category": "ui",
+    "story": "E11-S4",
+    "group": "J",
+    "description": "Policy change journey applies the new threshold to the next application.",
+    "steps": [
+      "Run the Playwright policy-change journey from the 'Sign in as...' screen",
+      "Assert the inline violation message for 28000 and a decision showing policy version 2 for 80000"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F236",
+    "category": "ui",
+    "story": "E11-S4",
+    "group": "J",
+    "description": "Apply-to-repay journey completes across all roles.",
+    "steps": [
+      "Run the Playwright lifecycle journey",
+      "Assert APPROVED after approval, ACTIVE after disbursement, and the repayment allocation and 'CURRENT' bucket on /repay"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F237",
+    "category": "ui",
+    "story": "E11-S4",
+    "group": "J",
+    "description": "Override journey is audited and routes the application to the underwriter queue.",
+    "steps": [
+      "Run the Playwright override journey",
+      "Assert the DECISION_OVERRIDDEN audit row and that the application is listed on /workbench as OVERRIDDEN"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F238",
+    "category": "ui",
+    "story": "E11-S4",
+    "group": "J",
+    "description": "Business-date advance and EOD move an unpaid loan to NPA on the portfolio.",
+    "steps": [
+      "Run the Playwright delinquency journey",
+      "Assert the NPA count on the admin portfolio increased by 1"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F239",
+    "category": "ui",
+    "story": "E11-S4",
+    "group": "J",
+    "description": "All journey screens pass axe-core at their target viewports.",
+    "steps": [
+      "Run axe-core on each visited screen at its target viewport during the journeys",
+      "Assert zero serious or critical violations overall"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  },
+  {
+    "id": "F240",
+    "category": "functional",
+    "story": "E4-S1",
+    "group": "F",
+    "description": "Editor metadata endpoint returns engine-required reason codes and known document types.",
+    "steps": [
+      "Sign in as POLICY_MANAGER and GET /api/v1/policies/editor-metadata",
+      "Assert required_reason_codes equals [A-OK-01, R-AGE-01, R-AMT-01, R-TEN-01, R-INC-01, R-SCR-01, R-SCR-02]",
+      "Assert document_types includes every document_type in policy v1, each with a non-empty label",
+      "Sign in as APPLICANT and assert the same call returns 403"
+    ],
+    "passes": false,
+    "last_evaluated": null,
+    "failure_reason": null,
+    "failure_layer": null
+  }
+]

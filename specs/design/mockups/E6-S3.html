@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrueLend - Apply for a loan (mockup E6-S3)</title>
+<!--
+Mockup E6-S3: /apply catalogue (one card per product: name, rate, amount range, tenure range, minimum income in INR grouping),
+application form (amount, tenure_months, declared_monthly_income, date_of_birth, pan, aadhaar) with the product's required-document
+checklist and inline range errors; 422 POLICY_VIOLATION shown in role="alert" with the R-INC-01 customer message, values kept;
+success shows the decision with customer messages and documents with an Upload control per PENDING row (-> Uploaded).
+Responsive: no horizontal scroll at 360px.
+API used (specs/design/api-contracts.md):
+  EP-09 GET  /api/v1/catalogue  -> {policy_version, products:[{product_code, product_name, min_monthly_income, min_age, max_age, min_amount,
+                                    max_amount, min_tenure_months, max_tenure_months, annual_rate, required_documents:[{document_type, label}]}]}
+  EP-05 GET  /api/v1/auth/me    -> {id, display_name, role, profile:{full_name, date_of_birth, declared_monthly_income, pan_masked, aadhaar_masked}} (prefill)
+  EP-15 POST /api/v1/applications  body {product_code, amount, tenure_months, declared_monthly_income, date_of_birth, pan, aadhaar}
+        201 -> ApplicationDetail {id, product_name, amount, tenure_months, state, policy_version, pan_masked, aadhaar_masked,
+               decision:{outcome, reason_codes:[{code, customer_message, internal_description:null}], customer_messages[]},
+               documents:[{id, document_type, label, status, filename, size_bytes, uploaded_at}]}
+        422 -> {code:"POLICY_VIOLATION", message, details:{reason_codes:["R-INC-01"], customer_messages:["..."]}}
+  EP-18 POST /api/v1/applications/{application_id}/documents/{document_id}/upload  multipart "file" -> DocumentActionResult {..., status:"UPLOADED", application_state}
+Happy-path data = api-contracts EP-15 example (APP-000021, PAN TRLPA0002K -> XXXXX0002X, Aadhaar 800000000101 -> XXXX XXXX 0101).
+Schema gaps: none. Note: the form keeps tenure/amount range checks client-side; server treats them as hard rules (AUTO_REJECT), not 422.
+-->
+<style>
+/* ===== TrueLend mockup base: Material-style neutral banking theme (G9) ===== */
+:root{
+  --primary:#1f4b7a; --primary-dark:#163a5f; --on-primary:#ffffff; --primary-container:#dbe6f3; --on-primary-container:#0f2c4a;
+  --bg:#f4f5f7; --surface:#ffffff; --surface-variant:#eef0f3; --text:#1b1f24; --text-2:#454c57;
+  --outline:#757c88; --divider:#d8dce2;
+  --error:#b3261e; --error-container:#fbe5e3; --on-error-container:#5f130f;
+  --success:#1d6a39; --success-container:#dff1e5; --warn:#7a5200; --warn-container:#fdf0d2; --info:#1f4b7a; --info-container:#e3ecf6;
+  --radius:8px; --shadow-1:0 1px 2px rgba(16,24,40,.12),0 1px 3px rgba(16,24,40,.08); --shadow-3:0 8px 24px rgba(16,24,40,.22);
+  --focus:#c25e00;
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;overflow-x:hidden}
+h1,h2,h3,h4{margin:0 0 .5rem;line-height:1.25;font-weight:600}
+h1{font-size:1.5rem} h2{font-size:1.2rem} h3{font-size:1.05rem} h4{font-size:.95rem}
+p{margin:0 0 .75rem}
+a{color:var(--primary)}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--text-2)}
+.small{font-size:.85rem}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+[tabindex="-1"]:focus{outline:none}
+.skip-link{position:absolute;left:8px;top:-48px;background:var(--surface);color:var(--primary);padding:8px 12px;border-radius:4px;z-index:100;box-shadow:var(--shadow-1)}
+.skip-link:focus{top:8px}
+
+/* --- Mockup control strip (not part of the product UI) --- */
+.mock-bar{background:repeating-linear-gradient(45deg,#fffbe9,#fffbe9 10px,#fff5d1 10px,#fff5d1 20px);border-bottom:1px dashed #9a7b00;padding:6px 16px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:.8rem;color:#3d3000}
+.mock-bar strong{margin-right:4px}
+.mock-bar button{font:inherit;font-size:.8rem;border:1px solid #9a7b00;background:#fff;color:#3d3000;border-radius:14px;padding:3px 10px;cursor:pointer}
+.mock-bar button[aria-pressed="true"]{background:#3d3000;color:#fff}
+
+/* --- Toolbar --- */
+.toolbar{background:var(--primary);color:var(--on-primary);min-height:60px;display:flex;align-items:center;gap:12px;padding:0 16px;box-shadow:var(--shadow-1);position:relative;z-index:5;flex-wrap:wrap}
+.toolbar .brand{font-size:1.25rem;font-weight:600;letter-spacing:.2px;display:flex;align-items:center;gap:8px;margin:0;color:inherit}
+.toolbar .brand svg{width:26px;height:26px}
+.toolbar .spacer{flex:1}
+.toolbar nav ul{list-style:none;display:flex;gap:4px;margin:0;padding:0;flex-wrap:wrap}
+.toolbar nav a{color:var(--on-primary);text-decoration:none;padding:8px 12px;border-radius:4px;display:inline-block;font-size:.92rem}
+.toolbar nav a:hover{background:rgba(255,255,255,.12)}
+.toolbar nav a[aria-current="page"]{background:rgba(255,255,255,.2);font-weight:600;box-shadow:inset 0 -3px 0 #fff}
+.toolbar .user{display:flex;align-items:center;gap:10px;font-size:.85rem}
+.toolbar .user .who{display:flex;flex-direction:column;line-height:1.2;text-align:right}
+.toolbar .user .role{opacity:.9;font-size:.75rem}
+.toolbar .bizdate{background:rgba(255,255,255,.14);padding:4px 10px;border-radius:14px;font-size:.8rem;white-space:nowrap}
+.toolbar :focus-visible{outline-color:#ffd08a}
+.btn-toolbar{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.7);border-radius:4px;padding:6px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+.btn-toolbar:hover{background:rgba(255,255,255,.12)}
+
+/* --- Layout --- */
+main{display:block;max-width:1280px;margin:0 auto;padding:24px}
+.staff main{min-width:0}
+.page-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.page-head p{margin:0}
+.grid{display:grid;gap:16px}
+.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid-auto{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.stack>*+*{margin-top:12px}
+@media (max-width:720px){.grid-2,.grid-3{grid-template-columns:minmax(0,1fr)} main{padding:16px 12px}}
+
+/* --- Cards --- */
+.card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-1);padding:16px 20px;min-width:0}
+.card.outlined{box-shadow:none;border:1px solid var(--divider)}
+.card-title{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
+.card-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px;align-items:center}
+.card.selected{outline:2px solid var(--primary)}
+
+/* --- Buttons --- */
+.btn{font:inherit;font-size:.9rem;font-weight:600;letter-spacing:.2px;border-radius:20px;padding:8px 20px;min-height:40px;cursor:pointer;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;line-height:1.2}
+.btn-filled{background:var(--primary);color:var(--on-primary)}
+.btn-filled:hover:not(:disabled){background:var(--primary-dark)}
+.btn-outlined{background:transparent;color:var(--primary);border-color:var(--outline)}
+.btn-outlined:hover:not(:disabled){background:var(--primary-container)}
+.btn-text{background:transparent;color:var(--primary);padding:8px 12px}
+.btn-text:hover:not(:disabled){background:var(--primary-container)}
+.btn-danger{background:var(--error);color:#fff}
+.btn-danger-outlined{background:transparent;color:var(--error);border-color:var(--error)}
+.btn-sm{min-height:32px;padding:4px 14px;font-size:.82rem}
+.btn:disabled{background:#e3e5e8;color:#6b717b;border-color:#d0d3d8;cursor:not-allowed}
+.btn-text:disabled{background:transparent}
+.icon-btn{background:transparent;border:0;border-radius:50%;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2)}
+.icon-btn:hover:not(:disabled){background:var(--surface-variant)}
+.icon-btn:disabled{color:#a3a8b0;cursor:not-allowed}
+
+/* --- API caption --- */
+.api{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.72rem;color:#3b4250;background:#eceff3;border:1px solid #d3d8de;border-radius:4px;padding:1px 6px;white-space:normal;overflow-wrap:anywhere;max-width:100%;vertical-align:middle;font-weight:400;letter-spacing:0}
+.api-block{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+
+/* --- Outlined form field (mat-form-field appearance="outline") --- */
+.field{position:relative;margin:8px 0 4px;min-width:0}
+.field label.fl{position:absolute;left:10px;top:-9px;background:var(--surface);padding:0 4px;font-size:.78rem;color:var(--text-2);z-index:1;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field input,.field select,.field textarea{width:100%;font:inherit;font-size:.95rem;color:var(--text);background:var(--surface);border:1px solid var(--outline);border-radius:4px;padding:12px 12px;min-height:48px}
+.field textarea{min-height:88px;resize:vertical}
+.field input:hover,.field select:hover,.field textarea:hover{border-color:var(--text)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border:2px solid var(--primary);padding:11px 11px}
+.field input:focus-visible,.field select:focus-visible,.field textarea:focus-visible{box-shadow:0 0 0 3px rgba(194,94,0,.35)}
+.field:focus-within label.fl{color:var(--primary)}
+.field input[readonly]{background:var(--surface-variant);border-style:dashed}
+.field .prefix{position:absolute;left:12px;top:13px;color:var(--text-2);pointer-events:none}
+.field.has-prefix input{padding-left:28px}
+.field.has-prefix input:focus{padding-left:27px}
+.field .hint{font-size:.76rem;color:var(--text-2);margin:3px 12px 0;min-height:1em}
+.field .err{font-size:.78rem;color:var(--error);margin:3px 12px 0;display:none;font-weight:500}
+.field .err::before{content:"\26A0  ";}
+.field.invalid input,.field.invalid select,.field.invalid textarea{border:2px solid var(--error);padding:11px}
+.field.invalid.has-prefix input{padding-left:27px}
+.field.invalid label.fl{color:var(--error)}
+.field.invalid .err{display:block}
+.field.invalid .hint{display:none}
+.field-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
+.field-row.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.field-row.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:720px){.field-row,.field-row.three,.field-row.four{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:1px solid var(--divider);border-radius:var(--radius);padding:12px 16px 8px;margin:12px 0;min-width:0}
+legend{font-weight:600;padding:0 6px;font-size:.92rem}
+.check{display:flex;align-items:center;gap:8px;margin:6px 0}
+.check input{width:18px;height:18px;accent-color:var(--primary)}
+
+/* --- Alerts / banners --- */
+.alert{display:flex;gap:12px;align-items:flex-start;border-radius:var(--radius);padding:12px 16px;margin:12px 0;border:1px solid}
+.alert .ico{flex:none;width:22px;height:22px;margin-top:1px}
+.alert h3,.alert h4{margin:0 0 4px}
+.alert p:last-child,.alert ul:last-child{margin-bottom:0}
+.alert ul{margin:4px 0;padding-left:20px}
+.alert-error{background:var(--error-container);border-color:#e2a8a3;color:var(--on-error-container)}
+.alert-success{background:var(--success-container);border-color:#a9d4b6;color:#10391f}
+.alert-warn{background:var(--warn-container);border-color:#e7c97a;color:#4a3200}
+.alert-info{background:var(--info-container);border-color:#b4c8df;color:#10273f}
+
+/* --- Status chips: icon + text, never colour only --- */
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:14px;padding:2px 10px 2px 8px;font-size:.78rem;font-weight:600;line-height:1.6;white-space:nowrap;border:1px solid}
+.chip::before{font-weight:700}
+.st-ok{background:var(--success-container);color:var(--success);border-color:#a9d4b6}
+.st-ok::before{content:"\2714"}
+.st-bad{background:var(--error-container);color:var(--error);border-color:#e2a8a3}
+.st-bad::before{content:"\2716"}
+.st-warn{background:var(--warn-container);color:var(--warn);border-color:#e7c97a}
+.st-warn::before{content:"\25B2"}
+.st-info{background:var(--info-container);color:var(--info);border-color:#b4c8df}
+.st-info::before{content:"\25CF"}
+.st-neutral{background:var(--surface-variant);color:#3b4250;border-color:#cfd3d9}
+.st-neutral::before{content:"\25CB"}
+.st-up{background:#e8eefc;color:#1d3f8f;border-color:#b9c7ec}
+.st-up::before{content:"\2191"}
+.chip-input{display:inline-flex;align-items:center;gap:4px;background:var(--surface-variant);border:1px solid #cfd3d9;border-radius:8px;padding:2px 4px 2px 12px;font-size:.85rem}
+.chip-input button{border:0;background:transparent;border-radius:50%;width:26px;height:26px;cursor:pointer;color:#3b4250;font-size:1rem;line-height:1}
+.chip-input button:hover{background:#dcdfe4}
+.chip-set{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* --- Tables (mat-table) --- */
+.table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--divider);background:var(--surface);max-width:100%}
+table.mt{border-collapse:collapse;width:100%;font-size:.9rem}
+table.mt caption{text-align:left;padding:12px 16px;font-weight:600;color:var(--text)}
+table.mt th{text-align:left;font-size:.78rem;font-weight:600;color:var(--text-2);padding:10px 12px;border-bottom:1px solid var(--divider);background:#fafbfc;white-space:nowrap}
+table.mt td{padding:10px 12px;border-bottom:1px solid var(--divider);vertical-align:middle}
+table.mt tr:last-child td{border-bottom:0}
+table.mt tbody tr:hover{background:#f7f9fb}
+table.mt tr.active-row{background:var(--primary-container)}
+table.mt .r{text-align:right}
+table.mt td.r{font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{padding:32px 16px;text-align:center;color:var(--text-2)}
+.empty .big{font-size:2rem;display:block;margin-bottom:4px}
+
+/* --- Key/value list --- */
+dl.kv{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:6px 16px;margin:0}
+dl.kv dt{color:var(--text-2);font-size:.85rem}
+dl.kv dd{margin:0;font-weight:500;min-width:0;overflow-wrap:anywhere}
+.stat{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-1);padding:14px 16px}
+.stat .label{font-size:.8rem;color:var(--text-2)}
+.stat .value{font-size:1.35rem;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* --- Tabs (mat-tab-group) --- */
+.tabs{display:flex;border-bottom:1px solid var(--divider);gap:0;margin-bottom:16px;overflow-x:auto}
+.tabs [role="tab"]{font:inherit;font-weight:600;font-size:.9rem;background:transparent;border:0;border-bottom:3px solid transparent;padding:12px 20px;cursor:pointer;color:var(--text-2);white-space:nowrap}
+.tabs [role="tab"][aria-selected="true"]{color:var(--primary);border-bottom-color:var(--primary)}
+.tabs [role="tab"]:hover{background:var(--surface-variant)}
+
+/* --- Expansion panel --- */
+details.panel{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-1);margin-bottom:10px}
+details.panel>summary{list-style:none;cursor:pointer;padding:14px 20px;display:flex;align-items:center;gap:12px;font-weight:600}
+details.panel>summary::-webkit-details-marker{display:none}
+details.panel>summary::after{content:"\25BE";margin-left:auto;transition:transform .15s;color:var(--text-2)}
+details.panel[open]>summary::after{transform:rotate(180deg)}
+details.panel>.panel-body{padding:4px 20px 16px;border-top:1px solid var(--divider)}
+
+/* --- Stepper / timeline --- */
+ol.timeline{list-style:none;margin:0;padding:0}
+ol.timeline li{position:relative;padding:0 0 18px 40px;min-height:32px}
+ol.timeline li::before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--divider)}
+ol.timeline li:last-child::before{display:none}
+ol.timeline .dot{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;border:2px solid}
+ol.timeline .done .dot{background:var(--primary);color:#fff;border-color:var(--primary)}
+ol.timeline .current .dot{background:#fff;color:var(--primary);border-color:var(--primary);box-shadow:0 0 0 4px var(--primary-container)}
+ol.timeline .todo .dot{background:#fff;color:#6b717b;border-color:#b8bdc5}
+ol.timeline .t-title{font-weight:600}
+ol.timeline .todo .t-title{color:var(--text-2);font-weight:500}
+.stepper{display:flex;gap:0;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.stepper .step{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--text-2)}
+.stepper .step .n{width:24px;height:24px;border-radius:50%;background:#b8bdc5;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700}
+.stepper .step.on{color:var(--text);font-weight:600}
+.stepper .step.on .n,.stepper .step.done .n{background:var(--primary)}
+.stepper .line{width:36px;height:1px;background:var(--divider);margin:0 8px}
+
+/* --- Dialog (mat-dialog) --- */
+dialog{border:0;border-radius:12px;box-shadow:var(--shadow-3);padding:0;width:min(520px,calc(100vw - 24px));color:var(--text)}
+dialog::backdrop{background:rgba(16,24,40,.45)}
+dialog .d-head{padding:20px 24px 4px}
+dialog .d-body{padding:4px 24px 8px}
+dialog .d-actions{padding:8px 24px 20px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* --- Snackbar --- */
+.snackbar{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140%);background:#2b3038;color:#fff;padding:12px 20px;border-radius:6px;box-shadow:var(--shadow-3);z-index:200;max-width:calc(100vw - 24px);transition:transform .2s;font-size:.9rem}
+.snackbar{visibility:hidden;opacity:0}
+.snackbar.show{transform:translateX(-50%) translateY(0);visibility:visible;opacity:1}
+
+/* --- Misc --- */
+.hidden{display:none!important}
+.divider{height:1px;background:var(--divider);margin:16px 0;border:0}
+.badge-ver{display:inline-flex;align-items:center;gap:4px;background:var(--primary-container);color:var(--on-primary-container);border-radius:12px;padding:2px 10px;font-size:.8rem;font-weight:600}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:12px}
+.filters .field{min-width:200px}
+.bar-chart{display:flex;flex-direction:column;gap:8px}
+.bar-row{display:grid;grid-template-columns:90px 1fr 70px;gap:8px;align-items:center;font-size:.85rem}
+.bar-track{background:var(--surface-variant);border-radius:4px;height:18px;overflow:hidden}
+.bar-fill{height:100%;background:var(--primary)}
+.pager{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:8px 12px;font-size:.85rem;color:var(--text-2);border-top:1px solid var(--divider)}
+
+.prod-card h2{font-size:1.05rem;margin:0}
+.prod-card dl.kv{grid-template-columns:minmax(0,auto) minmax(0,1fr);font-size:.88rem}
+.rate{font-size:1.5rem;font-weight:600;color:var(--primary)}
+.doc-list{list-style:none;margin:0;padding:0;border:1px solid var(--divider);border-radius:8px;background:var(--surface)}
+.doc-list li{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;padding:12px 14px}
+.doc-list li+li{border-top:1px solid var(--divider)}
+.doc-list .dn{font-weight:600}
+.doc-list .meta{font-size:.8rem;color:var(--text-2);overflow-wrap:anywhere}
+.checklist{margin:4px 0 0;padding-left:0;list-style:none}
+.checklist li{padding:4px 0;display:flex;gap:8px}
+.checklist li::before{content:"\2610";color:var(--text-2)}
+.upload-btn input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.upload-btn{position:relative}
+.upload-btn:focus-within{outline:3px solid var(--focus);outline-offset:2px;border-radius:20px}
+@media (max-width:480px){.stepper .line{width:12px;margin:0 4px}.stepper .step .lbl{font-size:.78rem}}
+</style>
+</head>
+<body class="applicant">
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="mock-bar" role="region" aria-label="Mockup controls (not part of product UI)"><strong>Mockup E6-S3</strong><button type="button" data-state="catalogue" aria-pressed="true">Happy path: catalogue</button>
+<button type="button" data-state="form">Form: Personal Loan</button>
+<button type="button" data-state="range">Error: amount/tenure out of range</button>
+<button type="button" data-state="violation">Error: 422 POLICY_VIOLATION (R-INC-01)</button>
+<button type="button" data-state="decision">Success: decision + uploads</button>
+<button type="button" data-state="empty">Empty: no products</button></div>
+<header class="toolbar" role="banner"><p class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2 2 7v2h20V7L12 2zm-7 9v7H3v2h18v-2h-2v-7h-2v7h-3v-7h-2v7H8v-7H5z"/></svg><span>TrueLend</span></p><nav aria-label="Main navigation" data-guard="role:APPLICANT"><ul><li><a href="#/apply" aria-current="page">Apply</a></li><li><a href="#/track">Track</a></li><li><a href="#/repay">Repay</a></li></ul></nav><span class="spacer"></span><div class="user"><span class="bizdate" data-api="GET /api/v1/business-date" title="GET /api/v1/business-date">Business date: <span data-field="business_date" data-raw="2026-12-12">12 Dec 2026</span></span><span class="who"><span data-field="display_name">Asha Verma</span><span class="role" data-field="role" data-raw="APPLICANT">Applicant</span></span><button type="button" class="btn-toolbar" data-api="POST /api/v1/auth/sign-out" title="POST /api/v1/auth/sign-out" onclick="snackbar('POST /api/v1/auth/sign-out (204): token cleared, returning to /sign-in')">Sign out</button></div></header>
+<main id="main" tabindex="-1">
+<nav class="stepper" aria-label="Application progress"><span class="step" id="s1"><span class="n">1</span><span class="lbl">Choose product</span></span><span class="line" aria-hidden="true"></span><span class="step" id="s2"><span class="n">2</span><span class="lbl">Your details</span></span><span class="line" aria-hidden="true"></span><span class="step" id="s3"><span class="n">3</span><span class="lbl">Decision &amp; documents</span></span></nav>
+
+<section id="v-catalogue" aria-labelledby="cat-h">
+  <div class="page-head"><div><h1 id="cat-h">Choose a loan</h1><p class="muted small">Signed in as <span data-field="display_name" data-api="GET /api/v1/auth/me">Asha Verma</span>. Terms from policy <span class="badge-ver">v<span data-field="policy_version">1</span></span> <span class="api">GET /api/v1/catalogue</span></p></div></div>
+  <div class="grid grid-auto" id="cards"></div>
+  <div id="cat-empty" class="card empty hidden" role="status"><span class="big" aria-hidden="true">&#128203;</span><h2>No loan products are available right now</h2><p>Please check again later or contact your branch.</p></div>
+</section>
+
+<section id="v-form" class="hidden" aria-labelledby="form-h">
+  <button type="button" class="btn btn-text" id="back-cat">&larr; All products</button>
+  <div class="grid grid-2" style="align-items:start">
+    <div class="card">
+      <h1 id="form-h" style="font-size:1.3rem">Apply: <span data-field="product_name" id="f-pname"></span></h1>
+      <p class="small muted" id="f-terms"></p>
+      <div id="violation" class="alert alert-error hidden" role="alert" tabindex="-1">
+        <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+        <div><h2 style="font-size:1rem">We can't accept this application</h2><ul id="violation-msgs"></ul><p class="small">Your details have been kept. No application was created. You can change your details or choose another product.</p></div>
+      </div>
+      <form id="apply-form" novalidate>
+        <input type="hidden" name="product_code" data-field="product_code" id="product_code">
+        <div class="field has-prefix" id="ff-amount"><label class="fl" for="amount">Loan amount</label><span class="prefix" aria-hidden="true">&#8377;</span><input id="amount" name="amount" data-field="amount" inputmode="decimal" autocomplete="off" aria-describedby="amount-h amount-e"><div class="hint" id="amount-h"></div><div class="err" id="amount-e"></div></div>
+        <div class="field" id="ff-tenure"><label class="fl" for="tenure_months">Tenure (months)</label><input id="tenure_months" name="tenure_months" data-field="tenure_months" inputmode="numeric" aria-describedby="tenure-h tenure-e"><div class="hint" id="tenure-h"></div><div class="err" id="tenure-e"></div></div>
+        <div class="field has-prefix" id="ff-income"><label class="fl" for="declared_monthly_income">Monthly income (take-home)</label><span class="prefix" aria-hidden="true">&#8377;</span><input id="declared_monthly_income" name="declared_monthly_income" data-field="declared_monthly_income" inputmode="decimal" aria-describedby="inc-h inc-e"><div class="hint" id="inc-h">Before deductions for existing EMIs</div><div class="err" id="inc-e"></div></div>
+        <div class="field" id="ff-dob"><label class="fl" for="date_of_birth">Date of birth</label><input id="date_of_birth" name="date_of_birth" data-field="date_of_birth" type="date" aria-describedby="dob-e"><div class="hint">&nbsp;</div><div class="err" id="dob-e"></div></div>
+        <div class="field" id="ff-pan"><label class="fl" for="pan">PAN</label><input id="pan" name="pan" data-field="pan" autocomplete="off" maxlength="10" style="text-transform:uppercase" aria-describedby="pan-h pan-e"><div class="hint" id="pan-h">10 characters, e.g. ABCDE1234F. Shown masked after submission.</div><div class="err" id="pan-e"></div></div>
+        <div class="field" id="ff-aadhaar"><label class="fl" for="aadhaar">Aadhaar number</label><input id="aadhaar" name="aadhaar" data-field="aadhaar" inputmode="numeric" autocomplete="off" maxlength="14" aria-describedby="aad-h aad-e"><div class="hint" id="aad-h">12 digits. Shown masked after submission.</div><div class="err" id="aad-e"></div></div>
+        <div class="card-actions"><span class="api">POST /api/v1/applications</span><button type="submit" class="btn btn-filled" data-api="POST /api/v1/applications">Submit application</button></div>
+      </form>
+    </div>
+    <aside class="card outlined" aria-labelledby="chk-h">
+      <h2 id="chk-h" style="font-size:1rem">Documents you will need</h2>
+      <p class="small muted">From the <span id="chk-prod"></span> checklist in policy v1. You upload these after submitting.</p>
+      <ul class="checklist" id="checklist"></ul>
+      <hr class="divider">
+      <p class="small muted" style="margin:0">Estimated EMI: <strong class="num" id="emi-est">-</strong> per month (indicative; final EMI is set at approval).</p>
+    </aside>
+  </div>
+</section>
+
+<section id="v-decision" class="hidden" aria-labelledby="dec-h">
+  <div class="card">
+    <div class="card-title"><h1 id="dec-h" tabindex="-1" style="font-size:1.3rem">Application submitted</h1><span class="chip st-ok" data-field="state" data-raw="AUTO_APPROVED">Pre-approved</span></div>
+    <dl class="kv">
+      <dt>Application ID</dt><dd class="mono" data-field="id">APP-000021</dd>
+      <dt>Product</dt><dd><span data-field="product_name">Personal Loan</span></dd>
+      <dt>Amount</dt><dd class="num" data-field="amount" data-money="500000.00"></dd>
+      <dt>Tenure</dt><dd><span data-field="tenure_months">36</span> months</dd>
+      <dt>PAN</dt><dd class="mono" data-field="pan_masked">XXXXX0002X</dd>
+      <dt>Aadhaar</dt><dd class="mono" data-field="aadhaar_masked">XXXX XXXX 0101</dd>
+      <dt>Policy version</dt><dd>v<span data-field="policy_version">1</span></dd>
+    </dl>
+    <div class="alert alert-success" role="status" style="margin-top:16px"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"/></svg>
+      <div><h2 style="font-size:1rem">Decision: <span data-field="decision.outcome" data-raw="AUTO_APPROVE">Pre-approved, subject to documents</span></h2>
+      <ul><li data-field="decision.customer_messages[]" data-code="A-OK-01">Good news: your application meets our lending criteria. Please upload the required documents so we can complete verification.</li></ul></div></div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h2 style="font-size:1.05rem">Upload documents</h2>
+    <p class="small muted">PDF, JPG or PNG up to 10 MB each. <span class="api">POST /api/v1/applications/APP-000021/documents/{document_id}/upload</span></p>
+    <ul class="doc-list" id="doc-list"></ul>
+    <p class="small muted" id="doc-progress" role="status" aria-live="polite" style="margin-top:8px"></p>
+  </div>
+</section>
+</main>
+<div id="snackbar" class="snackbar" role="status" aria-live="polite"></div>
+<script>
+/* ===== TrueLend mockup helpers (mirror Angular pipes inrMoney / maskPan / maskAadhaar, E1-S5) ===== */
+function inr(v){ /* string decimal -> ₹ with Indian grouping, 2dp */
+  if(v===null||v===undefined||v==='') return '—';
+  var s=String(v).trim(), neg=s.charAt(0)==='-'; if(neg) s=s.slice(1);
+  var parts=s.split('.'), ip=parts[0].replace(/^0+(?=\d)/,''), fp=((parts[1]||'')+'00').slice(0,2);
+  var last3=ip.slice(-3), rest=ip.slice(0,-3);
+  if(rest) last3=','+last3;
+  rest=rest.replace(/\B(?=(\d{2})+(?!\d))/g,',');
+  return (neg?'-':'')+'₹'+rest+last3+'.'+fp;
+}
+function maskPan(p){ return p? 'XXXXX'+p.slice(5,9)+'X' : '—'; }
+function maskAadhaar(a){ a=String(a||'').replace(/\D/g,''); return a? 'XXXX XXXX '+a.slice(-4) : '—'; }
+function fmtDate(d){ if(!d) return '—'; var m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; var x=String(d).slice(0,10).split('-'); return parseInt(x[2],10)+' '+m[parseInt(x[1],10)-1]+' '+x[0]; }
+function fmtDateTime(t){ if(!t) return '—'; return fmtDate(t)+', '+String(t).slice(11,16)+(/Z$/.test(t)?' UTC':''); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function $(s,r){ return (r||document).querySelector(s); }
+function $$(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+function snackbar(msg){ var el=$('#snackbar'); el.textContent=msg; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(function(){el.classList.remove('show');},4500); }
+function setInvalid(field,msg){ var f=typeof field==='string'?$(field):field; var e=f.querySelector('.err'); if(msg){ f.classList.add('invalid'); if(e) e.textContent=msg; var c=f.querySelector('input,select,textarea'); if(c){c.setAttribute('aria-invalid','true');} } else { f.classList.remove('invalid'); var c2=f.querySelector('input,select,textarea'); if(c2) c2.removeAttribute('aria-invalid'); } return !!msg; }
+/* money validation shared by repay screens: positive, max 2 decimals */
+function moneyError(v){ v=String(v||'').trim(); if(!v) return 'Amount is required'; if(!/^-?\d+(\.\d+)?$/.test(v)) return 'Enter a valid amount'; if(/\.\d{3,}$/.test(v)) return 'Use at most 2 decimal places'; if(parseFloat(v)<=0) return 'Amount must be greater than zero'; return ''; }
+/* mockup state toggles: <button data-state="x"> in .mock-bar, calls window.onMockState(x) */
+document.addEventListener('click',function(e){ var b=e.target.closest('.mock-bar [data-state]'); if(!b) return; $$('.mock-bar [data-state]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));}); if(window.onMockState) window.onMockState(b.getAttribute('data-state')); });
+/* render all [data-money] and [data-mask] */
+function hydrate(root){ $$('[data-money]',root).forEach(function(el){ el.textContent=inr(el.getAttribute('data-money')); }); }
+document.addEventListener('DOMContentLoaded',function(){ hydrate(document); });
+/* deep link to a mockup state: FILE.html#state=<name> */
+window.addEventListener('load',function(){ var m=/state=([\w-]+)/.exec(location.hash); if(m){ var b=document.querySelector('.mock-bar [data-state="'+m[1]+'"]'); if(b) b.click(); } });
+
+var DOC_LABEL={ID_PROOF:'ID proof',ADDRESS_PROOF:'Address proof',SALARY_SLIPS_3M:'Salary slips (last 3 months)',BANK_STATEMENT_6M:'Bank statement (last 6 months)',INCOME_PROOF:'Income proof',VEHICLE_QUOTATION:'Vehicle quotation',ADMISSION_LETTER:'Admission letter',FEE_STRUCTURE:'Fee structure',CO_APPLICANT_INCOME_PROOF:'Co-applicant income proof'};
+function D(a){ return a.map(function(t){return {document_type:t,label:DOC_LABEL[t]};}); }
+var CAT={policy_version:1,products:[
+ {product_code:'PERSONAL',product_name:'Personal Loan',annual_rate:'13.50',min_amount:'50000.00',max_amount:'1500000.00',min_tenure_months:12,max_tenure_months:60,min_monthly_income:'25000.00',required_documents:D(['ID_PROOF','ADDRESS_PROOF','SALARY_SLIPS_3M','BANK_STATEMENT_6M'])},
+ {product_code:'VEHICLE',product_name:'Vehicle Loan',annual_rate:'9.50',min_amount:'100000.00',max_amount:'2500000.00',min_tenure_months:12,max_tenure_months:84,min_monthly_income:'20000.00',required_documents:D(['ID_PROOF','ADDRESS_PROOF','INCOME_PROOF','VEHICLE_QUOTATION'])},
+ {product_code:'EDUCATION',product_name:'Education Loan',annual_rate:'10.50',min_amount:'50000.00',max_amount:'2000000.00',min_tenure_months:12,max_tenure_months:120,min_monthly_income:'15000.00',required_documents:D(['ID_PROOF','ADMISSION_LETTER','FEE_STRUCTURE','CO_APPLICANT_INCOME_PROOF'])}]};
+var cur=null, mode='ok', docs=[];
+function step(n){ ['s1','s2','s3'].forEach(function(id,i){ var el=$('#'+id); el.classList.toggle('on',i+1===n); el.classList.toggle('done',i+1<n); if(i+1===n) el.setAttribute('aria-current','step'); else el.removeAttribute('aria-current'); }); }
+function view(v){ ['catalogue','form','decision'].forEach(function(x){ $('#v-'+x).classList.toggle('hidden',x!==v); }); step({catalogue:1,form:2,decision:3}[v]); }
+function renderCards(list){ $('#cards').innerHTML=list.map(function(p){ return '<article class="card prod-card" aria-labelledby="pc-'+p.product_code+'"><div class="card-title"><h2 id="pc-'+p.product_code+'" data-field="product_name">'+esc(p.product_name)+'</h2></div>'+
+  '<p style="margin:0 0 8px"><span class="rate" data-field="annual_rate">'+p.annual_rate+'%</span> <span class="small muted">p.a. reducing balance</span></p>'+
+  '<dl class="kv"><dt>Amount</dt><dd class="num"><span data-field="min_amount">'+inr(p.min_amount)+'</span> - <span data-field="max_amount">'+inr(p.max_amount)+'</span></dd><dt>Tenure</dt><dd><span data-field="min_tenure_months">'+p.min_tenure_months+'</span> - <span data-field="max_tenure_months">'+p.max_tenure_months+'</span> months</dd><dt>Min. income</dt><dd class="num" data-field="min_monthly_income">'+inr(p.min_monthly_income)+' / month</dd><dt>Documents</dt><dd>'+p.required_documents.length+' required</dd></dl>'+
+  '<div class="card-actions"><button type="button" class="btn btn-filled" data-pick="'+p.product_code+'" aria-label="Apply for '+esc(p.product_name)+'">Apply</button></div></article>'; }).join('');
+  $('#cat-empty').classList.toggle('hidden',list.length>0); }
+$('#cards').addEventListener('click',function(e){ var b=e.target.closest('[data-pick]'); if(b) pick(b.getAttribute('data-pick')); });
+function pick(code,fill){ cur=CAT.products.filter(function(p){return p.product_code===code;})[0]; view('form'); $('#product_code').value=code; $('#f-pname').textContent=cur.product_name; $('#chk-prod').textContent=cur.product_name;
+  $('#f-terms').innerHTML=cur.annual_rate+'% p.a. &middot; '+inr(cur.min_amount)+' - '+inr(cur.max_amount)+' &middot; '+cur.min_tenure_months+'-'+cur.max_tenure_months+' months';
+  $('#amount-h').textContent='Between '+inr(cur.min_amount)+' and '+inr(cur.max_amount); $('#tenure-h').textContent='Between '+cur.min_tenure_months+' and '+cur.max_tenure_months+' months';
+  $('#checklist').innerHTML=cur.required_documents.map(function(d){return '<li data-field="required_documents[].label" data-raw="'+d.document_type+'">'+esc(d.label)+'</li>';}).join('');
+  $('#violation').classList.add('hidden'); $$('#apply-form .field').forEach(function(f){setInvalid(f,'');});
+  if(fill!==false){ $('#amount').value='500000.00'; $('#tenure_months').value='36'; $('#declared_monthly_income').value='120000.00'; $('#date_of_birth').value='1986-03-01'; $('#pan').value='TRLPA0002K'; $('#aadhaar').value='800000000101'; }
+  emi(); $('#form-h').setAttribute('tabindex','-1'); $('#form-h').focus(); }
+$('#back-cat').onclick=function(){ view('catalogue'); };
+function emi(){ var P=parseFloat($('#amount').value), n=parseInt($('#tenure_months').value,10), r=parseFloat(cur.annual_rate)/1200; if(!(P>0&&n>0)){ $('#emi-est').textContent='-'; return; } var x=Math.pow(1+r,n); $('#emi-est').textContent=inr((P*r*x/(x-1)).toFixed(2)); }
+function rangeCheck(){ var bad=false, a=$('#amount').value.trim(), t=$('#tenure_months').value.trim();
+  bad=setInvalid('#ff-amount',!a?'Enter the loan amount':(!/^\d+(\.\d{1,2})?$/.test(a)?'Enter an amount with at most 2 decimals':(parseFloat(a)<parseFloat(cur.min_amount)||parseFloat(a)>parseFloat(cur.max_amount)?'Amount must be between '+inr(cur.min_amount)+' and '+inr(cur.max_amount):'')))||bad;
+  bad=setInvalid('#ff-tenure',!t?'Enter the tenure':(!/^\d+$/.test(t)||+t<cur.min_tenure_months||+t>cur.max_tenure_months?'Tenure must be between '+cur.min_tenure_months+' and '+cur.max_tenure_months+' months':''))||bad; return bad; }
+$('#amount').addEventListener('input',function(){ rangeCheck(); emi(); }); $('#tenure_months').addEventListener('input',function(){ rangeCheck(); emi(); });
+$('#apply-form').addEventListener('submit',function(e){ e.preventDefault(); var bad=rangeCheck();
+  bad=setInvalid('#ff-income',$('#declared_monthly_income').value.trim()?'':'Enter your monthly income')||bad;
+  bad=setInvalid('#ff-dob',$('#date_of_birth').value?'':'Enter your date of birth')||bad;
+  bad=setInvalid('#ff-pan',/^[A-Z]{5}\d{4}[A-Z]$/.test($('#pan').value.toUpperCase())?'':'Enter a valid PAN, e.g. ABCDE1234F')||bad;
+  bad=setInvalid('#ff-aadhaar',/^\d{12}$/.test($('#aadhaar').value.replace(/\s/g,''))?'':'Enter the 12-digit Aadhaar number')||bad;
+  if(bad){ var f=$('#apply-form .invalid input'); if(f) f.focus(); return; }
+  if(parseFloat($('#declared_monthly_income').value)<parseFloat(cur.min_monthly_income)){ showViolation(); return; }
+  showDecision(); });
+function showViolation(){ $('#violation-msgs').innerHTML='<li data-field="details.customer_messages[]" data-code="R-INC-01">Your monthly income is below the minimum required for this product.</li>'; $('#violation').classList.remove('hidden'); $('#violation').focus(); }
+function showDecision(){ view('decision'); docs=CAT.products[0].required_documents.map(function(d,i){return {id:'DOC-0000'+(81+i),document_type:d.document_type,label:d.label,status:'PENDING',filename:null,size_bytes:null};}); renderDocs(); hydrate($('#v-decision')); $('#dec-h').focus(); }
+function renderDocs(){ $('#doc-list').innerHTML=docs.map(function(d){ var up=d.status==='UPLOADED'; return '<li data-doc="'+d.id+'"><div style="min-width:0"><div class="dn" data-field="label" data-raw="'+d.document_type+'">'+esc(d.label)+'</div>'+(up?'<div class="meta"><span data-field="filename">'+esc(d.filename)+'</span> &middot; <span data-field="size_bytes" data-raw="'+d.size_bytes+'">'+(d.size_bytes/1024).toFixed(0)+' KB</span></div>':'')+'</div>'+
+  '<div class="row" style="gap:8px"><span class="chip '+(up?'st-up':'st-neutral')+'" data-field="status" data-raw="'+d.status+'">'+(up?'Uploaded':'Pending')+'</span>'+(up?'':'<label class="btn btn-outlined btn-sm upload-btn" data-api="POST /api/v1/applications/APP-000021/documents/'+d.id+'/upload">Upload<span class="sr-only"> '+esc(d.label)+'</span><input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" data-up="'+d.id+'"></label>')+'</div></li>'; }).join('');
+  var n=docs.filter(function(d){return d.status==='UPLOADED';}).length; $('#doc-progress').textContent=n+' of '+docs.length+' documents uploaded'+(n===docs.length?'. Your application is now with our verification team.':''); }
+$('#doc-list').addEventListener('change',function(e){ var i=e.target.closest('[data-up]'); if(!i) return; var d=docs.filter(function(x){return x.id===i.getAttribute('data-up');})[0]; var f=i.files[0]; d.status='UPLOADED'; d.filename=f?f.name:'document.pdf'; d.size_bytes=f?f.size:248000; renderDocs(); snackbar(d.label+' uploaded'); var nx=$('#doc-list input[type=file]'); if(nx) nx.focus(); });
+window.onMockState=function(s){ renderCards(CAT.products); view('catalogue');
+  if(s==='form') pick('PERSONAL');
+  if(s==='range'){ pick('PERSONAL'); $('#amount').value='2000000'; $('#tenure_months').value='72'; rangeCheck(); emi(); }
+  if(s==='violation'){ pick('PERSONAL'); $('#declared_monthly_income').value='18000.00'; $('#apply-form').requestSubmit(); }
+  if(s==='decision'){ pick('PERSONAL'); showDecision(); docs[0].status='UPLOADED'; docs[0].filename='pan-card-front.jpg'; docs[0].size_bytes=312400; renderDocs(); }
+  if(s==='empty') renderCards([]); };
+renderCards(CAT.products); view('catalogue');
+</script>
+</body>
+</html>

@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrueLend - Admin - applications and overrides (mockup E10-S4)</title>
+<!--
+Mockup E10-S4: /admin applications table with status and product filter selects; changing a filter updates the table to matching rows and
+the URL query parameters; 'Override' appears only on AUTO_REJECTED rows; the override dialog requires a reason code (from the pinned policy)
+and a comment of at least 10 characters before Confirm is enabled; confirming sets the row to OVERRIDDEN and shows a snackbar.
+Desktop-first (1280px). Rows = the 20 seed applications of data-models.md 5.4 in their post-seed states.
+API used (specs/design/api-contracts.md):
+  EP-32 GET  /api/v1/admin/applications?status=&product=&limit=50&offset=0 -> Page<ApplicationSummary> {items:[{id, applicant_name, product_code,
+                                         product_name, amount, state, latest_outcome, policy_version, submitted_at}], total, limit, offset}
+  EP-09 GET  /api/v1/catalogue          -> products[].product_code / product_name (product filter options)
+  EP-12 GET  /api/v1/policies/{version} -> document.reason_codes[{code, internal_description}] of the row's pinned policy_version
+  EP-33 POST /api/v1/admin/applications/{application_id}/override  body {reason_code, comment} -> {id, state:"OVERRIDDEN", override:{id,
+                                         application_id, admin_id, original_outcome, reason_code, comment, policy_version, created_at}}
+Schema gaps: none.
+-->
+<style>
+/* ===== TrueLend mockup base: Material-style neutral banking theme (G9) ===== */
+:root{
+  --primary:#1f4b7a; --primary-dark:#163a5f; --on-primary:#ffffff; --primary-container:#dbe6f3; --on-primary-container:#0f2c4a;
+  --bg:#f4f5f7; --surface:#ffffff; --surface-variant:#eef0f3; --text:#1b1f24; --text-2:#454c57;
+  --outline:#757c88; --divider:#d8dce2;
+  --error:#b3261e; --error-container:#fbe5e3; --on-error-container:#5f130f;
+  --success:#1d6a39; --success-container:#dff1e5; --warn:#7a5200; --warn-container:#fdf0d2; --info:#1f4b7a; --info-container:#e3ecf6;
+  --radius:8px; --shadow-1:0 1px 2px rgba(16,24,40,.12),0 1px 3px rgba(16,24,40,.08); --shadow-3:0 8px 24px rgba(16,24,40,.22);
+  --focus:#c25e00;
+  font-family:"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Sans",sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;overflow-x:hidden}
+h1,h2,h3,h4{margin:0 0 .5rem;line-height:1.25;font-weight:600}
+h1{font-size:1.5rem} h2{font-size:1.2rem} h3{font-size:1.05rem} h4{font-size:.95rem}
+p{margin:0 0 .75rem}
+a{color:var(--primary)}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--text-2)}
+.small{font-size:.85rem}
+.sr-only{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+[tabindex="-1"]:focus{outline:none}
+.skip-link{position:absolute;left:8px;top:-48px;background:var(--surface);color:var(--primary);padding:8px 12px;border-radius:4px;z-index:100;box-shadow:var(--shadow-1)}
+.skip-link:focus{top:8px}
+
+/* --- Mockup control strip (not part of the product UI) --- */
+.mock-bar{background:repeating-linear-gradient(45deg,#fffbe9,#fffbe9 10px,#fff5d1 10px,#fff5d1 20px);border-bottom:1px dashed #9a7b00;padding:6px 16px;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:.8rem;color:#3d3000}
+.mock-bar strong{margin-right:4px}
+.mock-bar button{font:inherit;font-size:.8rem;border:1px solid #9a7b00;background:#fff;color:#3d3000;border-radius:14px;padding:3px 10px;cursor:pointer}
+.mock-bar button[aria-pressed="true"]{background:#3d3000;color:#fff}
+
+/* --- Toolbar --- */
+.toolbar{background:var(--primary);color:var(--on-primary);min-height:60px;display:flex;align-items:center;gap:12px;padding:0 16px;box-shadow:var(--shadow-1);position:relative;z-index:5;flex-wrap:wrap}
+.toolbar .brand{font-size:1.25rem;font-weight:600;letter-spacing:.2px;display:flex;align-items:center;gap:8px;margin:0;color:inherit}
+.toolbar .brand svg{width:26px;height:26px}
+.toolbar .spacer{flex:1}
+.toolbar nav ul{list-style:none;display:flex;gap:4px;margin:0;padding:0;flex-wrap:wrap}
+.toolbar nav a{color:var(--on-primary);text-decoration:none;padding:8px 12px;border-radius:4px;display:inline-block;font-size:.92rem}
+.toolbar nav a:hover{background:rgba(255,255,255,.12)}
+.toolbar nav a[aria-current="page"]{background:rgba(255,255,255,.2);font-weight:600;box-shadow:inset 0 -3px 0 #fff}
+.toolbar .user{display:flex;align-items:center;gap:10px;font-size:.85rem}
+.toolbar .user .who{display:flex;flex-direction:column;line-height:1.2;text-align:right}
+.toolbar .user .role{opacity:.9;font-size:.75rem}
+.toolbar .bizdate{background:rgba(255,255,255,.14);padding:4px 10px;border-radius:14px;font-size:.8rem;white-space:nowrap}
+.toolbar :focus-visible{outline-color:#ffd08a}
+.btn-toolbar{background:transparent;color:#fff;border:1px solid rgba(255,255,255,.7);border-radius:4px;padding:6px 12px;font:inherit;font-size:.85rem;cursor:pointer}
+.btn-toolbar:hover{background:rgba(255,255,255,.12)}
+
+/* --- Layout --- */
+main{display:block;max-width:1280px;margin:0 auto;padding:24px}
+.staff main{min-width:0}
+.page-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.page-head p{margin:0}
+.grid{display:grid;gap:16px}
+.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid-auto{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.stack>*+*{margin-top:12px}
+@media (max-width:720px){.grid-2,.grid-3{grid-template-columns:minmax(0,1fr)} main{padding:16px 12px}}
+
+/* --- Cards --- */
+.card{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-1);padding:16px 20px;min-width:0}
+.card.outlined{box-shadow:none;border:1px solid var(--divider)}
+.card-title{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:8px}
+.card-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:12px;align-items:center}
+.card.selected{outline:2px solid var(--primary)}
+
+/* --- Buttons --- */
+.btn{font:inherit;font-size:.9rem;font-weight:600;letter-spacing:.2px;border-radius:20px;padding:8px 20px;min-height:40px;cursor:pointer;border:1px solid transparent;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none;line-height:1.2}
+.btn-filled{background:var(--primary);color:var(--on-primary)}
+.btn-filled:hover:not(:disabled){background:var(--primary-dark)}
+.btn-outlined{background:transparent;color:var(--primary);border-color:var(--outline)}
+.btn-outlined:hover:not(:disabled){background:var(--primary-container)}
+.btn-text{background:transparent;color:var(--primary);padding:8px 12px}
+.btn-text:hover:not(:disabled){background:var(--primary-container)}
+.btn-danger{background:var(--error);color:#fff}
+.btn-danger-outlined{background:transparent;color:var(--error);border-color:var(--error)}
+.btn-sm{min-height:32px;padding:4px 14px;font-size:.82rem}
+.btn:disabled{background:#e3e5e8;color:#6b717b;border-color:#d0d3d8;cursor:not-allowed}
+.btn-text:disabled{background:transparent}
+.icon-btn{background:transparent;border:0;border-radius:50%;width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;color:var(--text-2)}
+.icon-btn:hover:not(:disabled){background:var(--surface-variant)}
+.icon-btn:disabled{color:#a3a8b0;cursor:not-allowed}
+
+/* --- API caption --- */
+.api{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.72rem;color:#3b4250;background:#eceff3;border:1px solid #d3d8de;border-radius:4px;padding:1px 6px;white-space:normal;overflow-wrap:anywhere;max-width:100%;vertical-align:middle;font-weight:400;letter-spacing:0}
+.api-block{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+
+/* --- Outlined form field (mat-form-field appearance="outline") --- */
+.field{position:relative;margin:8px 0 4px;min-width:0}
+.field label.fl{position:absolute;left:10px;top:-9px;background:var(--surface);padding:0 4px;font-size:.78rem;color:var(--text-2);z-index:1;max-width:calc(100% - 20px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.field input,.field select,.field textarea{width:100%;font:inherit;font-size:.95rem;color:var(--text);background:var(--surface);border:1px solid var(--outline);border-radius:4px;padding:12px 12px;min-height:48px}
+.field textarea{min-height:88px;resize:vertical}
+.field input:hover,.field select:hover,.field textarea:hover{border-color:var(--text)}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border:2px solid var(--primary);padding:11px 11px}
+.field input:focus-visible,.field select:focus-visible,.field textarea:focus-visible{box-shadow:0 0 0 3px rgba(194,94,0,.35)}
+.field:focus-within label.fl{color:var(--primary)}
+.field input[readonly]{background:var(--surface-variant);border-style:dashed}
+.field .prefix{position:absolute;left:12px;top:13px;color:var(--text-2);pointer-events:none}
+.field.has-prefix input{padding-left:28px}
+.field.has-prefix input:focus{padding-left:27px}
+.field .hint{font-size:.76rem;color:var(--text-2);margin:3px 12px 0;min-height:1em}
+.field .err{font-size:.78rem;color:var(--error);margin:3px 12px 0;display:none;font-weight:500}
+.field .err::before{content:"\26A0  ";}
+.field.invalid input,.field.invalid select,.field.invalid textarea{border:2px solid var(--error);padding:11px}
+.field.invalid.has-prefix input{padding-left:27px}
+.field.invalid label.fl{color:var(--error)}
+.field.invalid .err{display:block}
+.field.invalid .hint{display:none}
+.field-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px}
+.field-row.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.field-row.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:720px){.field-row,.field-row.three,.field-row.four{grid-template-columns:minmax(0,1fr)}}
+fieldset{border:1px solid var(--divider);border-radius:var(--radius);padding:12px 16px 8px;margin:12px 0;min-width:0}
+legend{font-weight:600;padding:0 6px;font-size:.92rem}
+.check{display:flex;align-items:center;gap:8px;margin:6px 0}
+.check input{width:18px;height:18px;accent-color:var(--primary)}
+
+/* --- Alerts / banners --- */
+.alert{display:flex;gap:12px;align-items:flex-start;border-radius:var(--radius);padding:12px 16px;margin:12px 0;border:1px solid}
+.alert .ico{flex:none;width:22px;height:22px;margin-top:1px}
+.alert h3,.alert h4{margin:0 0 4px}
+.alert p:last-child,.alert ul:last-child{margin-bottom:0}
+.alert ul{margin:4px 0;padding-left:20px}
+.alert-error{background:var(--error-container);border-color:#e2a8a3;color:var(--on-error-container)}
+.alert-success{background:var(--success-container);border-color:#a9d4b6;color:#10391f}
+.alert-warn{background:var(--warn-container);border-color:#e7c97a;color:#4a3200}
+.alert-info{background:var(--info-container);border-color:#b4c8df;color:#10273f}
+
+/* --- Status chips: icon + text, never colour only --- */
+.chip{display:inline-flex;align-items:center;gap:5px;border-radius:14px;padding:2px 10px 2px 8px;font-size:.78rem;font-weight:600;line-height:1.6;white-space:nowrap;border:1px solid}
+.chip::before{font-weight:700}
+.st-ok{background:var(--success-container);color:var(--success);border-color:#a9d4b6}
+.st-ok::before{content:"\2714"}
+.st-bad{background:var(--error-container);color:var(--error);border-color:#e2a8a3}
+.st-bad::before{content:"\2716"}
+.st-warn{background:var(--warn-container);color:var(--warn);border-color:#e7c97a}
+.st-warn::before{content:"\25B2"}
+.st-info{background:var(--info-container);color:var(--info);border-color:#b4c8df}
+.st-info::before{content:"\25CF"}
+.st-neutral{background:var(--surface-variant);color:#3b4250;border-color:#cfd3d9}
+.st-neutral::before{content:"\25CB"}
+.st-up{background:#e8eefc;color:#1d3f8f;border-color:#b9c7ec}
+.st-up::before{content:"\2191"}
+.chip-input{display:inline-flex;align-items:center;gap:4px;background:var(--surface-variant);border:1px solid #cfd3d9;border-radius:8px;padding:2px 4px 2px 12px;font-size:.85rem}
+.chip-input button{border:0;background:transparent;border-radius:50%;width:26px;height:26px;cursor:pointer;color:#3b4250;font-size:1rem;line-height:1}
+.chip-input button:hover{background:#dcdfe4}
+.chip-set{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* --- Tables (mat-table) --- */
+.table-wrap{overflow-x:auto;border-radius:var(--radius);border:1px solid var(--divider);background:var(--surface);max-width:100%}
+table.mt{border-collapse:collapse;width:100%;font-size:.9rem}
+table.mt caption{text-align:left;padding:12px 16px;font-weight:600;color:var(--text)}
+table.mt th{text-align:left;font-size:.78rem;font-weight:600;color:var(--text-2);padding:10px 12px;border-bottom:1px solid var(--divider);background:#fafbfc;white-space:nowrap}
+table.mt td{padding:10px 12px;border-bottom:1px solid var(--divider);vertical-align:middle}
+table.mt tr:last-child td{border-bottom:0}
+table.mt tbody tr:hover{background:#f7f9fb}
+table.mt tr.active-row{background:var(--primary-container)}
+table.mt .r{text-align:right}
+table.mt td.r{font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{padding:32px 16px;text-align:center;color:var(--text-2)}
+.empty .big{font-size:2rem;display:block;margin-bottom:4px}
+
+/* --- Key/value list --- */
+dl.kv{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:6px 16px;margin:0}
+dl.kv dt{color:var(--text-2);font-size:.85rem}
+dl.kv dd{margin:0;font-weight:500;min-width:0;overflow-wrap:anywhere}
+.stat{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-1);padding:14px 16px}
+.stat .label{font-size:.8rem;color:var(--text-2)}
+.stat .value{font-size:1.35rem;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* --- Tabs (mat-tab-group) --- */
+.tabs{display:flex;border-bottom:1px solid var(--divider);gap:0;margin-bottom:16px;overflow-x:auto}
+.tabs [role="tab"]{font:inherit;font-weight:600;font-size:.9rem;background:transparent;border:0;border-bottom:3px solid transparent;padding:12px 20px;cursor:pointer;color:var(--text-2);white-space:nowrap}
+.tabs [role="tab"][aria-selected="true"]{color:var(--primary);border-bottom-color:var(--primary)}
+.tabs [role="tab"]:hover{background:var(--surface-variant)}
+
+/* --- Expansion panel --- */
+details.panel{background:var(--surface);border-radius:var(--radius);box-shadow:var(--shadow-1);margin-bottom:10px}
+details.panel>summary{list-style:none;cursor:pointer;padding:14px 20px;display:flex;align-items:center;gap:12px;font-weight:600}
+details.panel>summary::-webkit-details-marker{display:none}
+details.panel>summary::after{content:"\25BE";margin-left:auto;transition:transform .15s;color:var(--text-2)}
+details.panel[open]>summary::after{transform:rotate(180deg)}
+details.panel>.panel-body{padding:4px 20px 16px;border-top:1px solid var(--divider)}
+
+/* --- Stepper / timeline --- */
+ol.timeline{list-style:none;margin:0;padding:0}
+ol.timeline li{position:relative;padding:0 0 18px 40px;min-height:32px}
+ol.timeline li::before{content:"";position:absolute;left:13px;top:28px;bottom:0;width:2px;background:var(--divider)}
+ol.timeline li:last-child::before{display:none}
+ol.timeline .dot{position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;border:2px solid}
+ol.timeline .done .dot{background:var(--primary);color:#fff;border-color:var(--primary)}
+ol.timeline .current .dot{background:#fff;color:var(--primary);border-color:var(--primary);box-shadow:0 0 0 4px var(--primary-container)}
+ol.timeline .todo .dot{background:#fff;color:#6b717b;border-color:#b8bdc5}
+ol.timeline .t-title{font-weight:600}
+ol.timeline .todo .t-title{color:var(--text-2);font-weight:500}
+.stepper{display:flex;gap:0;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+.stepper .step{display:flex;align-items:center;gap:8px;font-size:.88rem;color:var(--text-2)}
+.stepper .step .n{width:24px;height:24px;border-radius:50%;background:#b8bdc5;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:700}
+.stepper .step.on{color:var(--text);font-weight:600}
+.stepper .step.on .n,.stepper .step.done .n{background:var(--primary)}
+.stepper .line{width:36px;height:1px;background:var(--divider);margin:0 8px}
+
+/* --- Dialog (mat-dialog) --- */
+dialog{border:0;border-radius:12px;box-shadow:var(--shadow-3);padding:0;width:min(520px,calc(100vw - 24px));color:var(--text)}
+dialog::backdrop{background:rgba(16,24,40,.45)}
+dialog .d-head{padding:20px 24px 4px}
+dialog .d-body{padding:4px 24px 8px}
+dialog .d-actions{padding:8px 24px 20px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;align-items:center}
+
+/* --- Snackbar --- */
+.snackbar{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(140%);background:#2b3038;color:#fff;padding:12px 20px;border-radius:6px;box-shadow:var(--shadow-3);z-index:200;max-width:calc(100vw - 24px);transition:transform .2s;font-size:.9rem}
+.snackbar{visibility:hidden;opacity:0}
+.snackbar.show{transform:translateX(-50%) translateY(0);visibility:visible;opacity:1}
+
+/* --- Misc --- */
+.hidden{display:none!important}
+.divider{height:1px;background:var(--divider);margin:16px 0;border:0}
+.badge-ver{display:inline-flex;align-items:center;gap:4px;background:var(--primary-container);color:var(--on-primary-container);border-radius:12px;padding:2px 10px;font-size:.8rem;font-weight:600}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.88em}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:12px}
+.filters .field{min-width:200px}
+.bar-chart{display:flex;flex-direction:column;gap:8px}
+.bar-row{display:grid;grid-template-columns:90px 1fr 70px;gap:8px;align-items:center;font-size:.85rem}
+.bar-track{background:var(--surface-variant);border-radius:4px;height:18px;overflow:hidden}
+.bar-fill{height:100%;background:var(--primary)}
+.pager{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:8px 12px;font-size:.85rem;color:var(--text-2);border-top:1px solid var(--divider)}
+
+.urlbar{font-family:ui-monospace,Menlo,monospace;font-size:.8rem;background:var(--surface-variant);border:1px solid var(--divider);border-radius:16px;padding:4px 12px;display:inline-block}
+.count-line{font-size:.85rem;color:var(--text-2);margin:4px 0 8px}
+</style>
+</head>
+<body class="staff">
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="mock-bar" role="region" aria-label="Mockup controls (not part of product UI)"><strong>Mockup E10-S4</strong><button type="button" data-state="all" aria-pressed="true">Happy path: all applications</button>
+<button type="button" data-state="filtered">Filtered: AUTO_REJECTED + PERSONAL</button>
+<button type="button" data-state="dialog">Override dialog</button>
+<button type="button" data-state="done">After override</button>
+<button type="button" data-state="none">Empty: no matches</button></div>
+<header class="toolbar" role="banner"><p class="brand"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="currentColor" d="M12 2 2 7v2h20V7L12 2zm-7 9v7H3v2h18v-2h-2v-7h-2v7h-3v-7h-2v7H8v-7H5z"/></svg><span>TrueLend</span></p><nav aria-label="Main navigation" data-guard="role:ADMIN"><ul><li><a href="#/admin" aria-current="page">Admin Dashboard</a></li></ul></nav><span class="spacer"></span><div class="user"><span class="bizdate" data-api="GET /api/v1/business-date" title="GET /api/v1/business-date">Business date: <span data-field="business_date" data-raw="2026-12-12">12 Dec 2026</span></span><span class="who"><span data-field="display_name">Arjun Kapoor</span><span class="role" data-field="role" data-raw="ADMIN">Admin</span></span><button type="button" class="btn-toolbar" data-api="POST /api/v1/auth/sign-out" title="POST /api/v1/auth/sign-out" onclick="snackbar('POST /api/v1/auth/sign-out (204): token cleared, returning to /sign-in')">Sign out</button></div></header>
+<main id="main" tabindex="-1">
+<div class="page-head"><div><h1>Admin Dashboard</h1><p class="muted small">Credit Head oversight</p></div></div>
+<div class="tabs" role="tablist" aria-label="Admin sections">
+  <button role="tab" aria-selected="true" aria-controls="tab-apps" id="t-apps">Applications</button>
+  <button role="tab" aria-selected="false" id="t-port" title="See mockup E10-S5">Portfolio</button>
+  <button role="tab" aria-selected="false" id="t-audit" title="See mockup E10-S5">Audit log</button>
+</div>
+<section id="tab-apps" role="tabpanel" aria-labelledby="t-apps">
+  <form class="filters" id="filters" role="search" aria-label="Filter applications">
+    <div class="field"><label class="fl" for="status">Status</label><select id="status" name="status" data-field="status">
+      <option value="">All statuses</option><option>SUBMITTED</option><option>SCORED</option><option>AUTO_APPROVED</option><option>AUTO_REJECTED</option><option>MANUAL_REVIEW</option><option>OVERRIDDEN</option><option>DOCS_PENDING</option><option>DOCS_VERIFIED</option><option>APPROVED</option><option>REJECTED</option><option>DISBURSED</option><option>ACTIVE</option><option>CLOSED</option></select></div>
+    <div class="field"><label class="fl" for="product">Product</label><select id="product" name="product" data-field="product"><option value="">All products</option><option value="PERSONAL">Personal Loan</option><option value="VEHICLE">Vehicle Loan</option><option value="EDUCATION">Education Loan</option></select></div>
+    <button type="button" class="btn btn-text" id="clear">Clear filters</button>
+    <span class="api-block"><span class="api">GET /api/v1/admin/applications?status=&amp;product=</span><span class="api">GET /api/v1/catalogue</span></span>
+  </form>
+  <p class="count-line" role="status" aria-live="polite"><span id="count"></span> &middot; URL: <span class="urlbar" id="url">/admin</span></p>
+  <div class="table-wrap">
+    <table class="mt"><caption class="sr-only">Applications, newest first</caption>
+      <thead><tr><th scope="col">Application</th><th scope="col">Applicant</th><th scope="col">Product</th><th scope="col" class="r">Amount</th><th scope="col">State</th><th scope="col">Latest outcome</th><th scope="col" class="r">Policy</th><th scope="col">Submitted</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+      <tbody id="body"></tbody></table>
+    <div id="none" class="empty hidden" role="status"><span class="big" aria-hidden="true">&#128269;</span><strong>No applications match these filters.</strong><br>Try a different status or product.</div>
+  </div>
+</section>
+
+<dialog id="dlg" aria-labelledby="oh">
+  <form id="oform" novalidate>
+    <div class="d-head"><h2 id="oh">Override auto-reject</h2></div>
+    <div class="d-body">
+      <dl class="kv small" style="margin-bottom:8px"><dt>Application</dt><dd class="mono" id="o-id"></dd><dt>Applicant</dt><dd id="o-who"></dd><dt>Original decision</dt><dd><span class="chip st-bad" data-field="original_outcome" data-raw="AUTO_REJECT">Auto-reject</span> <span id="o-rc" class="mono small"></span></dd><dt>Pinned policy</dt><dd>v<span data-field="policy_version">1</span> <span class="api">GET /api/v1/policies/1</span></dd></dl>
+      <div class="field" id="f-rc"><label class="fl" for="reason_code">Reason code (required)</label><select id="reason_code" name="reason_code" data-field="reason_code" required></select><div class="hint">From the application's pinned policy version</div></div>
+      <div class="field" id="f-cm"><label class="fl" for="comment">Comment (at least 10 characters)</label><textarea id="comment" name="comment" data-field="comment" minlength="10" maxlength="1000" required aria-describedby="cm-h cm-e"></textarea><div class="hint" id="cm-h">0 / 10 characters minimum</div><div class="err" id="cm-e"></div></div>
+      <p class="small muted">The override is audited with your user id, the original decision and the policy version. The application then goes to the underwriter queue for document verification.</p>
+    </div>
+    <div class="d-actions"><span class="api" id="o-api"></span><button type="button" class="btn btn-text" id="cancel">Cancel</button><button type="submit" class="btn btn-filled" id="confirm" disabled>Confirm override</button></div>
+  </form>
+</dialog>
+</main>
+<div id="snackbar" class="snackbar" role="status" aria-live="polite"></div>
+<script>
+/* ===== TrueLend mockup helpers (mirror Angular pipes inrMoney / maskPan / maskAadhaar, E1-S5) ===== */
+function inr(v){ /* string decimal -> ₹ with Indian grouping, 2dp */
+  if(v===null||v===undefined||v==='') return '—';
+  var s=String(v).trim(), neg=s.charAt(0)==='-'; if(neg) s=s.slice(1);
+  var parts=s.split('.'), ip=parts[0].replace(/^0+(?=\d)/,''), fp=((parts[1]||'')+'00').slice(0,2);
+  var last3=ip.slice(-3), rest=ip.slice(0,-3);
+  if(rest) last3=','+last3;
+  rest=rest.replace(/\B(?=(\d{2})+(?!\d))/g,',');
+  return (neg?'-':'')+'₹'+rest+last3+'.'+fp;
+}
+function maskPan(p){ return p? 'XXXXX'+p.slice(5,9)+'X' : '—'; }
+function maskAadhaar(a){ a=String(a||'').replace(/\D/g,''); return a? 'XXXX XXXX '+a.slice(-4) : '—'; }
+function fmtDate(d){ if(!d) return '—'; var m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']; var x=String(d).slice(0,10).split('-'); return parseInt(x[2],10)+' '+m[parseInt(x[1],10)-1]+' '+x[0]; }
+function fmtDateTime(t){ if(!t) return '—'; return fmtDate(t)+', '+String(t).slice(11,16)+(/Z$/.test(t)?' UTC':''); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+function $(s,r){ return (r||document).querySelector(s); }
+function $$(s,r){ return Array.prototype.slice.call((r||document).querySelectorAll(s)); }
+function snackbar(msg){ var el=$('#snackbar'); el.textContent=msg; el.classList.add('show'); clearTimeout(el._t); el._t=setTimeout(function(){el.classList.remove('show');},4500); }
+function setInvalid(field,msg){ var f=typeof field==='string'?$(field):field; var e=f.querySelector('.err'); if(msg){ f.classList.add('invalid'); if(e) e.textContent=msg; var c=f.querySelector('input,select,textarea'); if(c){c.setAttribute('aria-invalid','true');} } else { f.classList.remove('invalid'); var c2=f.querySelector('input,select,textarea'); if(c2) c2.removeAttribute('aria-invalid'); } return !!msg; }
+/* money validation shared by repay screens: positive, max 2 decimals */
+function moneyError(v){ v=String(v||'').trim(); if(!v) return 'Amount is required'; if(!/^-?\d+(\.\d+)?$/.test(v)) return 'Enter a valid amount'; if(/\.\d{3,}$/.test(v)) return 'Use at most 2 decimal places'; if(parseFloat(v)<=0) return 'Amount must be greater than zero'; return ''; }
+/* mockup state toggles: <button data-state="x"> in .mock-bar, calls window.onMockState(x) */
+document.addEventListener('click',function(e){ var b=e.target.closest('.mock-bar [data-state]'); if(!b) return; $$('.mock-bar [data-state]').forEach(function(x){x.setAttribute('aria-pressed',String(x===b));}); if(window.onMockState) window.onMockState(b.getAttribute('data-state')); });
+/* render all [data-money] and [data-mask] */
+function hydrate(root){ $$('[data-money]',root).forEach(function(el){ el.textContent=inr(el.getAttribute('data-money')); }); }
+document.addEventListener('DOMContentLoaded',function(){ hydrate(document); });
+/* deep link to a mockup state: FILE.html#state=<name> */
+window.addEventListener('load',function(){ var m=/state=([\w-]+)/.exec(location.hash); if(m){ var b=document.querySelector('.mock-bar [data-state="'+m[1]+'"]'); if(b) b.click(); } });
+
+var SL={SUBMITTED:'st-neutral',SCORED:'st-neutral',AUTO_APPROVED:'st-ok',AUTO_REJECTED:'st-bad',MANUAL_REVIEW:'st-info',OVERRIDDEN:'st-warn',DOCS_PENDING:'st-warn',DOCS_VERIFIED:'st-ok',APPROVED:'st-ok',REJECTED:'st-bad',DISBURSED:'st-ok',ACTIVE:'st-ok',CLOSED:'st-neutral'};
+var PN={PERSONAL:'Personal Loan',VEHICLE:'Vehicle Loan',EDUCATION:'Education Loan'};
+var RAW=[[1,'Asha Verma','PERSONAL','500000.00','ACTIVE','AUTO_APPROVE','2026-09-03','A-OK-01'],[2,'Asha Verma','PERSONAL','300000.00','ACTIVE','AUTO_APPROVE','2026-05-26','A-OK-01'],[3,'Asha Verma','PERSONAL','700000.00','AUTO_APPROVED','AUTO_APPROVE','2026-12-06','A-OK-01'],[4,'Asha Verma','PERSONAL','300000.00','AUTO_REJECTED','AUTO_REJECT','2026-12-04','R-AGE-01'],[5,'Asha Verma','PERSONAL','200000.00','AUTO_REJECTED','AUTO_REJECT','2026-12-05','R-SCR-01'],[6,'Asha Verma','PERSONAL','400000.00','MANUAL_REVIEW','MANUAL_REVIEW','2026-12-07','R-SCR-02'],[7,'Asha Verma','PERSONAL','250000.00','APPROVED','APPROVE','2026-12-09','R-SCR-02'],
+ [8,'Rohan Mehta','VEHICLE','800000.00','ACTIVE','AUTO_APPROVE','2026-10-28','A-OK-01'],[9,'Rohan Mehta','VEHICLE','900000.00','DOCS_PENDING','AUTO_APPROVE','2026-12-07','A-OK-01'],[10,'Rohan Mehta','VEHICLE','3000000.00','AUTO_REJECTED','AUTO_REJECT','2026-12-06','R-AMT-01'],[11,'Rohan Mehta','VEHICLE','500000.00','AUTO_REJECTED','AUTO_REJECT','2026-12-05','R-SCR-01'],[12,'Rohan Mehta','VEHICLE','600000.00','ACTIVE','MANUAL_REVIEW','2026-09-28','R-SCR-02'],[13,'Rohan Mehta','VEHICLE','700000.00','MANUAL_REVIEW','MANUAL_REVIEW','2026-12-08','R-SCR-02'],[14,'Rohan Mehta','VEHICLE','350000.00','MANUAL_REVIEW','MANUAL_REVIEW','2026-12-09','R-SCR-02'],
+ [15,'Asha Verma','EDUCATION','400000.00','ACTIVE','AUTO_APPROVE','2026-08-29','A-OK-01'],[16,'Asha Verma','EDUCATION','200000.00','CLOSED','AUTO_APPROVE','2026-10-13','A-OK-01'],[17,'Asha Verma','EDUCATION','600000.00','AUTO_REJECTED','AUTO_REJECT','2026-12-07','R-TEN-01'],[18,'Rohan Mehta','EDUCATION','150000.00','AUTO_REJECTED','AUTO_REJECT','2026-12-08','R-SCR-01'],[19,'Rohan Mehta','EDUCATION','500000.00','MANUAL_REVIEW','MANUAL_REVIEW','2026-12-10','R-SCR-02'],[20,'Rohan Mehta','EDUCATION','300000.00','MANUAL_REVIEW','MANUAL_REVIEW','2026-12-11','R-SCR-02']];
+var RC=[['O-OVR-01','Override: compensating factors verified by the credit head'],['O-OVR-02','Override: bureau data disputed and corrected'],['A-OK-01','All hard rules passed and score at or above the auto-approve cut-off'],['R-AGE-01','Applicant age outside the product age range'],['R-AMT-01','Requested amount outside the product limits'],['R-TEN-01','Requested tenure outside the product range'],['R-INC-01','Declared monthly income below the product minimum'],['R-SCR-01','Credit score below the auto-reject cut-off'],['R-SCR-02','Credit score in the manual-review band'],['R-DOC-01','One or more documents failed verification'],['R-UW-01','Declined on underwriter credit assessment']];
+var A, cur, dlg=$('#dlg');
+function seed(){ return RAW.map(function(r){ return {id:'APP-'+String(r[0]).padStart(6,'0'),applicant_name:r[1],product_code:r[2],product_name:PN[r[2]],amount:r[3],state:r[4],latest_outcome:r[5],policy_version:1,submitted_at:r[6]+'T06:30:00Z',reason:r[7]}; }).sort(function(a,b){ return a.submitted_at<b.submitted_at?1:-1; }); }
+function render(){ var st=$('#status').value, pr=$('#product').value; var rows=A.filter(function(a){ return (!st||a.state===st)&&(!pr||a.product_code===pr); });
+  var qs=[]; if(st) qs.push('status='+st); if(pr) qs.push('product='+pr); var url='/admin'+(qs.length?'?'+qs.join('&'):''); $('#url').textContent=url; try{ history.replaceState(null,'',location.pathname+(qs.length?'?'+qs.join('&'):'')+location.hash); }catch(e){}
+  $('#count').textContent=rows.length+' of '+A.length+' applications';
+  $('#body').innerHTML=rows.map(function(a){ return '<tr><td class="mono" data-field="id">'+a.id+'</td><td data-field="applicant_name">'+a.applicant_name+'</td><td data-field="product_name" data-raw="'+a.product_code+'">'+a.product_name+'</td><td class="r" data-field="amount">'+inr(a.amount)+'</td><td><span class="chip '+SL[a.state]+'" data-field="state">'+a.state+'</span></td><td class="mono small" data-field="latest_outcome">'+a.latest_outcome+'</td><td class="r">v<span data-field="policy_version">'+a.policy_version+'</span></td><td data-field="submitted_at" data-raw="'+a.submitted_at+'">'+fmtDate(a.submitted_at)+'</td><td class="r">'+(a.state==='AUTO_REJECTED'?'<button type="button" class="btn btn-outlined btn-sm" data-ov="'+a.id+'" aria-label="Override auto-reject for '+a.id+'" data-api="POST /api/v1/admin/applications/'+a.id+'/override">Override</button>':'')+'</td></tr>'; }).join('');
+  $('#none').classList.toggle('hidden',rows.length>0); }
+$('#status').addEventListener('change',render); $('#product').addEventListener('change',render);
+$('#clear').onclick=function(){ $('#status').value=''; $('#product').value=''; render(); };
+$('#body').addEventListener('click',function(e){ var b=e.target.closest('[data-ov]'); if(b) openO(b.getAttribute('data-ov')); });
+function openO(id){ cur=A.filter(function(a){return a.id===id;})[0]; $('#o-id').textContent=cur.id; $('#o-who').textContent=cur.applicant_name+', '+cur.product_name+', '+inr(cur.amount); $('#o-rc').textContent='('+cur.reason+')';
+  $('#reason_code').innerHTML='<option value="">Choose a reason code</option><optgroup label="Override codes">'+RC.slice(0,2).map(opt).join('')+'</optgroup><optgroup label="Other codes in policy v1">'+RC.slice(2).map(opt).join('')+'</optgroup>';
+  $('#comment').value=''; upd(); $('#o-api').textContent='POST /api/v1/admin/applications/'+cur.id+'/override'; dlg.showModal(); $('#reason_code').focus(); }
+function opt(r){ return '<option value="'+r[0]+'">'+r[0]+' - '+r[1]+'</option>'; }
+function upd(){ var n=$('#comment').value.trim().length, ok=$('#reason_code').value&&n>=10; $('#cm-h').textContent=n+' / 10 characters minimum'; $('#confirm').disabled=!ok; }
+$('#comment').addEventListener('input',function(){ upd(); setInvalid('#f-cm',''); }); $('#reason_code').addEventListener('change',upd);
+$('#comment').addEventListener('blur',function(){ var n=this.value.trim().length; setInvalid('#f-cm',n&&n<10?'Comment must be at least 10 characters':''); });
+$('#cancel').onclick=function(){ dlg.close(); };
+$('#oform').addEventListener('submit',function(e){ e.preventDefault(); if($('#confirm').disabled) return; cur.state='OVERRIDDEN'; cur.latest_outcome='OVERRIDE'; dlg.close(); render(); snackbar(cur.id+' overridden with '+$('#reason_code').value+'. Sent to the underwriter queue.'); });
+$('#t-port').onclick=$('#t-audit').onclick=function(){ snackbar('See mockup E10-S5'); };
+window.onMockState=function(s){ if(dlg.open) dlg.close(); A=seed(); $('#status').value=''; $('#product').value='';
+  if(s==='filtered'||s==='dialog'||s==='done'){ $('#status').value='AUTO_REJECTED'; $('#product').value='PERSONAL'; }
+  if(s==='none'){ $('#status').value='CLOSED'; $('#product').value='VEHICLE'; }
+  render();
+  if(s==='dialog'){ openO('APP-000005'); $('#reason_code').value='O-OVR-02'; $('#comment').value='Bureau default flag disputed; lender confirmed account settled in 2024.'; upd(); }
+  if(s==='done'){ var a=A.filter(function(x){return x.id==='APP-000005';})[0]; a.state='OVERRIDDEN'; a.latest_outcome='OVERRIDE'; $('#status').value=''; render(); snackbar('APP-000005 overridden with O-OVR-02. Sent to the underwriter queue.'); } };
+window.onMockState('all');
+</script>
+</body>
+</html>
