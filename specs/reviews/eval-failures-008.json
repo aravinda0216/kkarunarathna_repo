@@ -1,0 +1,51 @@
+{
+  "group": "E",
+  "evaluated_at": "2026-12-13T14:58:00Z",
+  "iteration": 1,
+  "verdict": "FAIL",
+  "contract_checks": "All contract checks pass. 104 of 104 files_must_exist are present (104 unique paths; the generator's count of 103 was wrong). A-E01..A-E28 and S-E01..S-E04 exit 0. API-E01..API-E07 exit 0, and no listener is left on :8012 or :8013. T-E01..T-E18 and T-E23..T-E46 exit 0, with T-E42 at 707 passed and T-E44 at 1008 passed and 100.00% coverage. T-E19..T-E22 exit 1 with IndexError when run as written. They exit 0 when run from temp copies in which only the split literal '**Bureau flag penalties**' is corrected to '**Bureau flag penalties:**' (orchestrator ruling; data-models.md:623).",
+  "failures": [
+    {
+      "check_id": "EVAL-E-ROUTE-01 (independent probe 4: flat route mounting must keep dependency overrides working on every route)",
+      "feature_ids": [
+        "F044",
+        "F045",
+        "F046",
+        "F047",
+        "F048",
+        "F049"
+      ],
+      "layer": "api",
+      "gate": "evaluator",
+      "blocking": true,
+      "error_type": "assertion_error",
+      "file": "backend/src/api/app.py",
+      "line": 48,
+      "message": "Group E replaced app.include_router(router) with app.router.routes.extend(router.routes). Since then app.dependency_overrides is silently ignored on every route: /api/v1/auth/users, /sign-in, /sign-out, /me, /business-date and /health. The APIRoute objects are built by a standalone APIRouter, so each has dependency_overrides_provider=None, and FastAPI captures that provider when the route handler is built. include_router recreates each route with provider=app. That is the standard FastAPI test seam. Any later API test, or a fake injected for a port, that overrides current_actor, get_session or a service factory will hit the real dependency without any error. Exception handlers, correlation ID, CORS and error middleware, the 404/405 envelopes, OpenAPI and /docs all still work. The regression is in dependency overrides only. One possible fix is to register each route on the app's router with app.router.add_api_route(...) or app.router.add_route(...) using the route's attributes, instead of appending prebuilt route objects. Another is to keep include_router and have S-E04 walk the included routers. Either keeps S-E04's flat route listing and restores the override provider.",
+      "evidence": {
+        "live_app_probe": "create_app(); providers on every route: {'/api/v1/auth/users': None, '/api/v1/auth/sign-in': None, '/api/v1/auth/sign-out': None, '/api/v1/auth/me': None, '/api/v1/business-date': None, '/health': None}. app.dependency_overrides[deps.current_actor] = fake -> GET /api/v1/business-date with no header still 401 UNAUTHENTICATED; app.dependency_overrides[deps.get_clock_service] = raising fake -> GET /api/v1/business-date 200 with real data (override never called).",
+        "control": "Same routers mounted with include_router: the current_actor override is invoked. The 500 comes from the probe's fake Actor missing display_name, which shows the override ran.",
+        "minimal_repro_fastapi_0.168.0": "router=APIRouter(prefix='/x'); GET /x/a depends on dep()->'real'; app.dependency_overrides[dep]=lambda:'override'. flat extend -> {'v':'real'}; include_router -> {'v':'override'}",
+        "scripts": [
+          "/private/tmp/claude-501/s/200846268331/scratchpad/ev/probe_app.py",
+          "/private/tmp/claude-501/s/200846268331/scratchpad/ev/probe_ovr.py",
+          "/private/tmp/claude-501/s/200846268331/scratchpad/ev/probe_min.py"
+        ]
+      },
+      "stack_trace": "n/a (silent behavioural regression, no exception)",
+      "files_likely_involved": [
+        "backend/src/api/app.py:45-48"
+      ],
+      "prior_attempts": []
+    }
+  ],
+  "advisories": [
+    "T-E19..T-E22 contract text slip: the commands split on '**Bureau flag penalties**' but data-models.md:623 has '**Bureau flag penalties:**', so they raise IndexError as written. They passed with only that literal corrected (orchestrator ruling). The contract text should be fixed.",
+    "A-E20 and A-E22 print matches but exit 0, because the final grep -q decides the exit status, and their stated expectation is 'no matches'. Both matches are false positives. A-E20 matched the bureau_stub.py:3 docstring ('salted `hash()` is never used'); an AST scan finds no hash() call and no random/uuid/time/datetime/secrets import. A-E22 matched the binary src/service/__pycache__/policy_service.cpython-313.pyc; only policy_service.py references PolicyVersionRepository among the .py files. The commands should use --include='*.py' and not let the first test's exit status be dropped.",
+    "API-E05 prints 'client ok: ...' in lowercase, not an 'OK' line. Its exit code is 0 and all of its assertions ran.",
+    "bearer_token accepts 'bearer', 'BEARER', a double space after the scheme and trailing whitespace. The case-insensitive scheme is RFC 7235-compliant; the extra whitespace is lenient but harmless. A tab separator, no scheme, Basic, an empty token, two tokens, a token in the query string and a token in a cookie all return 401.",
+    "A 405 Method Not Allowed response uses code VALIDATION_ERROR. This is pre-existing E1-S4 behaviour, not group E.",
+    "run_eod on the same business date writes a second EOD_RUN audit row and refreshes last_eod_run_at, while buckets and dpd stay identical (AC4 satisfied). EodResult.last_eod_run_at is naive (no Z); D4 requires Z only on EP-06, and the EOD endpoint belongs to group G.",
+    "DisbursementService.disburse calls the rail and takes a DSB id before the application state transition. If the loan is APPROVED but its application is not, which is inconsistent data, the error is raised after the rail call and the code relies on session rollback. This is not reachable through the state machine."
+  ]
+}

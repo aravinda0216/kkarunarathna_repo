@@ -10,10 +10,11 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from src.api.schemas.common import ErrorBody, ErrorCode
-from src.config.masking import redact_text
+from src.config.masking import mask_pii, redact_text
 from src.types.errors import (
     DomainError,
     ForbiddenError,
@@ -62,12 +63,22 @@ def internal_error_response() -> JSONResponse:
     return error_response(500, ErrorCode.INTERNAL_ERROR, INTERNAL_MESSAGE)
 
 
+def _error_entry(entry: Any) -> Any:
+    """A JSON-safe, PII-masked copy of one validation error entry (dict or pydantic model)."""
+    plain = entry.model_dump(mode="json") if isinstance(entry, BaseModel) else entry
+    return mask_pii(plain)
+
+
 async def _domain_error(_request: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, DomainError)
     status, code = next(_DOMAIN_STATUS[cls] for cls in type(exc).__mro__ if cls in _DOMAIN_STATUS)
     details: dict[str, Any] = {}
     if isinstance(exc, PolicyViolationError):
         details["reason_codes"] = list(exc.reason_codes)
+    if isinstance(exc, ForbiddenError) and exc.required_roles:
+        details["required_roles"] = list(exc.required_roles)
+    if isinstance(exc, ValidationError) and exc.errors:
+        details["errors"] = [_error_entry(entry) for entry in exc.errors]
     return error_response(status, code, exc.message, details)
 
 

@@ -1,8 +1,10 @@
 """Policy row factory shared by the policy repository tests."""
 
+import copy
 import hashlib
 import json
 from datetime import datetime
+from pathlib import Path
 from typing import Any
 
 from src.repository.models.policy import PolicyVersionRow
@@ -25,3 +27,19 @@ def policy_row(version: int, status: str, **overrides: Any) -> PolicyVersionRow:
     }
     values.update(overrides)
     return PolicyVersionRow(**values)
+
+
+_SEED_FILE = Path(__file__).resolve().parents[2] / "seed" / "policy-v1.json"
+
+
+def seed_policy_dict() -> dict[str, Any]:
+    """A fresh copy of the v1 seed policy document as plain JSON."""
+    loaded: dict[str, Any] = json.loads(_SEED_FILE.read_text(encoding="utf-8"))
+    return copy.deepcopy(loaded)
+
+
+def edited_policy(**product_changes: Any) -> dict[str, Any]:
+    """The seed policy with `product_changes` applied to its first product."""
+    document = seed_policy_dict()
+    document["products"][0].update(product_changes)
+    return document

@@ -66,3 +66,13 @@
   - Fix: Connect listener _configure_connection sets foreign_keys=ON and recursive_triggers=ON; regression tests for REPLACE on PK and secondary-unique conflicts on every append-only table (verified red without the pragma: 14 failures).
   - Result: PASS — 0 rows changed across all conflict-resolution bypass probes.
 - **Pattern:** First architecture_drift entry. Residual risk: pragma applied only on connect; consider re-applying on checkout or banning PRAGMA in src/ via architecture test.
+
+## Group E — Failure #4 (RESOLVED on self-heal attempt 1)
+- **Date:** 2026-12-13T15:06:58Z
+- **Category:** architecture_drift (framework guarantee silently bypassed)
+- **Story:** E2-S4
+- **Attempt 1:**
+  - Error: EVAL-E-ROUTE-01 — src/api/app.py mounted routers with app.router.routes.extend(router.routes) to keep a flat route inventory; each APIRoute kept dependency_overrides_provider=None, so app.dependency_overrides was silently ignored on every route (overridden current_actor still 401; clock override never called). All 85 contract checks passed — found only by independent probe.
+  - Fix: _bind_to_app copies each APIRoute per app, sets dependency_overrides_provider=app and rebuilds the handler exactly as FastAPI's APIRoute.__init__ does; 29 regression tests parametrized over every route x dependency (22 red before fix).
+  - Result: PASS — OpenAPI byte-identical to include_router control; 14-request response matrix identical; body limits, middleware, lifespan intact.
+- **Pattern:** Second architecture_drift (after Group C REPLACE bypassing append-only triggers): a low-level shortcut silently bypassed a framework/database guarantee while all contract checks stayed green. Rule 2 extracted.

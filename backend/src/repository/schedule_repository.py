@@ -76,3 +76,19 @@ class ScheduleRepository:
             or paid[instalment.id][1] < instalment.principal
         ]
         return sorted(unpaid, key=lambda i: (i.due_date, i.instalment_no))
+
+    def paid_totals(self, loan_id: str) -> dict[str, tuple[Decimal, Decimal]]:
+        """Summed (interest_paid, principal_paid) per instalment id; unpaid ones are absent."""
+        totals: dict[str, tuple[Decimal, Decimal]] = {}
+        payments = self._session.scalars(
+            select(InstalmentPayment)
+            .join(Instalment, Instalment.id == InstalmentPayment.instalment_id)
+            .where(Instalment.loan_id == loan_id)
+        )
+        for payment in payments:
+            interest, principal = totals.get(payment.instalment_id, (_ZERO, _ZERO))
+            totals[payment.instalment_id] = (
+                interest + payment.interest_paid,
+                principal + payment.principal_paid,
+            )
+        return totals

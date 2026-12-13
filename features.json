@@ -662,8 +662,8 @@
       "GET /api/v1/auth/users without a token",
       "Assert status 200, 6 items, and each item has exactly the keys id, display_name, role"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -677,8 +677,8 @@
       "POST /api/v1/auth/sign-in with the Policy Manager's user_id",
       "Assert status 200, a non-empty token, and user.role == 'POLICY_MANAGER'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -692,8 +692,8 @@
       "POST /api/v1/auth/sign-in with user_id 9999",
       "Assert status 404 with code NOT_FOUND"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -707,8 +707,8 @@
       "GET /api/v1/auth/me with no Authorization header and assert 401 UNAUTHENTICATED",
       "GET /api/v1/auth/me with 'Bearer bogus' and assert 401 UNAUTHENTICATED"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -722,8 +722,8 @@
       "Call an ADMIN-only test route with an APPLICANT token and assert 403 FORBIDDEN",
       "Call it with the ADMIN token and assert 200"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -737,8 +737,8 @@
       "Sign in as an applicant and GET /api/v1/business-date",
       "Assert 200 and business_date matches YYYY-MM-DD"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -952,8 +952,8 @@
       "Call get_version(1) and assert the same snapshot",
       "Call get_version(999) and assert NotFoundError"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -967,8 +967,8 @@
       "Change PERSONAL min_monthly_income to 30000.00 and call publish with change note 'Raise min income'",
       "Assert get_active().version == 2 with min income 30000.00 and version 1 status == SUPERSEDED"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -982,8 +982,8 @@
       "Call publish with auto_reject_score >= auto_approve_score and an empty checklist",
       "Assert ValidationError listing both errors and get_active().version is unchanged"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -997,8 +997,8 @@
       "Publish version 2 as the Policy Manager",
       "Query the audit log and assert one POLICY_PUBLISHED entry with the Policy Manager as actor, policy_version 2 and the change note"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1012,8 +1012,8 @@
       "Publish versions 2 and 3",
       "Call list_history() and assert versions [3, 2, 1] with statuses [ACTIVE, SUPERSEDED, SUPERSEDED]"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1027,8 +1027,8 @@
       "Publish a document containing a 4th valid product GOLD",
       "Assert get_active().products contains GOLD alongside PERSONAL, VEHICLE, EDUCATION"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1470,8 +1470,8 @@
       "Call lookup('ABCDE1234F') 50 times",
       "Assert all 50 results are identical"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1485,8 +1485,8 @@
       "Run lookup('ABCDE1234F') in two separate Python subprocesses with different PYTHONHASHSEED values",
       "Assert both outputs are identical"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1500,8 +1500,8 @@
       "Score a grid of ages 18..70, incomes 0..500000 and all 8 flag combinations",
       "Assert every result is an int with 300 <= score <= 900"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1515,8 +1515,8 @@
       "Call score(age=30, monthly_income=Decimal('60000.00'), flags=no flags) 100 times",
       "Assert a single distinct value is returned"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1531,8 +1531,8 @@
       "Score again with only prior_default, only recent_delinquency and only high_existing_emi set",
       "Assert each flagged score is lower than the unflagged score"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1546,8 +1546,8 @@
       "Score an application for PAN 'ABCDE1234F' and read the CreditScore row",
       "Assert the inputs snapshot contains age and flags and does not contain 'ABCDE1234F'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2537,8 +2537,8 @@
       "Create a loan whose oldest unpaid instalment is due 2027-01-15",
       "Assert dpd at 2027-01-15 == 0 and at 2027-02-14 == 30"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2552,8 +2552,8 @@
       "Call bucket_for for 0, 1, 30, 31, 60, 61, 90, 91",
       "Assert CURRENT, DPD_30, DPD_30, DPD_60, DPD_60, DPD_90, DPD_90, NPA"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2567,8 +2567,8 @@
       "Create 3 ACTIVE loans and advance the business date 45 days past one loan's first due date",
       "Call run_eod and assert loans_processed == 3, that loan is DPD_60, and an EOD_RUN audit entry exists"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2582,8 +2582,8 @@
       "Include one CLOSED and one APPROVED loan and run EOD twice",
       "Assert both are excluded from loans_processed and the second run reports bucket_changes == 0"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2597,8 +2597,8 @@
       "Disburse an APPROVED 100000.00 loan with funding_source NEFT-STUB as Operations",
       "Assert a Disbursement with released_amount 100000.00, funding_source NEFT-STUB, the operator id, a timestamp and a reference starting 'NEFT-STUB-'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2612,8 +2612,8 @@
       "Call disburse with funding_source 'SWIFT' and assert ValidationError",
       "Call disburse with amount 100000.01 on a 100000.00 loan and assert ValidationError"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2627,8 +2627,8 @@
       "Snapshot the schedule, then disburse",
       "Assert loan ACTIVE, application ACTIVE, audit entry LOAN_DISBURSED, and the schedule equals the snapshot"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2642,8 +2642,8 @@
       "Disburse a loan, then call disburse again",
       "Assert InvalidStateTransitionError and still exactly one Disbursement row"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3068,8 +3068,8 @@
       "Create ACTIVE loans: 2 PERSONAL CURRENT (100000.00 and 50000.00) and 1 VEHICLE NPA (200000.00)",
       "Assert PERSONAL count 2 / 150000.00, VEHICLE 1 / 200000.00, NPA count 1 / 200000.00, and DPD_60 count 0"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3083,8 +3083,8 @@
       "Create a loan with 2 overdue unpaid instalments of 8884.88 each",
       "Assert total_overdue == Decimal('17769.76')"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3098,8 +3098,8 @@
       "Add one CLOSED and one APPROVED loan",
       "Assert the portfolio totals are unchanged"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3113,8 +3113,8 @@
       "Record entries across two days with actions DOCUMENT_VERIFIED and POLICY_PUBLISHED",
       "Query action='POLICY_PUBLISHED' and assert only those rows, newest first, with the correct total"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },

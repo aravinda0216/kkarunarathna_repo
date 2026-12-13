@@ -1,5 +1,8 @@
 """Domain error hierarchy. Each error carries a stable machine code (api-contracts.md)."""
 
+from collections.abc import Iterable
+from typing import Any
+
 
 class DomainError(Exception):
     """Base class for all domain errors."""
@@ -27,13 +30,25 @@ class NotFoundError(DomainError):
 
 
 class ForbiddenError(DomainError):
+    """The caller's role may not perform the operation; `required_roles` feeds details."""
+
     code = "FORBIDDEN"
     default_message = "Operation not permitted"
 
+    def __init__(self, message: str | None = None, required_roles: Iterable[str] = ()) -> None:
+        super().__init__(message)
+        self.required_roles = [str(role) for role in required_roles]
+
 
 class ValidationError(DomainError):
+    """Invalid input; `errors` holds {product_code, field, message}-style entries for details."""
+
     code = "VALIDATION_ERROR"
     default_message = "Validation failed"
+
+    def __init__(self, message: str | None = None, errors: Iterable[Any] = ()) -> None:
+        super().__init__(message)
+        self.errors: list[Any] = list(errors)
 
 
 class InvalidStateTransitionError(DomainError):

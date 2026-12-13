@@ -118,3 +118,25 @@ Amendments: AMD-002 (E7-S2 AC3 wording aligned to the component-wise settled rul
 - **Contract discrepancy:** T-D31 asserts 10 instalment_payments rows but the probe inserts 9; orchestrator ruled 9 (second contract arithmetic slip after T-A04).
 - **Advisories:** regex statement guard bypassable on EMPTY tables by leading comments, WITH-prefixed DML, schema-qualified names, REPLACE INTO (triggers block all once rows exist); correlation IDs with 12-digit runs are masked in logs (~1% of UUIDs won't match header vs log); Core update()/delete() on append-only models raise DatabaseError not AppendOnlyViolationError.
 - **Open spec questions (escalated to user):** payment_status (UNPAID/PARTIALLY_PAID/PAID) has no derivation rule — must be pinned before E7-S4/E9-S3; root features.json and specs/features.json have diverged (root is the tracker; specs copy looks stale).
+
+## Group E — micro-DAG
+Stories: E2-S4, E3-S3, E5-S2, E8-S1, E8-S2, E10-S2
+  Phase 1 (parallel in the contract; sequential here): E2-S4 (error-envelope prelude ForbiddenError.required_roles / ValidationError.errors committed first; then session_token_repository.revoke, identity_service, dependencies.current_actor/require_roles, auth + business_date routers) || E5-S2 (BureauFlags/ScoreResult, bureau_stub, scoring_bands, scoring_service) || E8-S1 (operations_views contracts first; then loan_query_service, delinquency_service; sole editor of tests/factories/loans.py) || E8-S2 (rail stub, disbursement_service; uses no loans-factory edits)
+  Phase 2: E3-S3 (policy_service, consumes ValidationError.errors) || E10-S2 (portfolio_service, consumes operations_views and loan_figures; additive audit date filters + AuditLogCounter)
+  Phase 3: integration - app.py mounts router routes flat (FastAPI 0.168 include_router hides paths from app.routes, which S-E04 inspects), full suite, coverage ratchet, mutation probes, live checks
+Execution note: sub-agent spawning unavailable; the lead implemented all six stories sequentially with TDD.
+New dependencies: none (runtime deps stay pydantic, sqlalchemy, alembic, fastapi, uvicorn).
+Amendments: AMD-003 proposed (data-models 5.2 heading punctuation; T-E19..T-E22 cannot parse the document as committed).
+
+## Group E — Auth, policy service, bureau/score stubs, DPD/EOD, disbursement, portfolio
+- **Date:** 2026-12-13T15:06:58Z
+- **Status:** PASS (after self-heal attempt 1)
+- **Stories:** [E2-S4, E3-S3, E5-S2, E8-S1, E8-S2, E10-S2]
+- **Mode:** full
+- **Summary:** Stub sign-in/me/sign-out with role enforcement (401>403>422, details.required_roles/errors); policy service (active/publish/history); deterministic bureau stub + ScoringService returning ScoreResult; DPD buckets and idempotent EOD job; single full-release disbursement with rail stub; portfolio metrics and audit queries. Independent probe found app.dependency_overrides silently ignored (flat route mounting); fixed by per-app route binding. Gate 6 N/A (no UI).
+- **Checks:** 7 API, 0 Playwright, 0 design; 46 test, 28 layering, 4 schema, 104 files passed; mutation kill 100% on all targets
+- **Coverage:** backend 100% line+branch (1031 tests) (baseline: 100%)
+- **Learned Rules Applied:** [1]; extracted Rules 2 and 3 after this group
+- **New dependencies:** none
+- **Contract discrepancy:** T-E19..T-E22 split on "**Bureau flag penalties**" but spec has "**Bureau flag penalties:**" — orchestrator ruled corrected-literal runs; generator's AMD-003 (spec edit) rejected and removed.
+- **Advisories:** private import fastapi._body_limit (pinned by uv.lock; recommend capping fastapi <0.169 in pyproject); A-E20/A-E22 greps should use --include='*.py'; 405 uses VALIDATION_ERROR code; bearer parsing lenient on whitespace; repeat EOD writes another audit row; EodResult.last_eod_run_at naive; disbursement calls rail before state transition; two concurrent app lifespans collide on shared in-memory DB.

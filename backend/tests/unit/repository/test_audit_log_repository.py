@@ -111,3 +111,40 @@ def test_add_returns_the_entry_and_query_orders_newest_first(
         "AUD-000001"
     )
     assert repository.query(entity="nothing") == []
+
+
+def test_query_and_count_filter_by_inclusive_business_date_range(
+    repository: AuditLogRepository, session: Session
+) -> None:
+    from src.repository.audit_log_repository import AuditLogCounter
+
+    counter = AuditLogCounter(session)
+    for number, day in enumerate((date(2027, 1, 10), date(2027, 1, 15), date(2027, 1, 20)), 10):
+        repository.add(_entry(number, business_date=day))
+    repository.add(_entry(20, business_date=date(2027, 1, 15), entity="document"))
+    window = {"from_date": date(2027, 1, 15), "to_date": date(2027, 1, 15)}
+    assert [e.id for e in repository.query(**window)] == ["AUD-000020", "AUD-000011"]
+    assert counter.count(**window) == 2
+    assert counter.count(from_date=date(2027, 1, 15)) == 3
+    assert counter.count(to_date=date(2027, 1, 14)) == 2
+    assert counter.count(entity="document", **window) == 1
+    assert counter.count(from_date=date(2027, 1, 21)) == 0
+    assert counter.count() == 5
+
+
+def test_count_ignores_paging_and_respects_every_filter(
+    repository: AuditLogRepository, session: Session
+) -> None:
+    from src.repository.audit_log_repository import AuditLogCounter
+
+    counter = AuditLogCounter(session)
+    repository.add(_entry(30, action="LOAN_DISBURSED", actor_id="u-operations"))
+    repository.add(_entry(31, action="LOAN_APPROVED", actor_id="u-admin", entity="document"))
+    assert counter.count(action="LOAN_DISBURSED") == 1
+    assert counter.count(action="LOAN_APPROVED") == 2
+    assert counter.count(actor_id="u-admin") == 2
+    assert counter.count(actor_id="u-operations") == 1
+    assert counter.count(entity="loan") == 2
+    assert counter.count(entity="document") == 1
+    assert len(repository.query(limit=1)) == 1
+    assert counter.count() == 3

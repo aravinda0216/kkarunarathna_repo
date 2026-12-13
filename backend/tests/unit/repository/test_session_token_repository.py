@@ -93,3 +93,29 @@ def test_token_resolves_from_a_fresh_session(
         user = SessionTokenRepository(other).resolve(token)
         assert user is not None
         assert user.id == "u-underwriter"
+
+
+def test_revoke_stamps_only_the_live_token(
+    tokens: SessionTokenRepository, session: Session
+) -> None:
+    first, second = tokens.issue("u-admin"), tokens.issue("u-admin")
+    stamp = datetime(2026, 12, 12, 11, 0, 0)
+    assert tokens.revoke(first, stamp) is True
+    assert tokens.resolve(first) is None
+    assert tokens.resolve(second) is not None
+    stored = (
+        session.execute(text("SELECT revoked_at FROM session_tokens WHERE revoked_at IS NOT NULL"))
+        .scalars()
+        .all()
+    )
+    assert [datetime.fromisoformat(value) for value in stored] == [stamp]
+
+
+def test_revoke_is_false_for_unknown_or_already_revoked_tokens(
+    tokens: SessionTokenRepository,
+) -> None:
+    token = tokens.issue("u-admin")
+    stamp = datetime(2026, 12, 12, 11, 0, 0)
+    assert tokens.revoke("unknown", stamp) is False
+    assert tokens.revoke(token, stamp) is True
+    assert tokens.revoke(token, datetime(2026, 12, 13)) is False

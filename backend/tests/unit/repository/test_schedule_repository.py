@@ -207,3 +207,32 @@ def test_unpaid_instalments_use_the_component_wise_rule(
     assert session.execute(text("SELECT COUNT(*) FROM instalment_payments")).scalar() == 9
     unchanged = {i.instalment_no: i.emi for i in repository.list_instalments(loan.id)}
     assert unchanged == {no: ins[no].emi for no in ins}
+
+
+def test_paid_totals_sum_every_payment_per_instalment(
+    repository: ScheduleRepository, session: Session
+) -> None:
+    from tests.factories.loans import make_scheduled_loan, pay_instalment
+
+    loan, instalments = make_scheduled_loan(session)
+    other, other_instalments = make_scheduled_loan(session)
+    pay_instalment(session, instalments[0], "400.00", "1000.00")
+    pay_instalment(session, instalments[0], "600.00", "0.00")
+    pay_instalment(session, instalments[2], "0.00", "5.50")
+    pay_instalment(session, other_instalments[0], "1.00", "2.00")
+    assert repository.paid_totals(loan.id) == {
+        instalments[0].id: (Decimal("1000.00"), Decimal("1000.00")),
+        instalments[2].id: (Decimal("0.00"), Decimal("5.50")),
+    }
+    assert repository.paid_totals(other.id) == {
+        other_instalments[0].id: (Decimal("1.00"), Decimal("2.00"))
+    }
+
+
+def test_paid_totals_are_empty_for_an_unpaid_loan(
+    repository: ScheduleRepository, session: Session
+) -> None:
+    from tests.factories.loans import make_scheduled_loan
+
+    loan, _ = make_scheduled_loan(session)
+    assert repository.paid_totals(loan.id) == {}

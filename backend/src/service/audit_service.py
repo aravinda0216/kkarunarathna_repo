@@ -1,13 +1,14 @@
 """Audit trail (E2-S2): PII-free, append-only entries stamped with business date and request id."""
 
 import json
+from datetime import date
 from typing import Any
 
 from sqlalchemy.orm import Session
 
 from src.config.context import get_correlation_id
 from src.config.masking import mask_pii
-from src.repository.audit_log_repository import AuditLogRepository
+from src.repository.audit_log_repository import AuditLogCounter, AuditLogRepository
 from src.repository.ids import IdSequenceRepository
 from src.repository.models.audit import AuditLogEntry
 from src.repository.user_repository import UserRepository
@@ -31,6 +32,7 @@ def _masked_changes(changes: dict[str, Any] | None) -> dict[str, Any] | None:
 class AuditService:
     def __init__(self, session: Session) -> None:
         self._repository = AuditLogRepository(session)
+        self._counter = AuditLogCounter(session)
         self._users = UserRepository(session)
         self._ids = IdSequenceRepository(session)
         self._clock = ClockService(session)
@@ -70,14 +72,18 @@ class AuditService:
         action: AuditAction | str | None = None,
         limit: int = 50,
         offset: int = 0,
+        from_date: date | None = None,
+        to_date: date | None = None,
     ) -> list[AuditEntryView]:
-        """Entries newest first, optionally filtered by entity, actor and action."""
+        """Entries newest first, filtered by entity, actor, action and inclusive date range."""
         entries = self._repository.query(
             entity=entity,
             actor_id=actor_id,
             action=None if action is None else AuditAction(action).value,
             limit=limit,
             offset=offset,
+            from_date=from_date,
+            to_date=to_date,
         )
         names = self._users.display_names({entry.actor_id for entry in entries})
         return [
@@ -98,3 +104,20 @@ class AuditService:
             )
             for entry in entries
         ]
+
+    def count(
+        self,
+        entity: str | None = None,
+        actor_id: str | None = None,
+        action: AuditAction | str | None = None,
+        from_date: date | None = None,
+        to_date: date | None = None,
+    ) -> int:
+        """How many entries match the same filters as `query`, ignoring paging."""
+        return self._counter.count(
+            entity=entity,
+            actor_id=actor_id,
+            action=None if action is None else AuditAction(action).value,
+            from_date=from_date,
+            to_date=to_date,
+        )
