@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { signInAs } from '../../fixtures/auth.fixture';
 import { expectNoSeriousA11yViolations } from '../../fixtures/axe';
 
 test.describe('E1-S5 app shell', () => {
@@ -45,15 +46,17 @@ test.describe('E1-S5 app shell', () => {
   });
 
   test('renders without any backend running', async ({ page }) => {
+    // Since E2-S5 the public landing is /sign-in, which needs GET /auth/users; with every API
+    // call failing (no backend) the shell must still render its toolbar and main landmark.
     const apiCalls: string[] = [];
-    page.on('request', (request) => {
-      if (request.url().includes('/api/')) {
-        apiCalls.push(request.url());
-      }
+    await page.route('**/api/**', async (route) => {
+      apiCalls.push(route.request().url());
+      await route.abort('connectionrefused');
     });
     await page.reload();
     await expect(page.locator('mat-toolbar')).toBeVisible();
-    expect(apiCalls).toEqual([]);
+    await expect(page.getByRole('main')).toHaveCount(1);
+    expect(apiCalls.every((url) => url.includes('/api/v1/auth/users'))).toBe(true);
   });
 
   for (const width of [360, 1280]) {
@@ -61,21 +64,7 @@ test.describe('E1-S5 app shell', () => {
       page,
     }) => {
       await page.setViewportSize({ width, height: 800 });
-      await page.evaluate(() => {
-        sessionStorage.setItem(
-          'truelend.session',
-          JSON.stringify({
-            token: 'e2e-token',
-            user: {
-              id: 'u-1',
-              email: 'underwriter@example.com',
-              display_name: 'Uma Underwriter',
-              role: 'UNDERWRITER',
-            },
-          }),
-        );
-      });
-      await page.reload();
+      await signInAs(page, 'underwriter');
       const signOut = page.getByRole('button', { name: 'Sign out' });
       await expect(signOut).toBeVisible();
       await expectNoSeriousA11yViolations(page);

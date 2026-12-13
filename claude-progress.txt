@@ -83,3 +83,18 @@ coverage: backend 100% (1031 tests), frontend 99.35%
 learned_rules: 3
 blocked_stories: none
 next_action: Start group F (E2-S5, E3-S4, E4-S1, E5-S4, E6-S1, E8-S3, E10-S1) — first group since A with a UI story (E2-S5 sign-in screen): start backend + frontend (ng serve :4200) before gates 5-6 and run the design critic. User decision still pending on payment_status derivation (needed before group H).
+
+=== Session 6 ===
+date: 2026-12-13T23:59:00Z
+mode: full
+groups_completed: [A, B, C, D, E]
+groups_remaining: [F, G, H, I, J]
+current_group: F (33/37 features passing; E2-S5 blocked on design gate)
+current_stories: [E2-S5]
+sprint_contract: sprint-contracts/group-F.json
+last_commit: (see git log) "feat: implement group F"
+features_passing: 135 / 240
+coverage: backend 100% (1382 tests), frontend 99.38%
+learned_rules: 3
+blocked_stories: [E2-S5 — design score 6.50 < manifest threshold 7 after 3 retries]
+next_action: User decision needed on design threshold conflict (project-manifest.json design_score_threshold 7 vs calibration-profile.json threshold 6; iter 4 scores 6.50 / 7.08 respectively) — either accept under calibration profile, or commission an originality/design-language pass on E2-S5 and re-score. Then start group G. Still pending: payment_status derivation decision (needed before group H).

@@ -78,5 +78,104 @@
       "Minor (originality 5): visually faithful to the mockup, but the shell is still a stock mat-toolbar plus outlined button. Distinctiveness will come from feature screens. Optionally add a role chip or avatar initials to the identity block.",
       "Minor: body font-family resolves to 'Roboto' only. The mockup stack is 'Segoe UI', Roboto, sans-serif. Add a fallback stack so a failed Roboto load does not fall back to the browser serif default."
     ]
+  },
+  {
+    "group": "F",
+    "story_id": "E2-S5",
+    "page": "/sign-in, /apply, /workbench, /admin",
+    "iteration": 3,
+    "timestamp": "2026-12-13T00:00:00Z",
+    "viewports": [
+      360,
+      1280
+    ],
+    "scores": {
+      "design_quality": 6,
+      "originality": 6,
+      "craft": 6,
+      "functionality": 7
+    },
+    "weights": {
+      "design_quality": 1.5,
+      "originality": 1.5,
+      "craft": 0.75,
+      "functionality": 0.75
+    },
+    "weighted": 6.17,
+    "threshold": 7,
+    "threshold_source": "project-manifest.json evaluation.design_score_threshold",
+    "per_criterion_minimum": 5,
+    "verdict": "FAIL",
+    "failing_criteria": [
+      "weighted_average",
+      "design_quality",
+      "originality",
+      "craft",
+      "functionality"
+    ],
+    "screenshots_dir": "specs/reviews/design/group-F/",
+    "critique": [
+      "BLOCK (D-F01, toolbar.component.ts): at <=479px the compact toolbar collides. Row 2 holds the business-date chip (194px) + identity + Sign out, so .identity (flex:1 1 0) shrinks to 32px at 360px: name ellipsizes to 'Arj...'/'Pri...'/'Vik...' and .identity-role (no overflow handling, scrollWidth 86-97px) paints underneath the Sign out button. At 320px Sign out drops to a third row and role still overflows. v2 was readable at 360; this is a regression. Fix: put the business-date chip on its own row (or order it last / hide behind the date below 480px), give .identity min-width:0 and overflow:hidden + text-overflow:ellipsis on .identity-role, and keep Sign out flex:none.",
+      "WARN (D-F02, admin portfolio.routes.ts / audit-log.routes.ts): Portfolio and Audit log tabs render a completely blank area (empty Routes arrays), while Applications shows an empty state. Add the shared empty state to each placeholder until the owning stories land.",
+      "WARN (D-F03, error-alert.component.ts): alert has no leading icon (mockup .alert .ico) and the error container uses a 1px full-strength error border; it reads as a generic pink box. Add the error icon and a softer border.",
+      "WARN (D-F04, theme/_truelend-theme.scss / sign-in): keyboard focus on the filled 'Sign in' button shows only the M3 state-layer lightening (outline none, mat-focus-indicator display none); mockup specifies a 3px #c25e00 focus ring. Include mat.strong-focus-indicators or a :focus-visible outline for filled buttons.",
+      "Improvements verified: role-tinted avatars (white on #1f4b7a/#5b3f8c/#00696b/#8a4b00/#3f4a5c, all AA); h1 weight 600 on all pages; alert title on its own line; empty-state icon primary at 0.6 opacity; toolbar chip/role at 14px label-large. axe wcag2a/aa: 0 violations on all captured states at 360 and 1280. Role routing (/apply, /workbench, /admin), sign-out and guard redirect to /sign-in all work."
+    ]
+  },
+  {
+    "group": "F",
+    "story_id": "E2-S5",
+    "page": "/sign-in, /apply, /workbench, /admin",
+    "iteration": 4,
+    "timestamp": "2026-12-13T00:00:00Z",
+    "viewports": [
+      320,
+      360,
+      1280
+    ],
+    "scores": {
+      "design_quality": 6,
+      "originality": 6,
+      "craft": 7,
+      "functionality": 8
+    },
+    "weights": {
+      "design_quality": 1.5,
+      "originality": 1.5,
+      "craft": 0.75,
+      "functionality": 0.75
+    },
+    "weighted": 6.5,
+    "threshold": 7,
+    "threshold_source": "project-manifest.json evaluation.design_score_threshold",
+    "per_criterion_minimum": 5,
+    "verdict": "FAIL",
+    "failing_criteria": [
+      "weighted_average"
+    ],
+    "calibration_profile_result": {
+      "weights": {
+        "design_quality": 0.75,
+        "originality": 0.5,
+        "craft": 0.5,
+        "functionality": 1.5
+      },
+      "weighted": 7.08,
+      "threshold": 6,
+      "per_criterion_minimum": 4,
+      "verdict": "PASS"
+    },
+    "screenshots_dir": "specs/reviews/design/group-F/",
+    "critique": [
+      "RESOLVED D-F01 (toolbar.component.ts): at 320/360 identity and Sign out share a row with no overlap (identity 16-254, Sign out 266-344 at 360). Full name and role render without truncation for all roles. The 'Business date:' prefix is clipped visually and still in the text content. Toolbar height is 138px.",
+      "RESOLVED D-F02: Portfolio and Audit log tabs show empty states (list icon, history icon) that match Applications.",
+      "RESOLVED D-F03: the error alert has a leading error_outline icon and a 4px error left accent.",
+      "RESOLVED D-F04: the filled Sign in button shows a 3px rgb(194,94,0) outline with a 2px offset on :focus-visible. Sign out on primary shows a 3px #ffd08a ring.",
+      "WARN (D-F05, new, toolbar.component.ts + shell.component.ts): the <=479px reorder gives .brand order:1, but the projected <nav> keeps order:0, so the nav renders BEFORE the brand. On /workbench and /admin, row 1 is [Workbench|Admin Dashboard] followed by the TrueLend logo pushed right, and the business-date chip wraps onto its own right-aligned row. On /apply, row 1 is the nav, row 2 is brand+date and row 3 is identity. The generator's claim that row 1 is brand+date does not hold for any signed-in role. The brand's position changes by role, and the order is the reverse of the desktop and mockup order (brand first). Fix: give the nav an explicit order in the media query (e.g. ::ng-deep nav or a host class with order:6 and flex-basis:100%) so that the rows are brand+date / identity+Sign out / nav. Alternatively, collapse the nav into a menu below 480px.",
+      "WARN (D-F06, toolbar.component.ts): the mobile chrome is 138px tall (17% of an 800px viewport) and becomes 3 visual rows once the nav is counted. Making it sticky would make this worse. Fixing D-F05 so the nav sits on its own compact row, or using a menu, would cut it to about 100px.",
+      "MINOR (admin tabs): after a tab is clicked, the active tab keeps a grey focus/state-layer background (visible on Audit log at 320). This is acceptable Material behaviour but reads as a second selection style.",
+      "Originality unchanged at 6: the UI is still M3 defaults (Roboto, pill filled button, mat-tab-nav, stock list radio rows) with a brand primary, role-tinted avatars and a custom toolbar chip. Nothing in this iteration moved identity.",
+      "axe wcag2a/aa: 0 violations on all 27 captured states at 320/360/1280. No horizontal overflow at any width. Routing, sign-out and the guard redirect to /sign-in all work at every width."
+    ]
   }
 ]

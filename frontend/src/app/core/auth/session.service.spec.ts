@@ -14,6 +14,15 @@ describe('SessionService', () => {
     expect(session.token()).toBeNull();
     expect(session.user()).toBeNull();
     expect(session.isAuthenticated()).toBe(false);
+    expect(session.role()).toBeNull();
+  });
+
+  it('exposes the role of the signed-in user and drops it on clear', () => {
+    const session = TestBed.inject(SessionService);
+    session.setSession('tok-3', USER);
+    expect(session.role()).toBe('ADMIN');
+    session.clear();
+    expect(session.role()).toBeNull();
   });
 
   it('stores and persists the session', () => {

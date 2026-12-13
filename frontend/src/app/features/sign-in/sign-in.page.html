@@ -1,0 +1,51 @@
+<section class="signin" aria-labelledby="signin-heading">
+  <div class="card">
+    <h1 id="signin-heading">Sign in as...</h1>
+    <p class="hint">Demo environment: choose a seeded user. No password is needed.</p>
+
+    <form (submit)="$event.preventDefault(); signIn()" novalidate>
+      @if (loadFailed()) {
+        <tl-error-alert title="Could not load users" [message]="loadFailedMessage" />
+        <button mat-stroked-button type="button" class="retry" (click)="loadUsers()">Retry</button>
+      } @else if (isLoading()) {
+        <p class="status" role="status">Loading users...</p>
+      } @else {
+        <fieldset class="users">
+          <legend class="sr-only">Seeded users</legend>
+          <ul class="user-list">
+            @for (user of users(); track user.id) {
+              <li>
+                <label class="user-option">
+                  <input
+                    type="radio"
+                    name="user_id"
+                    [value]="user.id"
+                    [checked]="selectedId() === user.id"
+                    (change)="select(user.id)"
+                  />
+                  <span class="avatar" [attr.data-role]="user.role" aria-hidden="true">{{ initials(user.display_name) }}</span>
+                  <span class="identity">
+                    <span class="name">{{ user.display_name }}</span>
+                    <span class="role">{{ roleLabels[user.role] }}</span>
+                  </span>
+                </label>
+              </li>
+            }
+          </ul>
+        </fieldset>
+      }
+
+      <tl-error-alert title="Couldn't sign in" [message]="submitError()" />
+
+      <div class="actions">
+        <button
+          mat-flat-button
+          type="submit"
+          [disabled]="isSigningIn() || loadFailed() || isLoading()"
+        >
+          Sign in
+        </button>
+      </div>
+    </form>
+  </div>
+</section>

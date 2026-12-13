@@ -404,4 +404,12 @@ def test_every_group_e_route_is_listed_with_its_path_and_method(app: Any) -> Non
         ("POST", "/api/v1/auth/sign-out"),
         ("GET", "/api/v1/auth/me"),
         ("GET", "/api/v1/business-date"),
+        # Group F: EP-09 catalogue (E3-S4); EP-10..EP-14 and EP-36 policy editor (E4-S1)
+        ("GET", "/api/v1/catalogue"),
+        ("GET", "/api/v1/policies"),
+        ("GET", "/api/v1/policies/active"),
+        ("GET", "/api/v1/policies/editor-metadata"),
+        ("GET", "/api/v1/policies/{version}"),
+        ("POST", "/api/v1/policies/validate"),
+        ("POST", "/api/v1/policies"),
     }

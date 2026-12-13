@@ -13,7 +13,12 @@ from fastapi.routing import APIRoute, request_response
 
 from src.api import routers
 from src.api.error_handlers import register_error_handlers
-from src.api.middleware import CORRELATION_HEADER, CorrelationIdMiddleware, UnhandledErrorMiddleware
+from src.api.middleware import (
+    CORRELATION_HEADER,
+    CorrelationIdMiddleware,
+    SerialisedRequestsMiddleware,
+    UnhandledErrorMiddleware,
+)
 from src.config.settings import Settings
 from src.repository import database
 from src.service import bootstrap
@@ -68,6 +73,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 _bind_to_app(route, app) if isinstance(route, APIRoute) else route
             )
     # add_middleware stacks outward: the last one added is the outermost.
+    app.add_middleware(SerialisedRequestsMiddleware)
     app.add_middleware(UnhandledErrorMiddleware)
     app.add_middleware(
         CORSMiddleware,

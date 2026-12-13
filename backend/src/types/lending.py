@@ -19,3 +19,28 @@ class ScheduleLine(BaseModel):
     principal: Money
     interest: Money
     closing_balance: Money
+
+
+class InstalmentAllocation(BaseModel):
+    """What one repayment pays towards one instalment."""
+
+    model_config = ConfigDict(frozen=True)
+
+    instalment_id: str
+    interest: Money = Money("0.00")
+    principal: Money = Money("0.00")
+
+
+class Allocation(BaseModel):
+    """How a repayment splits (BR-12). principal_allocated includes excess_to_principal."""
+
+    model_config = ConfigDict(frozen=True)
+
+    interest_allocated: Money
+    principal_allocated: Money
+    excess_to_principal: Money
+    lines: tuple[InstalmentAllocation, ...]
+
+    @property
+    def total(self) -> Money:
+        return Money(self.interest_allocated + self.principal_allocated)

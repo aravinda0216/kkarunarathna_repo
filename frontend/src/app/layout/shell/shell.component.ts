@@ -1,15 +1,35 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { SessionService } from '../../core/auth/session.service';
 import { ToolbarComponent } from '../toolbar/toolbar.component';
+import { navItemsFor } from '../nav/nav-items';
 
-/** Application frame: skip link, toolbar and the single <main> landmark hosting routed pages. */
+/** Application frame: skip link, toolbar with role-based navigation, and the single <main> landmark. */
 @Component({
   selector: 'tl-shell',
-  imports: [RouterOutlet, ToolbarComponent],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, ToolbarComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <a class="skip-link" href="#main-content">Skip to main content</a>
-    <tl-toolbar />
+    <tl-toolbar>
+      @if (navItems().length > 0) {
+        <nav aria-label="Main navigation">
+          <ul class="nav-list">
+            @for (item of navItems(); track item.path) {
+              <li>
+                <a
+                  class="nav-link"
+                  [routerLink]="item.path"
+                  routerLinkActive="active"
+                  ariaCurrentWhenActive="page"
+                  >{{ item.label }}</a
+                >
+              </li>
+            }
+          </ul>
+        </nav>
+      }
+    </tl-toolbar>
     <main id="main-content" class="content" tabindex="-1">
       <router-outlet />
     </main>
@@ -38,6 +58,33 @@ import { ToolbarComponent } from '../toolbar/toolbar.component';
     .content:focus {
       outline: none;
     }
+    .nav-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .nav-link {
+      display: inline-block;
+      padding: 8px 12px;
+      border-radius: 4px;
+      color: var(--mat-sys-on-primary);
+      font: var(--mat-sys-label-large);
+      text-decoration: none;
+    }
+    .nav-link:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+    .nav-link.active {
+      background: rgba(255, 255, 255, 0.2);
+      box-shadow: inset 0 -3px 0 var(--mat-sys-on-primary);
+    }
+    .nav-link:focus-visible {
+      outline: 3px solid var(--tl-focus-on-primary);
+      outline-offset: 2px;
+    }
     .skip-link {
       position: absolute;
       left: 8px;
@@ -54,4 +101,11 @@ import { ToolbarComponent } from '../toolbar/toolbar.component';
     }
   `,
 })
-export class ShellComponent {}
+export class ShellComponent {
+  private readonly role = inject(SessionService).role;
+
+  protected readonly navItems = computed(() => {
+    const role = this.role();
+    return role === null ? [] : navItemsFor(role);
+  });
+}

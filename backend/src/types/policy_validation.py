@@ -20,6 +20,19 @@ REQUIRED_REASON_CODES: Final[tuple[str, ...]] = (
     "R-SCR-02",
 )
 
+# Document types the editor offers (code, label); seeded with every type in policy-v1.json.
+KNOWN_DOCUMENT_TYPES: Final[tuple[tuple[str, str], ...]] = (
+    ("ADDRESS_PROOF", "Address proof"),
+    ("ADMISSION_LETTER", "Admission letter"),
+    ("BANK_STATEMENT_6M", "Bank statement (last 6 months)"),
+    ("CO_APPLICANT_INCOME_PROOF", "Co-applicant income proof"),
+    ("FEE_STRUCTURE", "Fee structure"),
+    ("ID_PROOF", "ID proof"),
+    ("INCOME_PROOF", "Income proof"),
+    ("SALARY_SLIPS_3M", "Salary slips (last 3 months)"),
+    ("VEHICLE_QUOTATION", "Vehicle quotation"),
+)
+
 MSG_AGE: Final = "Minimum age must be less than maximum age"
 MSG_AMOUNT: Final = "Minimum amount must be less than maximum amount"
 MSG_TENURE: Final = "Minimum tenure must be less than maximum tenure"

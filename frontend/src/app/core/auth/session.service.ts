@@ -1,5 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
 import type { UserView } from '../models/auth.models';
+import type { Role } from '../models/enums';
 
 const STORAGE_KEY = 'truelend.session';
 
@@ -16,6 +17,7 @@ export class SessionService {
 
   readonly token = this.tokenSignal.asReadonly();
   readonly user = this.userSignal.asReadonly();
+  readonly role = computed<Role | null>(() => this.userSignal()?.role ?? null);
   readonly isAuthenticated = computed(() => this.tokenSignal() !== null);
 
   constructor() {

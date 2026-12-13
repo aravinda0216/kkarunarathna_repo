@@ -29,6 +29,8 @@ import { MatIconModule } from '@angular/material/icon';
       width: 48px;
       height: 48px;
       font-size: 48px;
+      color: var(--mat-sys-primary);
+      opacity: 0.6;
     }
     .empty-title {
       margin: 8px 0 0;

@@ -4,10 +4,12 @@ Pure ASGI (not BaseHTTPMiddleware) so the correlation id contextvar reaches sync
 handlers and so every response, including 500s and CORS preflights, carries the header.
 """
 
+import asyncio
 import logging
 import re
 import time
 import uuid
+import weakref
 from typing import Any
 
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
@@ -108,3 +110,28 @@ class UnhandledErrorMiddleware:
             if response_started:
                 raise
             await internal_error_response()(scope, receive, send)
+
+
+class SerialisedRequestsMiddleware:
+    """Runs HTTP requests one at a time: they all share a single sqlite3 connection.
+
+    Two worker threads using that connection at once crash the interpreter (SIGSEGV). The
+    wait happens on the event loop, never in a threadpool thread, so queued requests cannot
+    exhaust the thread limiter and starve the request that holds the lock. One lock per event
+    loop, because an asyncio.Lock must not be shared across loops (each TestClient has one).
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+        self._locks: weakref.WeakKeyDictionary[asyncio.AbstractEventLoop, asyncio.Lock] = (
+            weakref.WeakKeyDictionary()
+        )
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        loop = asyncio.get_running_loop()
+        lock = self._locks.setdefault(loop, asyncio.Lock())
+        async with lock:
+            await self.app(scope, receive, send)

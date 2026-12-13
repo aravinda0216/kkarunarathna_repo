@@ -27,6 +27,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     .page-title {
       margin: 0;
       font: var(--mat-sys-headline-small);
+      font-weight: 600;
     }
     .page-subtitle {
       margin: 4px 0 0;

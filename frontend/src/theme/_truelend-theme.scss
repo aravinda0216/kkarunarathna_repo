@@ -1,9 +1,13 @@
+@use 'sass:map';
 @use '@angular/material' as mat;
 
 // Neutral banking theme: Material 3, blue primary on cool-neutral surfaces. System tokens
 // (--mat-sys-*) carry every colour, so components never hard-code colour literals.
 // Palette generated around the brand navy #1f4b7a (tone 40), matching the design mockups.
-$truelend-primary: (
+// An M3 palette map also needs secondary, neutral, neutral-variant and error sub-palettes, or
+// every surface, outline, text-variant and error token is emitted empty; those come from
+// Material's azure palette and only the primary tones are the brand's own.
+$truelend-primary: map.merge(mat.$azure-palette, (
   0: #000000,
   10: #001b3c,
   20: #0b3258,
@@ -20,7 +24,7 @@ $truelend-primary: (
   98: #f8f9ff,
   99: #fdfcff,
   100: #ffffff,
-);
+));
 
 @mixin truelend-theme {
   html {
@@ -46,6 +50,12 @@ $truelend-primary: (
     --tl-focus: #c25e00;
     --tl-focus-on-primary: #ffd08a;
     --tl-success: var(--mat-sys-tertiary);
+    // Role identity tints for avatars; all dark enough for white initials (>= 4.5:1).
+    --tl-role-applicant: #1f4b7a;
+    --tl-role-policy-manager: #5b3f8c;
+    --tl-role-underwriter: #00696b;
+    --tl-role-operations: #8a4b00;
+    --tl-role-admin: #3f4a5c;
     --tl-warning: var(--mat-sys-secondary);
   }
 }
