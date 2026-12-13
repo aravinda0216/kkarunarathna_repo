@@ -10,7 +10,7 @@
 | Status | v1.0 — **approved** by user 2026-12-12; decomposed by `/spec` |
 | Date | 2026-12-12 |
 | Stack | FastAPI (Python 3.12) + Angular 21 + in-memory SQLite (SQLAlchemy) |
-| Git host | GitLab (merge requests, GitLab CI with Claude Code Action) |
+| Git host | GitHub (pull requests, GitHub Actions with Claude Code Action) |
 
 > **Nature of this project.** TrueLend is a capstone demo, not a production bank platform. All data is synthetic. Compliance covers only what the brief asks for: an audit trail, append-only policy and schedule records, and PII-safe logging. The credit bureau, document OCR and payment rails are stubbed.
 
@@ -94,9 +94,9 @@ TrueLend replaces this with a **policy-driven platform**. All product rules live
 | SM-06 | EMI schedule accuracy | Σ principal = loan amount exactly; Σ (principal + interest) = total payable, to ₹0.01 | Invariant test (AC-07, NFR-08) |
 | SM-07 | Human actions and overrides audited | **100%**, with user ID, timestamp and reason | Audit log |
 | SM-08 | PII (PAN, Aadhaar, salary-document content) in logs | **0 occurrences** | Log-scan test (NFR-03) |
-| SM-09 | Acceptance criteria passing | **AC-01 to AC-10 all green** in GitLab CI | AC-tagged tests |
+| SM-09 | Acceptance criteria passing | **AC-01 to AC-10 all green** in GitHub Actions CI | AC-tagged tests |
 
-**Capstone success:** rubric score ≥ 90 (Distinction), at least 3 merge-request-driven merges, zero direct commits to `main`.
+**Capstone success:** rubric score ≥ 90 (Distinction), at least 3 pull-request-driven merges, zero direct commits to `main`.
 
 ---
 
@@ -124,7 +124,7 @@ TrueLend replaces this with a **policy-driven platform**. All product rules live
 - Reason codes, each with an internal description and a customer-facing message.
 - New products that reuse the existing rule types.
 
-**What still needs code (and a spec + merge request):** new application form fields, new workflow states or steps, new rule types, and changes to the policy-document structure (done through an append-only policy migration).
+**What still needs code (and a spec + pull request):** new application form fields, new workflow states or steps, new rule types, and changes to the policy-document structure (done through an append-only policy migration).
 
 ### 5.2 Out of scope (v1)
 
@@ -170,7 +170,7 @@ How policies are stored and evaluated:
 | Option | Description | Pros | Cons | Decision |
 |---|---|---|---|---|
 | **1. Typed policy documents in the DB** | Each policy version is a full JSON snapshot, validated by a Pydantic schema and stored in an append-only `policy_versions` table. A fixed set of rule types (range, minimum, score band, document list) is evaluated by Python code in the rules-engine service | Maps directly onto the form-based editor; easy cross-field validation; deterministic; simple to make immutable; matches "new rule types need code" | Less flexible; a new rule type needs a merge request | **Chosen** |
-| 2. Policy files on disk | The editor writes `policies/vN.json` into the repo or filesystem | Survives restarts; easy to diff | A running app writing into the repo conflicts with MR-only flow and the "agent-generated code only" rule; immutability is harder to enforce; two sources of truth alongside the DB | Rejected |
+| 2. Policy files on disk | The editor writes `policies/vN.json` into the repo or filesystem | Survives restarts; easy to diff | A running app writing into the repo conflicts with PR-only flow and the "agent-generated code only" rule; immutability is harder to enforce; two sources of truth alongside the DB | Rejected |
 | 3. Generic expression engine (JSON Logic) | Rules are stored as expressions and evaluated by a library | Business users could add new logic without code | A form editor can't safely author arbitrary expressions; harder validation and reason-code explanation; beyond v1 scope; overruns the time box | Rejected |
 
 **Consequences of Option 1:**
@@ -191,7 +191,7 @@ How policies are stored and evaluated:
 | Frontend | Angular 21, TypeScript `strict`, Angular Material (neutral banking theme), vitest, Playwright E2E |
 | Database | SQLite **in-memory** via SQLAlchemy 2.x; schema built by Alembic migrations at startup; seed data loaded after migrations |
 | Rules engine | In-process backend service; typed rule evaluators over the Pydantic-validated policy document |
-| CI / VCS | GitLab, GitLab CI with Claude Code Action; merge-request-only merges into `main` |
+| CI / VCS | GitHub, GitHub Actions with Claude Code Action; pull-request-only merges into `main` |
 | Run | `./init.sh` (backend :8000, frontend :4200) |
 
 ### 8.2 Layering
@@ -276,7 +276,7 @@ All integrations are stubs that sit behind repository/adapter interfaces so they
 | Credit bureau | **Stub (G4):** flags are derived deterministically from a hash of the synthetic PAN (same PAN, same flags). Applicants can't self-declare them |
 | Document storage / OCR | **Stub (G7):** stores metadata only (type, filename, size, time). File content is discarded and never logged |
 | Disbursement rails | **Stub:** records funding source (e.g. `NEFT-STUB`, `RTGS-STUB`, `IMPS-STUB`) and returns a synthetic reference |
-| GitLab CI | Runs lint, typecheck, unit/integration tests, architecture tests and Playwright E2E; Claude Code Action on merge requests |
+| GitHub Actions | Runs lint, typecheck, unit/integration tests, architecture tests and Playwright E2E; Claude Code Action on pull requests |
 
 ---
 
@@ -378,7 +378,7 @@ All thresholds are seed values in policy v1 and editable (A-06).
 ### 11.5 Operational constraints
 
 - Learning/demo capstone with synthetic data only, single currency (INR), 20-hour time box.
-- No hand-written production code. The spec is the source of truth. Merge-request-only merges on GitLab, with no direct commits to `main`.
+- No hand-written production code. The spec is the source of truth. Pull-request-only merges on GitHub, with no direct commits to `main`.
 - **In-memory DB:** all data, including policy versions published at runtime, is reset on restart. Seed data reloads at startup. Accepted for v1.
 
 ### 11.6 Likely failure modes and mitigations
@@ -433,7 +433,7 @@ All of the source document's open questions and interview gaps are resolved (App
 |---|---|---|
 | B1 | Rule Builder vs Policy Editor | Form-based Policy Editor; no visual Rule Builder in v1 |
 | B2 | Source stack wording | Translated to FastAPI / `Decimal` / in-memory SQLite / Angular; `PolicyViolationError` → HTTP 422 |
-| B3 | Git host | **GitLab**: GitLab CI with Claude Code Action; merge requests |
+| B3 | Git host | **GitHub**: GitHub Actions with Claude Code Action; pull requests |
 | B4 / C | Policy file vs DB | **Option 1:** typed policy documents in an append-only DB table, seeded from `policy-v1.json`; versions published at runtime are lost on restart (accepted); no export in v1 |
 | Q1 | Override scope | AUTO_REJECT only |
 | Q2 | Maker–checker on publish | No; a single Policy Manager, audited |
@@ -462,4 +462,4 @@ All of the source document's open questions and interview gaps are resolved (App
 | Reason code | Policy-defined code explaining a decision, with internal and customer texts |
 | Business date | Simulated system date used for all date-dependent logic |
 | PAN / Aadhaar | Indian tax ID / national ID (synthetic values only) |
-| MR | GitLab merge request |
+| PR | GitHub pull request |

@@ -234,7 +234,7 @@
       "backend/tests/unit/types/test_money.py",
       "backend/tests/unit/types/test_state_machine.py",
       "backend/tests/unit/types/test_errors.py",
-      ".gitlab-ci.yml",
+      ".github/workflows/ci.yml",
       "frontend/angular.json",
       "frontend/package.json",
       "frontend/tsconfig.json",
@@ -354,8 +354,8 @@
       },
       {
         "id": "A-A08",
-        "rule": "mypy strict configured (deployment.md quality-gate) and .gitlab-ci.yml created by E1-S1 with backend and frontend lint/typecheck/test jobs; frontend jobs gated by rules: exists: [frontend/package.json]",
-        "command": "grep -qE 'strict\\s*=\\s*true' backend/pyproject.toml && for j in 'backend:lint' 'backend:typecheck' 'backend:test' 'frontend:lint' 'frontend:test'; do grep -q \"$j\" .gitlab-ci.yml || exit 1; done && grep -q 'frontend/package.json' .gitlab-ci.yml"
+        "rule": "mypy strict configured (deployment.md quality-gate) and .github/workflows/ci.yml created by E1-S1 with backend and frontend lint/typecheck/test jobs; frontend jobs gated on frontend/package.json",
+        "command": "grep -qE 'strict\\s*=\\s*true' backend/pyproject.toml && for j in 'backend:lint' 'backend:typecheck' 'backend:test' 'frontend:lint' 'frontend:test'; do grep -q \"$j\" .github/workflows/ci.yml || exit 1; done && grep -q 'frontend/package.json' .github/workflows/ci.yml"
       }
     ],
     "schema_validation": [

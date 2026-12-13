@@ -24,7 +24,7 @@ TrueLend is a capstone demo. The only deployment target the BRD requires is **lo
 | Environment | Status in v1 | How it runs | Data | Who uses it |
 |---|---|---|---|---|
 | **dev (local)** | **Required, the only real target** | `./init.sh` on a developer laptop: `uv run uvicorn src.main:app --host 0.0.0.0 --port 8000` (single worker, no reload) + `npx ng serve --port 4200` with `proxy.conf.json` | Seeded at every backend start | Developers, evaluator agents, reviewers, demo |
-| **ci (ephemeral)** | Required | GitLab CI jobs; the e2e job starts the same two processes inside the job container and tears them down at job end | Seeded per job | Merge-request pipelines |
+| **ci (ephemeral)** | Required | GitHub Actions jobs; the e2e job starts the same two processes inside the job container and tears them down at job end | Seeded per job | Pull-request workflow runs |
 | **staging (demo container)** | Optional, provided for convenience | `docker compose up --build` with `docker-compose.yml`: `backend` (python:3.12-slim, one uvicorn worker, port 8000) and `frontend` (nginx serving the production Angular build, reverse-proxying `/api` and `/health` to `backend`, port 8080). No DB service. | Seeded at container start; lost on restart | Reviewers who prefer containers |
 | **prod** | **Out of scope (BRD §5.2)** | Not built. §7 lists what would have to change first. | - | - |
 
@@ -44,9 +44,9 @@ Frontend: `environment.ts` sets `apiBaseUrl: ''` (same origin). In dev the Angul
 
 ---
 
-## 3. CI/CD pipeline (GitLab CI, `.gitlab-ci.yml`)
+## 3. CI/CD pipeline (GitHub Actions, `.github/workflows/ci.yml`)
 
-Merges to `main` happen only through merge requests (no direct commits; capstone rule). Every MR runs the pipeline below; `main` runs it again after merge. The Claude Code Action runs on MRs as a review job.
+Merges to `main` happen only through pull requests (no direct commits; capstone rule). Every PR runs the pipeline below; `main` runs it again after merge. The Claude Code Action runs on PRs as a review job.
 
 ```mermaid
 flowchart LR
@@ -74,7 +74,7 @@ flowchart LR
     E2E[e2e:playwright<br/>start stack, journeys + story specs, axe]
   end
   subgraph review
-    CC[claude-code-review<br/>MR only]
+    CC[claude-code-review<br/>PR only]
   end
   lint --> typecheck --> test --> quality --> build --> e2e
   review
@@ -82,28 +82,28 @@ flowchart LR
 
 ### 3.1 Stages and jobs
 
-| Stage | Job | Image | Script (summary) | Fails the pipeline when | Story |
+| Stage | Job | Runner / setup | Script (summary) | Fails the pipeline when | Story |
 |---|---|---|---|---|---|
-| lint | `backend:lint` | `ghcr.io/astral-sh/uv:python3.12-bookworm-slim` | `cd backend && uv sync --frozen && uv run ruff check . && uv run ruff format --check .` | any lint/format error | E1-S1 |
-| lint | `frontend:lint` | `node:22` | `cd frontend && npm ci && npm run lint` | any eslint error (incl. `no-explicit-any`, no float parsing of money) | E1-S1 (job), E1-S5 (config) |
-| typecheck | `backend:typecheck` | uv image | `uv run mypy --strict src/` | any type error | E1-S1 |
-| typecheck | `frontend:typecheck` | node | `npx tsc --noEmit -p tsconfig.app.json` | any TS error | E1-S1 |
-| test | `backend:test` | uv image | `uv run pytest -q -m "not integration and not performance" --cov=src --cov-report=xml:coverage.xml --junitxml=report.xml` (`SEED_DEMO_DATA=false`) | any failure; includes AC-01..AC-10 tagged tests and `tests/architecture/*` (layering, no float money, append-only, migration manifest, schema parity, no wall clock, rules-engine literals, calculator floats) | all backend stories |
-| test | `backend:integration` | uv image | `uv run pytest -q -m "integration or performance"` (`SEED_DEMO_DATA=true`) | seed outcome/bucket/determinism, startup health < 1 s, PII log scan (SM-08), p95 < 500 ms | E11-S1, E11-S2, E11-S3 |
-| test | `frontend:test` | node | `npx vitest run --coverage` | any failure | UI stories |
-| quality | `quality-gate` | uv image | `python scripts/ci/quality_gate.py --backend-cov backend/coverage.xml --frontend-cov frontend/coverage/coverage-summary.json` | line coverage < 80% (either side); `mypy` not invoked with `--strict` in `pyproject.toml`/CI; `tsconfig*.json` lacks `"strict": true`; any function > 50 lines or source file > 300 lines | E11-S3 AC6 |
-| build | `frontend:build` | node | `npx ng build --configuration production` | build or budget failure | E1-S5 |
-| build | `docker:build` | `docker:27` + dind | `docker compose build` | image build failure (runs on `main` and tags only) | E11-S2 |
-| e2e | `e2e:playwright` | `mcr.microsoft.com/playwright:v1.x-noble` with uv + node installed in `before_script` | `./init.sh` (background) -> `scripts/ci/wait_for_health.sh` -> `cd e2e && npx playwright test` -> stop stack | any journey/story spec fails or axe reports serious/critical violations | E11-S4, UI stories |
-| review | `claude-code-review` | per Claude Code Action docs | Claude Code Action reviews the MR diff against `CLAUDE.md`, specs and the evaluation rubric | configured as `allow_failure: true` (advisory) | - |
+| lint | `backend:lint` | `ubuntu-latest` + `astral-sh/setup-uv` (Python 3.12) | `cd backend && uv sync --frozen && uv run ruff check . && uv run ruff format --check .` | any lint/format error | E1-S1 |
+| lint | `frontend:lint` | `ubuntu-latest` + `actions/setup-node` (Node 22) | `cd frontend && npm ci && npm run lint` | any eslint error (incl. `no-explicit-any`, no float parsing of money) | E1-S1 (job), E1-S5 (config) |
+| typecheck | `backend:typecheck` | uv setup | `uv run mypy --strict src/` | any type error | E1-S1 |
+| typecheck | `frontend:typecheck` | node setup | `npx tsc --noEmit -p tsconfig.app.json` | any TS error | E1-S1 |
+| test | `backend:test` | uv setup | `uv run pytest -q -m "not integration and not performance" --cov=src --cov-report=xml:coverage.xml --junitxml=report.xml` (`SEED_DEMO_DATA=false`) | any failure; includes AC-01..AC-10 tagged tests and `tests/architecture/*` (layering, no float money, append-only, migration manifest, schema parity, no wall clock, rules-engine literals, calculator floats) | all backend stories |
+| test | `backend:integration` | uv setup | `uv run pytest -q -m "integration or performance"` (`SEED_DEMO_DATA=true`) | seed outcome/bucket/determinism, startup health < 1 s, PII log scan (SM-08), p95 < 500 ms | E11-S1, E11-S2, E11-S3 |
+| test | `frontend:test` | node setup | `npx vitest run --coverage` | any failure | UI stories |
+| quality | `quality-gate` | uv setup | `python scripts/ci/quality_gate.py --backend-cov backend/coverage.xml --frontend-cov frontend/coverage/coverage-summary.json` | line coverage < 80% (either side); `mypy` not invoked with `--strict` in `pyproject.toml`/CI; `tsconfig*.json` lacks `"strict": true`; any function > 50 lines or source file > 300 lines | E11-S3 AC6 |
+| build | `frontend:build` | node setup | `npx ng build --configuration production` | build or budget failure | E1-S5 |
+| build | `docker:build` | `ubuntu-latest` (Docker preinstalled) | `docker compose build` | image build failure (runs on `main` and tags only) | E11-S2 |
+| e2e | `e2e:playwright` | `mcr.microsoft.com/playwright:v1.x-noble` job container with uv + node installed in setup steps | `./init.sh` (background) -> `scripts/ci/wait_for_health.sh` -> `cd e2e && npx playwright test` -> stop stack | any journey/story spec fails or axe reports serious/critical violations | E11-S4, UI stories |
+| review | `claude-code-review` | per Claude Code Action docs | Claude Code Action reviews the PR diff against `CLAUDE.md`, specs and the evaluation rubric | configured with `continue-on-error: true` (advisory) | - |
 
 Rules:
 
-- `rules: - if: $CI_PIPELINE_SOURCE == "merge_request_event"` and `- if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH` on every job; `docker:build` only on the default branch and tags.
-- Frontend jobs also use `rules: exists: [frontend/package.json]` so the pipeline is green before E1-S5 lands.
-- Caches: `backend/.venv` keyed on `backend/uv.lock`; `frontend/node_modules` + `~/.npm` keyed on `frontend/package-lock.json`; Playwright browsers come with the image.
-- Artifacts: `coverage.xml`, `report.xml` (JUnit, shown in MR), `frontend/coverage/`, `e2e/playwright-report/` and traces on failure (expire in 7 days).
-- MR approval rule: at least one approval plus a green pipeline before merge; "Pipelines must succeed" enabled on the project.
+- Triggers: `on: pull_request` and `on: push` to `main`; `docker:build` runs only on `main` and tags. Stage order is expressed with `needs:`; job ids use dashes (`backend-lint`) and the job `name:` keeps the `stage:job` label (`backend:lint`).
+- Frontend jobs start with a gate step that checks for `frontend/package.json`; later steps run only when it exists, so the pipeline is green before E1-S5 lands.
+- Caches: the uv cache keyed on `backend/uv.lock` (`setup-uv` `enable-cache`); the npm cache keyed on `frontend/package-lock.json` (`setup-node` `cache: npm`); Playwright browsers come with the container image.
+- Artifacts (`actions/upload-artifact`, kept 7 days): `coverage.xml`, `report.xml` (JUnit), `frontend/coverage/`, `e2e/playwright-report/` and traces on failure.
+- Branch protection on `main`: pull request required with at least one approval, and the CI status checks required to pass before merge.
 
 ### 3.2 Continuous delivery
 
@@ -120,7 +120,7 @@ There is no automatic deployment target. "Delivery" = a green `main` pipeline; t
 | `frontend/Dockerfile` | Multi-stage: `node:22` builds `ng build --configuration production`; `nginx:alpine` serves `dist/` with `nginx.conf` | E11-S2 |
 | `frontend/nginx.conf` | SPA fallback (`try_files $uri /index.html`), `location /api/` and `location = /health` proxied to `http://backend:8000` | E11-S2 |
 | `docker-compose.yml` | Two services only (`backend`, `frontend`), no DB service, no volumes for data (in-memory), `frontend` depends on `backend` healthy; `deploy.replicas: 1` documented for backend | E11-S2 |
-| `.gitlab-ci.yml` | Pipeline as code (§3) | E1-S1, E11-S3, E11-S4 |
+| `.github/workflows/ci.yml` | Pipeline as code (§3) | E1-S1, E11-S3, E11-S4 |
 | `backend/migrations/` | Schema as code (Alembic, append-only, hash manifest) | E1-S3 |
 | `backend/seed/` | Demo data as code (policy v1, users, scenarios) | E2-S1, E3-S2, E11-S1 |
 
@@ -137,7 +137,7 @@ No cloud IaC (Terraform/Helm) exists or is needed in v1.
 | Database credentials | No (in-memory SQLite) | - |
 | Auth signing keys / passwords | No (stub identity, opaque random tokens generated at runtime) | - |
 | External API keys (bureau, rails, OCR) | No (all stubbed) | - |
-| `ANTHROPIC_API_KEY` for the Claude Code Action | Yes, CI only | GitLab project CI/CD variable, **masked + protected**, never in the repo; referenced only by the `claude-code-review` job |
+| `ANTHROPIC_API_KEY` for the Claude Code Action | Yes, CI only | GitHub repository Actions secret (masked in logs), never in the repo; referenced only by the `claude-code-review` job |
 
 Controls: `.env*` git-ignored; `detect-secrets` and `protect-env` hooks; `backend/.env.example` holds only non-secret defaults; logs never contain tokens (the auth dependency logs user id and role, never the bearer value) or PII (NFR-03).
 
@@ -150,12 +150,12 @@ Because there is no persistent state, rollback is a code-only operation and is a
 **Local / demo:**
 
 1. Stop the stack (`Ctrl+C` on `init.sh`; both processes exit).
-2. `git checkout <last-good-tag-or-sha>` (or `git revert <bad-merge-sha>` on a branch -> MR).
+2. `git checkout <last-good-tag-or-sha>` (or `git revert <bad-merge-sha>` on a branch -> PR).
 3. `./init.sh`. Startup rebuilds the schema and reseeds; the demo is back to a known state in seconds.
 
-**`main` branch (GitLab):**
+**`main` branch (GitHub):**
 
-1. Open a revert MR for the offending merge (`git revert -m 1 <merge-sha>` or the GitLab "Revert" button). Direct pushes to `main` stay forbidden even for rollbacks.
+1. Open a revert PR for the offending merge (`git revert -m 1 <merge-sha>` or the GitHub "Revert" button). Direct pushes to `main` stay forbidden even for rollbacks.
 2. The pipeline must pass; merge.
 3. Tag the result (`v1.0.n+1`).
 
