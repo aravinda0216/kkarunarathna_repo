@@ -51,15 +51,22 @@ def test_ac1_owner_upload_returns_metadata_with_status_uploaded(
     assert (body["reviewed_by"], body["rejection_reason"]) == (None, None)
 
 
-@pytest.mark.parametrize("content_type", ["application/pdf", "image/jpeg", "image/png"])
+@pytest.mark.parametrize(
+    ("content_type", "filename", "content"),
+    [
+        ("application/pdf", "id-card.pdf", PDF),
+        ("image/jpeg", "id-card.jpg", b"\xff\xd8\xff\xe0 jpeg"),
+        ("image/png", "id-card.png", b"\x89PNG\r\n\x1a\n png"),
+    ],
+)
 def test_ac1_every_allowed_content_type_is_accepted(
-    client: TestClient, sign_in_as: SignIn, content_type: str
+    client: TestClient, sign_in_as: SignIn, content_type: str, filename: str, content: bytes
 ) -> None:
     app = submit()
     response = client.post(
         _upload_path(app.id, app.documents[0].id),
         headers=sign_in_as(OWNER),
-        files=pdf_file(content_type=content_type, filename="id-card"),
+        files=pdf_file(content=content, content_type=content_type, filename=filename),
     )
     assert response.status_code == 200
     assert response.json()["content_type"] == content_type

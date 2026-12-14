@@ -6,7 +6,7 @@ never reaches a log line or an audit entry (G7).
 
 from sqlalchemy.orm import Session
 
-from src.config.constants import ALLOWED_UPLOAD_CONTENT_TYPES
+from src.config.constants import ALLOWED_UPLOAD_CONTENT_TYPES, UPLOAD_SIGNATURES
 from src.config.masking import redact_text
 from src.repository.adapters.document_store_stub import DocumentStoreStub
 from src.repository.application_repository import ApplicationRepository
@@ -96,6 +96,7 @@ class DocumentService:
             raise NotFoundError("Document not found")
         filename = safe_filename(filename)
         _validate_file(filename, content_type, size_bytes)
+        _require_matching_signature(filename, content_type, content)
         _require_uploadable(application, document)
         self._store.store(application.id, document.document_type, content)
         self._record_upload(application, document, filename, content_type, size_bytes, actor)
@@ -172,6 +173,16 @@ def _validate_file(filename: str, content_type: str, size_bytes: int) -> None:
         problems.append({"field": "size_bytes", "message": "Size must be 1 byte to 10 MiB"})
     if problems:
         raise ValidationError("Invalid upload", errors=problems)
+
+
+def _require_matching_signature(filename: str, content_type: str, content: bytes) -> None:
+    """The extension and the leading bytes must both match the declared content type."""
+    extensions, magic = UPLOAD_SIGNATURES[content_type]
+    if not filename.lower().endswith(extensions) or not content.startswith(magic):
+        raise ValidationError(
+            "Invalid upload",
+            errors=[{"field": "file", "message": "File extension and content must match its type"}],
+        )
 
 
 def _require_uploadable(application: Application, document: Document) -> None:
