@@ -1,0 +1,94 @@
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ReactiveFormsModule } from '@angular/forms';
+import { ErrorStateMatcher } from '@angular/material/core';
+import { MatExpansionModule } from '@angular/material/expansion';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import type { RequiredDocument } from '../../core/models/policy.models';
+import { InrMoneyPipe } from '../../shared/pipes/inr-money.pipe';
+import type { ProductEntry } from './policy-editor.store';
+import { SCORE_MAX, SCORE_MIN, ShowOnInvalidErrorStateMatcher, firstErrorMessage } from './policy-validators';
+import {
+  FIELD_SECTIONS,
+  type FieldKind,
+  type FieldSpec,
+  type ProductField,
+  productErrorCount,
+  scoreBand,
+} from './product-form.factory';
+import { RequiredDocumentsChipsComponent } from './required-documents-chips.component';
+
+const INPUT_MODES: Record<FieldKind, string> = { text: 'text', money: 'decimal', rate: 'decimal', integer: 'numeric' };
+
+export interface BandZone {
+  readonly kind: 'reject' | 'review' | 'approve';
+  readonly span: number;
+}
+
+/** One product of the active policy as an expansion panel of typed, validated fields. */
+@Component({
+  selector: 'tl-product-panel',
+  imports: [
+    ReactiveFormsModule,
+    MatExpansionModule,
+    MatFormFieldModule,
+    MatIconModule,
+    MatInputModule,
+    InrMoneyPipe,
+    RequiredDocumentsChipsComponent,
+  ],
+  providers: [{ provide: ErrorStateMatcher, useClass: ShowOnInvalidErrorStateMatcher }],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  templateUrl: './product-panel.component.html',
+  styleUrl: './product-panel.component.scss',
+})
+export class ProductPanelComponent {
+  readonly entry = input.required<ProductEntry>();
+  readonly documentTypes = input<readonly RequiredDocument[]>([]);
+  readonly expanded = input(false);
+
+  protected readonly sections = FIELD_SECTIONS;
+  protected readonly scoreMin = SCORE_MIN;
+  protected readonly scoreMax = SCORE_MAX;
+  private readonly money = new InrMoneyPipe();
+
+  protected fieldId(key: string): string {
+    return `${this.entry().code.toLowerCase()}-${key}`;
+  }
+
+  protected inputMode(kind: FieldKind): string {
+    return INPUT_MODES[kind];
+  }
+
+  protected message(key: ProductField): string | null {
+    return firstErrorMessage(this.entry().form.controls[key].errors);
+  }
+
+  /** Money fields echo their value in rupees; other fields show their static hint. */
+  protected hint(field: FieldSpec): string | null {
+    if (field.kind !== 'money') {
+      return field.hint ?? null;
+    }
+    const shown = this.money.transform(this.entry().form.controls[field.key].value);
+    return shown === '' ? null : `Shown as ${shown}`;
+  }
+
+  protected errorCount(): number {
+    return productErrorCount(this.entry().form);
+  }
+
+  /** Valid, ordered cut-offs, or null while either is in error. */
+  protected cutoffs(): { reject: number; approve: number } | null {
+    return scoreBand(this.entry().form);
+  }
+
+  /** Reject / review / approve spans of the 300-900 scale. */
+  protected zones(cutoffs: { reject: number; approve: number }): readonly BandZone[] {
+    return [
+      { kind: 'reject', span: cutoffs.reject - SCORE_MIN },
+      { kind: 'review', span: cutoffs.approve - cutoffs.reject },
+      { kind: 'approve', span: SCORE_MAX - cutoffs.approve },
+    ];
+  }
+}
