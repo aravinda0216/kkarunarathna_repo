@@ -1,11 +1,37 @@
-"""DisbursementView and RepaymentView (api-contracts.schema.json)."""
+"""LoanSummary, DisbursementView and RepaymentView (api-contracts.schema.json)."""
 
 from datetime import date, datetime
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 
-from src.types.enums import FundingSource, Role
-from src.types.money import Money
+from src.types.enums import Bucket, FundingSource, LoanState, Role
+from src.types.money import Money, Rate
+
+
+class LoanSummary(BaseModel):
+    """A loan row as listed by the disbursement queue and the loan list."""
+
+    model_config = ConfigDict(frozen=True)
+
+    id: str
+    application_id: str
+    applicant_id: str
+    applicant_name: str
+    product_code: str
+    product_name: str
+    approved_amount: Money
+    annual_rate: Rate
+    tenure_months: int
+    emi: Money
+    outstanding_principal: Money
+    outstanding_interest: Money
+    dpd: int = Field(ge=0)
+    bucket: Bucket
+    state: LoanState
+    approved_on: date
+    disbursed_on: date | None
+    next_due_date: date | None
+    total_overdue: Money
 
 
 class DisbursementView(BaseModel):

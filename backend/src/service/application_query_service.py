@@ -77,11 +77,13 @@ class ApplicationQueryService:
         product_code: str | None = None,
         limit: int = 50,
         offset: int = 0,
+        *,
+        oldest_first: bool = False,
     ) -> Page[ApplicationSummary]:
-        """Applications newest first; an applicant sees only their own."""
+        """Applications newest first (or `oldest_first`); an applicant sees only their own."""
         self._require_reader(actor)
         owner = actor.user_id if actor.role is Role.APPLICANT else None
-        rows = self._applications.list(owner, states, product_code)
+        rows = self._applications.list(owner, states, product_code, oldest_first=oldest_first)
         window = rows[offset : offset + limit]
         ids = [row.id for row in window]
         names = self._users.display_names({row.applicant_id for row in window})

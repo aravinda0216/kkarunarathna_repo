@@ -3,6 +3,8 @@
 Every action is audited with the underwriter id and the application's pinned policy version.
 """
 
+from collections.abc import Collection
+
 from sqlalchemy.orm import Session
 
 from src.repository.application_repository import ApplicationRepository
@@ -12,6 +14,7 @@ from src.repository.ids import IdSequenceRepository
 from src.repository.models.application import Application
 from src.repository.models.decision import Decision
 from src.repository.models.document import Document
+from src.service.application_query_service import ApplicationQueryService
 from src.service.application_state_service import ApplicationStateService
 from src.service.audit_service import AuditService
 from src.service.authorization import require_role
@@ -23,10 +26,12 @@ from src.service.document_service import (
 )
 from src.service.policy_service import PolicyService
 from src.types.enums import ApplicationState, AuditAction, DecisionOutcome, DocumentStatus, Role
-from src.types.errors import InvalidStateTransitionError, ValidationError
+from src.types.errors import ForbiddenError, InvalidStateTransitionError, ValidationError
 from src.types.identity import Actor
+from src.types.pagination import Page
 from src.types.policy_document import PolicyDocument
 from src.types.state_machine import assert_transition
+from src.types.views.application_views import ApplicationSummary
 
 MAX_REASON_LENGTH = 500
 MAX_COMMENT_LENGTH = 1000
@@ -34,6 +39,15 @@ MAX_REUPLOAD_COMMENT_LENGTH = 500
 AUTO_VERIFY_STATES = frozenset(
     {ApplicationState.AUTO_APPROVED, ApplicationState.MANUAL_REVIEW, ApplicationState.OVERRIDDEN}
 )
+QUEUE_STATES = frozenset(
+    {
+        ApplicationState.MANUAL_REVIEW,
+        ApplicationState.AUTO_APPROVED,
+        ApplicationState.OVERRIDDEN,
+        ApplicationState.DOCS_VERIFIED,
+    }
+)
+_QUEUE_READERS = (Role.UNDERWRITER, Role.ADMIN)
 _DOCUMENT = "document"
 _APPLICATION = "application"
 _DECISION_PREFIX = "DEC"
@@ -50,6 +64,31 @@ class UnderwritingService:
         self._states = ApplicationStateService(session)
         self._audit = AuditService(session)
         self._clock = ClockService(session)
+        self._queries = ApplicationQueryService(session)
+
+    def queue(
+        self,
+        actor: Actor,
+        states: Collection[ApplicationState] | None = None,
+        limit: int = 50,
+        offset: int = 0,
+    ) -> Page[ApplicationSummary]:
+        """EP-21: applications awaiting underwriting, oldest submission first.
+
+        `states` narrows the queue; empty or None means every queue state, and a state outside
+        the queue states is a ValidationError.
+        """
+        if actor.role not in _QUEUE_READERS:
+            raise ForbiddenError(required_roles=[role.value for role in _QUEUE_READERS])
+        wanted = frozenset(states) if states else QUEUE_STATES
+        if not wanted <= QUEUE_STATES:
+            raise ValidationError(
+                "Status is not an underwriting queue state",
+                errors=[{"field": "status", "message": "Must be an underwriting queue state"}],
+            )
+        return self._queries.list_applications(
+            actor, sorted(wanted), limit=limit, offset=offset, oldest_first=True
+        )
 
     def verify(self, document_id: str, underwriter: Actor) -> Document:
         """UPLOADED -> VERIFIED; moves the application to DOCS_VERIFIED when all are."""
