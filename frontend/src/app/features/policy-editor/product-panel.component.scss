@@ -43,7 +43,7 @@
   align-items: center;
   gap: 6px 20px;
   min-width: 0;
-  margin-right: 12px; // keeps the status pill clear of the expansion chevron
+  margin-inline-end: 12px; // keeps the status pill clear of the expansion chevron
 }
 
 .identity {

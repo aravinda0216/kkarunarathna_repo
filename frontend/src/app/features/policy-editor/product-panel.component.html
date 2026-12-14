@@ -5,20 +5,17 @@
         <span class="code">{{ entry().code }}</span>
         <span class="name">{{ entry().form.controls.name.value || entry().code }}</span>
       </span>
+      @let terms = entry().form.controls;
       <span class="terms tl-num">
-        <span class="term">{{ entry().form.controls.annual_rate.value }}% p.a.</span>
-        <span class="term"
-          ><span class="sep" aria-hidden="true"></span
-          >{{ entry().form.controls.min_amount.value | inrMoney }} –
-          {{ entry().form.controls.max_amount.value | inrMoney }}</span
-        >
-        <span class="term"
-          ><span class="sep" aria-hidden="true"></span
-          >{{ entry().form.controls.min_tenure_months.value }}–{{
-            entry().form.controls.max_tenure_months.value
-          }}
-          months</span
-        >
+        <span class="term">{{ terms.annual_rate.value }}% p.a.</span>
+        <span class="term">
+          <span class="sep" aria-hidden="true"></span>
+          {{ terms.min_amount.value | inrMoney }} – {{ terms.max_amount.value | inrMoney }}
+        </span>
+        <span class="term">
+          <span class="sep" aria-hidden="true"></span>
+          {{ terms.min_tenure_months.value }}–{{ terms.max_tenure_months.value }} months
+        </span>
       </span>
       @if (errorCount(); as count) {
         <span class="status status-error">
@@ -72,14 +69,13 @@
               @for (zone of zones(cut); track zone.kind) {
                 <span
                   class="zone"
-                  [class]="'zone zone-' + zone.kind"
+                  [class]="'zone-' + zone.kind"
                   [style.flex-grow]="zone.span"
                 ></span>
               }
             </div>
             <div class="band-scale tl-num" aria-hidden="true">
-              <span>{{ scoreMin }}</span
-              ><span>{{ scoreMax }}</span>
+              <span>{{ scoreMin }}</span><span>{{ scoreMax }}</span>
             </div>
             <p class="band-legend tl-num">
               <span class="key key-reject">Reject below {{ cut.reject }}</span>
