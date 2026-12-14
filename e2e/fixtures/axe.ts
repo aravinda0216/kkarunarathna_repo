@@ -14,3 +14,14 @@ export async function expectNoSeriousA11yViolations(page: Page): Promise<void> {
   const summary = blocking.map((v) => `${v.id} (${v.impact}): ${v.nodes.length} node(s)`);
   expect(summary, `serious/critical axe violations:\n${summary.join('\n')}`).toEqual([]);
 }
+
+/**
+ * Turns CSS animations and transitions off so axe scores settled colours: text caught mid
+ * fade-in (e.g. a mat-error) or under a closing overlay otherwise fails color-contrast at random.
+ */
+export async function settleAnimations(page: Page): Promise<void> {
+  await expect(page.getByRole('listbox')).toHaveCount(0);
+  await page.addStyleTag({
+    content: '*, *::before, *::after { animation: none !important; transition: none !important; }',
+  });
+}

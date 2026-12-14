@@ -8,14 +8,14 @@ from sqlalchemy import text
 
 from src.repository import database
 from tests.api.conftest import SignIn
-from tests.api.test_auth import _assert_unauthenticated
+from tests.factories.auth_api import assert_unauthenticated
 
 # ---- EP-04 POST /auth/sign-out ---------------------------------------------------------
 
 
 def test_sign_out_requires_a_valid_token(client: TestClient) -> None:
-    _assert_unauthenticated(client.post("/api/v1/auth/sign-out"))
-    _assert_unauthenticated(
+    assert_unauthenticated(client.post("/api/v1/auth/sign-out"))
+    assert_unauthenticated(
         client.post("/api/v1/auth/sign-out", headers={"Authorization": "Bearer bogus"})
     )
 
@@ -29,8 +29,8 @@ def test_sign_out_returns_204_with_an_empty_body_and_revokes_the_token(
     assert response.content == b""
     assert response.headers["x-correlation-id"]
     for path in ("/api/v1/auth/me", "/api/v1/business-date"):
-        _assert_unauthenticated(client.get(path, headers=headers))
-    _assert_unauthenticated(client.post("/api/v1/auth/sign-out", headers=headers))
+        assert_unauthenticated(client.get(path, headers=headers))
+    assert_unauthenticated(client.post("/api/v1/auth/sign-out", headers=headers))
 
 
 def test_sign_out_revokes_exactly_the_presented_token(
@@ -42,7 +42,7 @@ def test_sign_out_revokes_exactly_the_presented_token(
     assert client.get("/api/v1/auth/me", headers=second).status_code == 200
     assert client.get("/api/v1/auth/me", headers=other).status_code == 200
     assert client.post("/api/v1/auth/sign-out", headers=other).status_code == 204
-    _assert_unauthenticated(client.get("/api/v1/auth/me", headers=other))
+    assert_unauthenticated(client.get("/api/v1/auth/me", headers=other))
 
 
 def test_signing_in_again_after_sign_out_issues_a_fresh_working_token(

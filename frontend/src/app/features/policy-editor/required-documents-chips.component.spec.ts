@@ -68,6 +68,13 @@ describe('RequiredDocumentsChipsComponent', () => {
     expect(input().id).toBe('docs-1');
   });
 
+  it('AC5: keeps the combobox input outside the chip grid (axe aria-required-children)', () => {
+    const grid = root.querySelector('mat-chip-grid');
+    expect(grid).not.toBeNull();
+    expect(grid?.contains(input())).toBe(false);
+    expect(input().getAttribute('role')).toBe('combobox');
+  });
+
   it('AC5: every remove button has an accessible name', () => {
     const names = Array.from(root.querySelectorAll('button[matChipRemove]')).map((b) => b.getAttribute('aria-label'));
     expect(names).toEqual(['Remove ID proof', 'Remove Address proof']);

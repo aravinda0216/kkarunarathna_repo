@@ -1,14 +1,15 @@
 """Every API route is registered with its path and method (inventory, split from test_auth.py)."""
 
-from typing import Any
+from fastapi import FastAPI
+from fastapi.routing import APIRoute
 
 
-def test_every_group_e_route_is_listed_with_its_path_and_method(app: Any) -> None:
+def test_every_api_route_is_listed_with_its_path_and_method(app: FastAPI) -> None:
     routes = {
         (method, route.path)
         for route in app.routes
-        if hasattr(route, "methods")
-        for method in route.methods
+        if isinstance(route, APIRoute)
+        for method in route.methods or ()
         if route.path.startswith("/api/")
     }
     assert routes == {

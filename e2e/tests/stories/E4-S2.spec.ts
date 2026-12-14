@@ -1,8 +1,7 @@
 import { expect, test, type APIRequestContext, type Locator, type Page } from '@playwright/test';
-import { signInAs } from '../../fixtures/auth.fixture';
-import { expectNoSeriousA11yViolations } from '../../fixtures/axe';
+import { signInAs, withApiSession } from '../../fixtures/auth.fixture';
+import { expectNoSeriousA11yViolations, settleAnimations } from '../../fixtures/axe';
 
-const API = process.env['E2E_API_URL'] ?? 'http://127.0.0.1:8000';
 const MSG = {
   age: 'Minimum age must be less than maximum age',
   cutoffs: 'Auto-reject score must be less than auto-approve score',
@@ -23,11 +22,12 @@ const THRESHOLD_FIELDS = [
   ['Auto-reject score', 'auto_reject_score'],
 ] as const;
 
-interface ActiveProduct {
+type ThresholdKey = (typeof THRESHOLD_FIELDS)[number][1];
+
+interface ActiveProduct extends Record<ThresholdKey, string | number> {
   code: string;
   name: string;
   required_documents: { document_type: string; label: string }[];
-  [field: string]: unknown;
 }
 interface ActivePolicy {
   version: number;
@@ -36,21 +36,16 @@ interface ActivePolicy {
 
 /** The ACTIVE policy as the backend serves it; expected values are derived from it (contract Rule 3). */
 async function activePolicy(request: APIRequestContext): Promise<ActivePolicy> {
-  const signIn = await request.post(`${API}/api/v1/auth/sign-in`, {
-    data: { user_id: 'u-policy-manager' },
+  return withApiSession(request, 'policyManager', async (headers) => {
+    const response = await request.get('/api/v1/policies/active', { headers });
+    expect(response.ok()).toBe(true);
+    return (await response.json()) as ActivePolicy;
   });
-  expect(signIn.ok()).toBe(true);
-  const { token } = (await signIn.json()) as { token: string };
-  const response = await request.get(`${API}/api/v1/policies/active`, {
-    headers: { Authorization: `Bearer ${token}` },
-  });
-  expect(response.ok()).toBe(true);
-  return (await response.json()) as ActivePolicy;
 }
 
 function panel(page: Page, code: string): Locator {
   return page.locator('mat-expansion-panel').filter({
-    has: page.locator('.code', { hasText: new RegExp(`^${code}$`) }),
+    has: page.locator('.code').getByText(code, { exact: true }),
   });
 }
 
@@ -70,11 +65,24 @@ async function setField(scope: Locator, label: string, value: string): Promise<v
   await input.blur();
 }
 
+/** Focuses a panel header and opens it with Enter (keyboard only). */
+async function expandByKeyboard(page: Page, code: string): Promise<Locator> {
+  const target = panel(page, code);
+  const header = target.locator('mat-expansion-panel-header');
+  await header.focus();
+  if ((await header.getAttribute('aria-expanded')) !== 'true') {
+    await page.keyboard.press('Enter');
+  }
+  await expect(header).toHaveAttribute('aria-expanded', 'true');
+  return target;
+}
+
 function publish(page: Page): Locator {
   return page.getByRole('button', { name: 'Publish' });
 }
 
 test.describe('E4-S2 Policy Editor product forms', () => {
+  // Staff-only screen: the contract checks it at 1280 px, so the 360 px project skips it.
   test.skip(
     ({ viewport }) => (viewport?.width ?? 0) < 1280,
     'Staff screen: checked at 1280 px (P-G01)',
@@ -85,6 +93,7 @@ test.describe('E4-S2 Policy Editor product forms', () => {
 
   test.beforeEach(async ({ page, request }) => {
     policy = await activePolicy(request);
+    expect(policy.document.products.length).toBeGreaterThan(0);
     first = policy.document.products[0];
     await signInAs(page, 'policyManager');
     await expect(page.getByRole('heading', { name: 'Policy editor' })).toBeVisible();
@@ -164,13 +173,7 @@ test.describe('E4-S2 Policy Editor product forms', () => {
     page,
   }) => {
     const second = policy.document.products[1] ?? first;
-    const header = panel(page, second.code).locator('mat-expansion-panel-header');
-    await header.focus();
-    if ((await header.getAttribute('aria-expanded')) !== 'true') {
-      await page.keyboard.press('Enter');
-    }
-    await expect(header).toHaveAttribute('aria-expanded', 'true');
-    const scope = panel(page, second.code);
+    const scope = await expandByKeyboard(page, second.code);
 
     await page.keyboard.press('Tab');
     await expect(scope.getByLabel('Product name', { exact: true })).toBeFocused();
@@ -199,12 +202,7 @@ test.describe('E4-S2 Policy Editor product forms', () => {
     for (const control of await scope.locator('input').all()) {
       await expect(control).toHaveAccessibleName(/\S/);
     }
-    // axe must score settled colours, not a mat-error or overlay caught mid-fade.
-    await expect(page.getByRole('listbox')).toHaveCount(0);
-    await page.addStyleTag({
-      content:
-        '*, *::before, *::after { animation: none !important; transition: none !important; }',
-    });
+    await settleAnimations(page);
     await expectNoSeriousA11yViolations(page);
   });
 });
