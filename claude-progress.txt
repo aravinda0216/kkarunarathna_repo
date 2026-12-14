@@ -113,3 +113,18 @@ coverage: backend 100% (1450 tests), frontend 99.40%
 learned_rules: 3
 blocked_stories: none
 next_action: Start group G (routers for E5-S5, E6-S2, E8-S4, E10-S3 plus remaining stories). Screens must use the Ledger tokens (--tl-*) and .tl-eyebrow/.tl-num utilities. Carry the open design WARNs D-F06..D-F11 into group G UI work. Open questions: payment_status derivation (needed before group H); whether leaving DOCS_PENDING must return to resume_state (data-models line 57 vs baseline test).
+
+=== Session 8 ===
+date: 2026-12-14T03:56:00Z
+mode: full
+groups_completed: [A, B, C, D, E, F]
+groups_remaining: [G, H, I, J]
+current_group: G (halted at usage limit, per user instruction to hold, push and stop)
+current_stories: [E4-S2, E5-S5, E6-S2, E7-S3, E8-S4, E10-S3]
+sprint_contract: sprint-contracts/group-G.json (status proposed, 31 features; evaluator finalisation was interrupted mid-edit)
+last_commit: see git log ("chore: start group G")
+features_passing: 139 / 240
+coverage: backend 100% (1450 tests), frontend 99.40%
+learned_rules: 3
+blocked_stories: none
+next_action: Resume group G: evaluator finalises group-G.json (it was fixing the portfolio-sum probe to read through the ORM and making schema validation unconditional), then implement batches with checkpoint commit+push. Open spec questions: DOCS_PENDING resume_state rule; payment_status derivation (needed before group H).
