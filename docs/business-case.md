@@ -298,7 +298,7 @@ All thresholds below are **illustrative seed values** held in policy version `v1
 
 - Claude Harness Engine plugin (agent substrate, sprint loop).
 - Playwright MCP (UI validation by the evaluator).
-- GitLab CI with Claude Code Action.
+- GitHub Actions with Claude Code Action.
 
 ### 11.3 Risks
 

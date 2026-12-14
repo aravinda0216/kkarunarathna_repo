@@ -1,0 +1,143 @@
+# TrueLend CI pipeline (specs/design/deployment.md section 3).
+# Frontend jobs skip their work when frontend/package.json is absent, so the pipeline
+# stays green before the SPA lands.
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  backend-lint:
+    name: backend:lint
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { python-version: "3.12", enable-cache: true, cache-dependency-glob: backend/uv.lock }
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+
+  backend-typecheck:
+    name: backend:typecheck
+    needs: backend-lint
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { python-version: "3.12", enable-cache: true, cache-dependency-glob: backend/uv.lock }
+      - run: uv sync --frozen
+      - run: uv run mypy --strict src/
+
+  backend-test:
+    name: backend:test
+    needs: backend-typecheck
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: backend } }
+    env:
+      SEED_DEMO_DATA: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { python-version: "3.12", enable-cache: true, cache-dependency-glob: backend/uv.lock }
+      - run: uv sync --frozen
+      - run: >-
+          uv run pytest -q -m "not integration and not performance"
+          --cov=src --cov-report=xml:coverage.xml --junitxml=report.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-test-reports
+          path: |
+            backend/coverage.xml
+            backend/report.xml
+          retention-days: 7
+
+  frontend-lint:
+    name: frontend:lint
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - id: gate
+        working-directory: .
+        run: echo "present=$([ -f frontend/package.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.present == 'true'
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - if: steps.gate.outputs.present == 'true'
+        run: npm ci --prefer-offline
+      - if: steps.gate.outputs.present == 'true'
+        run: npm run lint
+
+  frontend-typecheck:
+    name: frontend:typecheck
+    needs: frontend-lint
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - id: gate
+        working-directory: .
+        run: echo "present=$([ -f frontend/package.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.present == 'true'
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - if: steps.gate.outputs.present == 'true'
+        run: npm ci --prefer-offline
+      - if: steps.gate.outputs.present == 'true'
+        run: npx tsc --noEmit -p tsconfig.app.json
+
+  frontend-test:
+    name: frontend:test
+    needs: frontend-typecheck
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - id: gate
+        working-directory: .
+        run: echo "present=$([ -f frontend/package.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.present == 'true'
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - if: steps.gate.outputs.present == 'true'
+        run: npm ci --prefer-offline
+      - if: steps.gate.outputs.present == 'true'
+        run: npx vitest run --coverage
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.gate.outputs.present == 'true'
+        with:
+          name: frontend-coverage
+          path: frontend/coverage/
+          retention-days: 7
+
+  frontend-build:
+    name: frontend:build
+    needs: [frontend-test, backend-test]
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - id: gate
+        working-directory: .
+        run: echo "present=$([ -f frontend/package.json ] && echo true || echo false)" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.gate.outputs.present == 'true'
+        with: { node-version: 22, cache: npm, cache-dependency-path: frontend/package-lock.json }
+      - if: steps.gate.outputs.present == 'true'
+        run: npm ci --prefer-offline
+      - if: steps.gate.outputs.present == 'true'
+        run: npx ng build --configuration production

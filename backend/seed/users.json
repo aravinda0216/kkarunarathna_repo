@@ -1,0 +1,20 @@
+{
+  "users": [
+    {"id": "u-applicant-1", "display_name": "Asha Verma", "role": "APPLICANT"},
+    {"id": "u-applicant-2", "display_name": "Rohan Mehta", "role": "APPLICANT"},
+    {"id": "u-policy-manager", "display_name": "Priya Nair", "role": "POLICY_MANAGER"},
+    {"id": "u-underwriter", "display_name": "Vikram Rao", "role": "UNDERWRITER"},
+    {"id": "u-operations", "display_name": "Meera Iyer", "role": "OPERATIONS"},
+    {"id": "u-admin", "display_name": "Arjun Kapoor", "role": "ADMIN"}
+  ],
+  "applicant_profiles": [
+    {
+      "user_id": "u-applicant-1", "full_name": "Asha Verma", "date_of_birth": "1991-04-12",
+      "pan": "TRLPA0000K", "aadhaar": "800000000000", "declared_monthly_income": "85000.00"
+    },
+    {
+      "user_id": "u-applicant-2", "full_name": "Rohan Mehta", "date_of_birth": "1996-09-03",
+      "pan": "TRLPA0001K", "aadhaar": "800000000001", "declared_monthly_income": "52000.00"
+    }
+  ]
+}

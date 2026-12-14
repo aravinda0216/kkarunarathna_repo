@@ -9,8 +9,8 @@
       "Import Role, ApplicationState, DecisionOutcome, DocumentStatus and Bucket from the types package",
       "Assert each enum's member names equal the expected set exactly (no extra, none missing)"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T15:04:57Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -24,8 +24,8 @@
       "Construct Money from Decimal('10.005') and assert its value is Decimal('10.01')",
       "Serialise a Pydantic model holding Money('1500000') and assert the JSON value is the string \"1500000.00\""
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T15:04:57Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -39,8 +39,8 @@
       "Construct Money from the float 10.5",
       "Assert a TypeError is raised"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T15:04:57Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -55,8 +55,8 @@
       "Call assert_transition(AUTO_REJECTED, OVERRIDDEN) and assert no error",
       "Call assert_transition(SUBMITTED, DISBURSED) and assert InvalidStateTransitionError is raised"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T15:04:57Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -71,8 +71,8 @@
       "Assert .code == 'POLICY_VIOLATION' and .reason_codes == ['R-INC-01']",
       "Assert NotFoundError().code == 'NOT_FOUND' and InvalidStateTransitionError().code == 'INVALID_STATE'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T15:04:57Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -86,8 +86,8 @@
       "Instantiate Settings with no environment variables set and assert DATABASE_URL points to in-memory SQLite and LOG_LEVEL == 'INFO'",
       "Set LOG_LEVEL=DEBUG in the environment, instantiate Settings, assert LOG_LEVEL == 'DEBUG'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -102,8 +102,8 @@
       "Parse the captured output line as JSON",
       "Assert keys timestamp, level, logger, message, correlation_id exist and correlation_id == 'abc-123'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -117,8 +117,8 @@
       "Call mask_pan('ABCDE1234F') and assert the result is 'XXXXX1234X'",
       "Call mask_aadhaar('123456789012') and assert the result is 'XXXX XXXX 9012'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -132,8 +132,8 @@
       "Emit logger.info('applicant PAN ABCDE1234F aadhaar 123456789012')",
       "Assert the captured log line contains neither 'ABCDE1234F' nor '123456789012'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -147,8 +147,8 @@
       "Emit logger.info('x', extra={'pan': 'ABCDE1234F', 'file_content': 'secret-bytes'})",
       "Assert the captured line contains neither 'ABCDE1234F' nor 'secret-bytes'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -162,8 +162,8 @@
       "Open session A, insert a row into a test table, commit",
       "Open session B from the same session factory and assert the row is readable"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T20:18:02Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -177,8 +177,8 @@
       "Call init_database() on a fresh engine",
       "Query alembic_version and assert it equals the script directory head revision"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T20:18:02Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -192,8 +192,8 @@
       "Run the migration manifest test against the repository",
       "Assert it passes when all hashes match"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T20:18:02Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -207,8 +207,8 @@
       "Copy the migrations directory to a temp location and append a comment to one listed migration",
       "Run the manifest check against the temp copy and assert it reports a hash mismatch for that file"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T20:18:02Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -222,8 +222,8 @@
       "Use get_session() in a test, insert a row, raise an exception inside the context",
       "Open a fresh session and assert the row does not exist"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T20:18:02Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -238,8 +238,8 @@
       "GET /health",
       "Assert status 200 and body {\"status\": \"ok\"}"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -253,8 +253,8 @@
       "Start the backend process and record the startup-complete log time",
       "Poll GET /health and assert the first 200 arrives within 1 second of that log line"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -268,8 +268,8 @@
       "GET /health with header X-Correlation-ID: test-cid-1",
       "Assert response header X-Correlation-ID == 'test-cid-1'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -283,8 +283,8 @@
       "GET /health without X-Correlation-ID",
       "Assert response header X-Correlation-ID is a valid UUID4"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -299,8 +299,8 @@
       "Call the route",
       "Assert status 422, body.code == 'POLICY_VIOLATION' and body.details.reason_codes == ['R-INC-01']"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -314,8 +314,8 @@
       "Register test routes raising NotFoundError, ForbiddenError and InvalidStateTransitionError",
       "Assert statuses 404, 403 and 409 and each body has code, message and details keys"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -329,8 +329,8 @@
       "Register a test route that raises RuntimeError('db password leaked')",
       "Assert status 500, body.code == 'INTERNAL_ERROR' and the body contains neither 'db password leaked' nor 'Traceback'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -344,8 +344,8 @@
       "Run the root component test",
       "Assert a toolbar with text 'TrueLend' and a single <main> element containing a router-outlet"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T15:04:57Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -359,8 +359,8 @@
       "Run npx tsc --noEmit -p tsconfig.app.json",
       "Assert exit code 0"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T15:04:57Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -374,8 +374,8 @@
       "Transform '1500000.00' with inrMoney and assert '₹15,00,000.00'",
       "Transform '999.5' with inrMoney and assert '₹999.50'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T15:04:57Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -389,8 +389,8 @@
       "Transform 'ABCDE1234F' with maskPan and assert 'XXXXX1234X'",
       "Transform '123456789012' with maskAadhaar and assert 'XXXX XXXX 9012'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T15:04:57Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -405,8 +405,8 @@
       "Issue an HttpClient GET to /api/v1/auth/me via HttpTestingController",
       "Assert the request has header Authorization: Bearer tok-1"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T15:04:57Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -420,8 +420,8 @@
       "Flush a 401 response for an API call",
       "Assert the router navigated to /sign-in"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T15:04:57Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -436,8 +436,8 @@
       "Repeat at 1280 px",
       "Assert zero violations with impact serious or critical in both runs"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T15:04:57Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -451,8 +451,8 @@
       "Call init_database() and the identity seed",
       "Query users grouped by role and assert APPLICANT=2, POLICY_MANAGER=1, UNDERWRITER=1, OPERATIONS=1, ADMIN=1"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -466,8 +466,8 @@
       "Load both applicant profiles via the profile repository",
       "Assert name, date_of_birth, pan, aadhaar are non-null and monthly_income is a Decimal"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -482,8 +482,8 @@
       "Call resolve(token) and assert the underwriter is returned",
       "Call resolve('unknown') and assert None"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -497,8 +497,8 @@
       "Create a profile with PAN 'ABCDE1234F' and Aadhaar '123456789012'",
       "Assert str(profile) and repr(profile) contain neither raw value"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -512,8 +512,8 @@
       "Bind correlation_id 'cid-9' and call record(actor_id=4, role=UNDERWRITER, action='DOCUMENT_VERIFIED', entity='Document', entity_id=12, summary={}, policy_version=1)",
       "Read back the row and assert all fields match, timestamp is set and correlation_id == 'cid-9'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -527,8 +527,8 @@
       "Inspect AuditLogRepository public methods",
       "Assert no method name starts with 'update' or 'delete'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -542,8 +542,8 @@
       "Insert an audit row, then attempt session.delete(row) and flush",
       "Assert an AppendOnlyViolationError (or equivalent) is raised and the row still exists"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -557,8 +557,8 @@
       "Call record() with summary {'pan': 'ABCDE1234F'}",
       "Read the stored row and assert it does not contain 'ABCDE1234F'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -572,8 +572,8 @@
       "Record three entries for entity 'Application' and one for 'Loan'",
       "Call query(entity='Application') and assert 3 rows ordered by timestamp descending"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -587,8 +587,8 @@
       "Call init_database() and seed",
       "Call ClockService.today() and assert it equals date.today(); assert last_eod_run is None"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -602,8 +602,8 @@
       "Set business date to 2027-01-01",
       "Call advance(30) and assert the returned and stored date is 2027-01-31"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -617,8 +617,8 @@
       "Call advance(0), advance(-1) and advance(367)",
       "Assert each raises ValidationError and the business date is unchanged"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -632,8 +632,8 @@
       "Set business date to 2027-03-10 and call record_eod_run()",
       "Assert last_eod_run == 2027-03-10"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -647,8 +647,8 @@
       "Scan backend/src/services for 'date.today(' and 'datetime.now('",
       "Assert the only matches are in the clock service module"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -662,8 +662,8 @@
       "GET /api/v1/auth/users without a token",
       "Assert status 200, 6 items, and each item has exactly the keys id, display_name, role"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -677,8 +677,8 @@
       "POST /api/v1/auth/sign-in with the Policy Manager's user_id",
       "Assert status 200, a non-empty token, and user.role == 'POLICY_MANAGER'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -692,8 +692,8 @@
       "POST /api/v1/auth/sign-in with user_id 9999",
       "Assert status 404 with code NOT_FOUND"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -707,8 +707,8 @@
       "GET /api/v1/auth/me with no Authorization header and assert 401 UNAUTHENTICATED",
       "GET /api/v1/auth/me with 'Bearer bogus' and assert 401 UNAUTHENTICATED"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -722,8 +722,8 @@
       "Call an ADMIN-only test route with an APPLICANT token and assert 403 FORBIDDEN",
       "Call it with the ADMIN token and assert 200"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -737,8 +737,8 @@
       "Sign in as an applicant and GET /api/v1/business-date",
       "Assert 200 and business_date matches YYYY-MM-DD"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -752,8 +752,8 @@
       "Open /sign-in in Playwright",
       "Assert 6 selectable options are visible, each showing a display name and role"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-14T01:15:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -767,8 +767,8 @@
       "Sign in as the Underwriter and assert the URL is /workbench",
       "Sign out, sign in as an Applicant and assert the URL is /apply"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-14T01:15:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -783,8 +783,8 @@
       "Navigate directly to /admin",
       "Assert the URL becomes /apply and admin content is not rendered"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-14T01:15:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -798,8 +798,8 @@
       "Sign in as Operations and assert the toolbar shows the user name, 'OPERATIONS' and a date",
       "Click 'Sign out' and assert the URL is /sign-in and the session token is cleared"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-14T01:15:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -813,8 +813,8 @@
       "Parse the seed policy-v1.json into PolicyDocument",
       "Assert 3 products parse and min_monthly_income, min_amount and annual_rate are Decimal instances"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -828,8 +828,8 @@
       "Parse a reason code missing customer_message",
       "Assert a validation error naming customer_message"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -844,8 +844,8 @@
       "Assert an error referencing product PERSONAL and field age",
       "Validate a policy where VEHICLE has auto_reject_score 750 and auto_approve_score 700 and assert an error referencing VEHICLE score cut-offs"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -859,8 +859,8 @@
       "Validate separate policies with auto_approve_score 950, annual_rate 0, required_documents [], and two products coded PERSONAL",
       "Assert each fails with an error naming the offending product and field"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -874,8 +874,8 @@
       "Remove R-SCR-01 from a copy of the seed policy and validate",
       "Assert an error stating reason code R-SCR-01 is missing"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -890,8 +890,8 @@
       "Assert version == 1 and status == ACTIVE",
       "Assert PERSONAL min_monthly_income == Decimal('25000.00'), annual_rate == Decimal('13.50'), auto_approve_score == 750, auto_reject_score == 600"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -906,8 +906,8 @@
       "Load version 1, mutate its snapshot attribute and flush",
       "Assert an AppendOnlyViolationError (or equivalent) is raised"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -921,8 +921,8 @@
       "Insert a new policy_versions row with status ACTIVE while version 1 is ACTIVE",
       "Assert IntegrityError is raised"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -936,8 +936,8 @@
       "Register a test policy migration that adds a field default",
       "Apply it and assert a new version 2 exists and version 1's stored JSON is identical to before"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -952,8 +952,8 @@
       "Call get_version(1) and assert the same snapshot",
       "Call get_version(999) and assert NotFoundError"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -967,8 +967,8 @@
       "Change PERSONAL min_monthly_income to 30000.00 and call publish with change note 'Raise min income'",
       "Assert get_active().version == 2 with min income 30000.00 and version 1 status == SUPERSEDED"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -982,8 +982,8 @@
       "Call publish with auto_reject_score >= auto_approve_score and an empty checklist",
       "Assert ValidationError listing both errors and get_active().version is unchanged"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -997,8 +997,8 @@
       "Publish version 2 as the Policy Manager",
       "Query the audit log and assert one POLICY_PUBLISHED entry with the Policy Manager as actor, policy_version 2 and the change note"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1012,8 +1012,8 @@
       "Publish versions 2 and 3",
       "Call list_history() and assert versions [3, 2, 1] with statuses [ACTIVE, SUPERSEDED, SUPERSEDED]"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1027,8 +1027,8 @@
       "Publish a document containing a 4th valid product GOLD",
       "Assert get_active().products contains GOLD alongside PERSONAL, VEHICLE, EDUCATION"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1042,8 +1042,8 @@
       "Sign in as an applicant and GET /api/v1/catalogue",
       "Assert status 200, policy_version == 1 and product codes == {PERSONAL, VEHICLE, EDUCATION}"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1058,8 +1058,8 @@
       "Assert PERSONAL min_monthly_income == '25000.00', annual_rate == '13.50' and 4 required documents",
       "Assert VEHICLE annual_rate == '9.50' and EDUCATION min_age == 18 and max_age == 35"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1073,8 +1073,8 @@
       "GET /api/v1/catalogue and inspect the raw JSON",
       "Assert min_monthly_income, min_amount, max_amount and annual_rate are strings matching ^\\d+\\.\\d{2}$"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1088,8 +1088,8 @@
       "Publish version 2 with PERSONAL annual_rate 12.75",
       "GET /api/v1/catalogue and assert policy_version == 2 and PERSONAL annual_rate == '12.75'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1103,8 +1103,8 @@
       "GET /api/v1/catalogue without Authorization",
       "Assert 401 UNAUTHENTICATED"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1119,8 +1119,8 @@
       "GET /api/v1/policies and assert a list containing version 1",
       "GET /api/v1/policies/999 and assert 404"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1135,8 +1135,8 @@
       "Assert 200, valid == false and an error with product_code PERSONAL and field tenure",
       "GET /api/v1/policies and assert still only version 1"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1150,8 +1150,8 @@
       "POST /api/v1/policies with a valid edited document and change_note 'Lower vehicle rate'",
       "Assert 201 and body.version == 2"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1165,8 +1165,8 @@
       "POST /api/v1/policies with reversed score cut-offs and assert 422 VALIDATION_ERROR",
       "POST /api/v1/policies with a valid document and change_note '' and assert 422"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1180,8 +1180,8 @@
       "POST /api/v1/policies and /api/v1/policies/validate with Admin, Underwriter, Operations and Applicant tokens",
       "Assert 403 FORBIDDEN for each and no new version is created"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1410,8 +1410,8 @@
       "Insert an application with amount Decimal('500000.00') and read it back",
       "Assert amount is Decimal('500000.00') and policy_version is stored"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1425,8 +1425,8 @@
       "Inspect DecisionRepository and assert no update or delete methods",
       "Load a stored decision, change its outcome, flush, and assert an AppendOnlyViolationError (or equivalent)"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1440,8 +1440,8 @@
       "Insert applications in states MANUAL_REVIEW and AUTO_REJECTED for products PERSONAL and VEHICLE",
       "Call list(states=[MANUAL_REVIEW], product_code='PERSONAL') and assert only matching rows are returned"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1455,8 +1455,8 @@
       "Call create_checklist(app_id, ['ID proof', 'Address proof'])",
       "Assert two documents with status PENDING"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1470,8 +1470,8 @@
       "Call lookup('ABCDE1234F') 50 times",
       "Assert all 50 results are identical"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1485,8 +1485,8 @@
       "Run lookup('ABCDE1234F') in two separate Python subprocesses with different PYTHONHASHSEED values",
       "Assert both outputs are identical"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1500,8 +1500,8 @@
       "Score a grid of ages 18..70, incomes 0..500000 and all 8 flag combinations",
       "Assert every result is an int with 300 <= score <= 900"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1515,8 +1515,8 @@
       "Call score(age=30, monthly_income=Decimal('60000.00'), flags=no flags) 100 times",
       "Assert a single distinct value is returned"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1531,8 +1531,8 @@
       "Score again with only prior_default, only recent_delinquency and only high_existing_emi set",
       "Assert each flagged score is lower than the unflagged score"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1546,8 +1546,8 @@
       "Score an application for PAN 'ABCDE1234F' and read the CreditScore row",
       "Assert the inputs snapshot contains age and flags and does not contain 'ABCDE1234F'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1561,8 +1561,8 @@
       "Evaluate PERSONAL with income 24999.99 and assert ['R-INC-01']",
       "Evaluate PERSONAL with income 25000.00 and assert []"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T20:18:02Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1577,8 +1577,8 @@
       "Evaluate ages 20 and 59 and assert ['R-AGE-01']",
       "Evaluate amount 49999.99 and tenure 61 and assert R-AMT-01 and R-TEN-01"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T20:18:02Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1592,8 +1592,8 @@
       "Call decide(PERSONAL, [], s) for s in 750, 749, 600, 599",
       "Assert AUTO_APPROVE, MANUAL_REVIEW, MANUAL_REVIEW, AUTO_REJECT"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T20:18:02Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1607,8 +1607,8 @@
       "Call decide(PERSONAL, ['R-AGE-01'], 880)",
       "Assert AUTO_REJECT with reason codes including R-AGE-01"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T20:18:02Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1622,8 +1622,8 @@
       "Run decide over all three outcomes for each seed product",
       "Assert each result has >= 1 reason code and every code is in the policy's reason_codes"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T20:18:02Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1637,8 +1637,8 @@
       "Call checklist(VEHICLE) on policy v1",
       "Assert it equals VEHICLE.required_documents from the seed (ID proof, address proof, income proof, vehicle quotation)"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T20:18:02Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1652,8 +1652,8 @@
       "Scan the rules-engine source for 'PERSONAL', 'VEHICLE', 'EDUCATION'",
       "Assert zero matches"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T20:18:02Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1668,8 +1668,8 @@
       "Submit PERSONAL with income 20000.00 and assert PolicyViolationError with R-INC-01",
       "Assert all four row counts are unchanged"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1683,8 +1683,8 @@
       "Submit a PERSONAL application that scores >= 750",
       "Assert state AUTO_APPROVED, one Decision with decided_by SYSTEM, outcome AUTO_APPROVE, >= 1 reason code and policy_version 1"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1698,8 +1698,8 @@
       "Submit an EDUCATION application",
       "Assert its documents are exactly ID proof, admission letter, fee structure and co-applicant income proof, all PENDING"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1714,8 +1714,8 @@
       "Publish version 2 adding a document to PERSONAL",
       "Assert A still has policy_version 1 and its original checklist; submit B and assert policy_version 2 with the extra document"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1729,8 +1729,8 @@
       "Submit the same applicant, product, amount, tenure and income twice",
       "Assert both decisions have the same outcome and reason codes"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1821,8 +1821,8 @@
       "Upload 'slip1.pdf' of 2048 bytes for a PENDING document",
       "Assert status UPLOADED, filename 'slip1.pdf', size_bytes 2048 and that no content column or file exists"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1836,8 +1836,8 @@
       "Upload a document whose content is the string 'SALARY-SECRET-123' while capturing logs",
       "Assert the captured logs do not contain 'SALARY-SECRET-123'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1852,8 +1852,8 @@
       "Assert statuses VERIFIED and REJECTED with rejection_reason stored",
       "Assert audit entries DOCUMENT_VERIFIED and DOCUMENT_REJECTED with the underwriter id and policy version"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1867,8 +1867,8 @@
       "Call reject(doc, reason='') and assert ValidationError",
       "Call verify on a PENDING document and assert InvalidStateTransitionError"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1882,8 +1882,8 @@
       "Verify all 4 documents of an AUTO_APPROVED PERSONAL application",
       "Assert application state DOCS_VERIFIED"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1898,8 +1898,8 @@
       "Assert state DOCS_PENDING and an audit entry REUPLOAD_REQUESTED",
       "Re-upload the rejected document as the applicant and assert it is UPLOADED and the application state is MANUAL_REVIEW"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1913,8 +1913,8 @@
       "Call reject_application with a reason code present in policy v1 on a MANUAL_REVIEW application",
       "Assert state REJECTED, a Decision REJECT decided_by the underwriter, and an audit entry APPLICATION_REJECTED"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1928,8 +1928,8 @@
       "Call reject_application with reason_code 'R-NOPE-99'",
       "Assert ValidationError and the state is unchanged"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2189,8 +2189,8 @@
       "Call emi(Decimal('100000.00'), Decimal('12.00'), 12)",
       "Assert the result equals Decimal('8884.88')"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2204,8 +2204,8 @@
       "Build a 12-month schedule with approval_date 2027-01-31",
       "Assert instalment 1 is due 2027-02-28, instalment 2 is due 2027-03-31 and there are 12 instalments"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2220,8 +2220,8 @@
       "Assert row 1 interest == 1000.00 and principal == 7884.88",
       "Assert the last row closing_balance == 0.00"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2235,8 +2235,8 @@
       "Run a Hypothesis test generating principal, rate and tenure in the stated ranges",
       "For each schedule assert sum(principal) == principal and sum(principal + interest) == sum of the emi column"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2250,8 +2250,8 @@
       "Parse the calculator module AST",
       "Assert there are no float constants and no calls to float()"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T18:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2265,8 +2265,8 @@
       "Insert a loan with approved_amount Decimal('100000.00') and 12 instalments",
       "Read them back and assert Decimal types and values are unchanged"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2280,8 +2280,8 @@
       "Inspect ScheduleRepository and assert no update or delete methods",
       "Change an instalment's principal, flush, and assert AppendOnlyViolationError (or equivalent)"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2290,13 +2290,14 @@
     "category": "functional",
     "story": "E7-S2",
     "group": "D",
-    "description": "Unpaid instalments are derived from payment rows in due-date order.",
+    "description": "Unpaid (not settled, component-wise per data-models 3.16) instalments are derived from payment rows in due-date order.",
     "steps": [
       "Create a 3-instalment loan and record a full payment against instalment 1",
-      "Assert unpaid_instalments returns instalments 2 and 3 in that order"
+      "Record a payment against instalment 2 that pays 0.00 interest and overpays principal by the instalment's interest amount",
+      "Assert unpaid_instalments returns instalments 2 and 3 in that order (instalment 2 stays unpaid because its interest component is short)"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2310,8 +2311,8 @@
       "Insert loans in buckets CURRENT and NPA, call list(buckets=[NPA]) and assert only the NPA loan is returned",
       "Insert two disbursements for one loan and assert IntegrityError"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-12T23:38:58Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2536,8 +2537,8 @@
       "Create a loan whose oldest unpaid instalment is due 2027-01-15",
       "Assert dpd at 2027-01-15 == 0 and at 2027-02-14 == 30"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2551,8 +2552,8 @@
       "Call bucket_for for 0, 1, 30, 31, 60, 61, 90, 91",
       "Assert CURRENT, DPD_30, DPD_30, DPD_60, DPD_60, DPD_90, DPD_90, NPA"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2566,8 +2567,8 @@
       "Create 3 ACTIVE loans and advance the business date 45 days past one loan's first due date",
       "Call run_eod and assert loans_processed == 3, that loan is DPD_60, and an EOD_RUN audit entry exists"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2581,8 +2582,8 @@
       "Include one CLOSED and one APPROVED loan and run EOD twice",
       "Assert both are excluded from loans_processed and the second run reports bucket_changes == 0"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2596,8 +2597,8 @@
       "Disburse an APPROVED 100000.00 loan with funding_source NEFT-STUB as Operations",
       "Assert a Disbursement with released_amount 100000.00, funding_source NEFT-STUB, the operator id, a timestamp and a reference starting 'NEFT-STUB-'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2611,8 +2612,8 @@
       "Call disburse with funding_source 'SWIFT' and assert ValidationError",
       "Call disburse with amount 100000.01 on a 100000.00 loan and assert ValidationError"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2626,8 +2627,8 @@
       "Snapshot the schedule, then disburse",
       "Assert loan ACTIVE, application ACTIVE, audit entry LOAN_DISBURSED, and the schedule equals the snapshot"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2641,8 +2642,8 @@
       "Disburse a loan, then call disburse again",
       "Assert InvalidStateTransitionError and still exactly one Disbursement row"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2656,8 +2657,8 @@
       "Advance the business date to instalment 1's due date and post 8884.88",
       "Assert interest_allocated 1000.00, principal_allocated 7884.88 and outstanding_principal 92115.12"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2671,8 +2672,8 @@
       "Post 600.00 against instalment 1",
       "Assert interest_allocated 600.00, principal_allocated 0.00 and outstanding_principal unchanged at 100000.00"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2686,8 +2687,8 @@
       "Post 0.00, -1.00 and 10.001",
       "Assert ValidationError for each and no Repayment row"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2701,8 +2702,8 @@
       "Put a loan in DPD_30 by advancing the date 10 days past instalment 1, then post the full overdue EMI",
       "Assert bucket CURRENT, a Repayment row with business_date, and an audit entry REPAYMENT_POSTED"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2717,8 +2718,8 @@
       "Assert loan and application state CLOSED and an audit entry LOAN_CLOSED",
       "Post 1.00 more and assert InvalidStateTransitionError"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3006,8 +3007,8 @@
       "Create applications across states AUTO_REJECTED and MANUAL_REVIEW and products PERSONAL and VEHICLE",
       "Call list_applications(states=[AUTO_REJECTED], product_code='VEHICLE') and assert only matching rows, newest first"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3021,8 +3022,8 @@
       "Override an AUTO_REJECTED application with a reason code from policy v1 and comment 'Verified employer letter'",
       "Assert state OVERRIDDEN, an Override row with original decision AUTO_REJECT and the policy version, and a Decision OVERRIDE"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3036,8 +3037,8 @@
       "Perform an override",
       "Query the audit log and assert a DECISION_OVERRIDDEN entry with all listed fields"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3052,8 +3053,8 @@
       "Attempt an override on AUTO_REJECTED with comment '' and assert ValidationError",
       "Attempt with reason_code 'X-NOPE' and assert ValidationError"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3067,8 +3068,8 @@
       "Create ACTIVE loans: 2 PERSONAL CURRENT (100000.00 and 50000.00) and 1 VEHICLE NPA (200000.00)",
       "Assert PERSONAL count 2 / 150000.00, VEHICLE 1 / 200000.00, NPA count 1 / 200000.00, and DPD_60 count 0"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3082,8 +3083,8 @@
       "Create a loan with 2 overdue unpaid instalments of 8884.88 each",
       "Assert total_overdue == Decimal('17769.76')"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3097,8 +3098,8 @@
       "Add one CLOSED and one APPROVED loan",
       "Assert the portfolio totals are unchanged"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3112,8 +3113,8 @@
       "Record entries across two days with actions DOCUMENT_VERIFIED and POLICY_PUBLISHED",
       "Query action='POLICY_PUBLISHED' and assert only those rows, newest first, with the correct total"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T15:10:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3643,8 +3644,8 @@
       "Assert document_types includes every document_type in policy v1, each with a non-empty label",
       "Sign in as APPLICANT and assert the same call returns 403"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-13T23:45:00Z",
     "failure_reason": null,
     "failure_layer": null
   }

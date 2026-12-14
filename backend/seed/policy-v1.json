@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "products": [
+    {
+      "code": "PERSONAL", "name": "Personal Loan",
+      "min_monthly_income": "25000.00", "min_age": 21, "max_age": 58,
+      "min_amount": "50000.00", "max_amount": "1500000.00",
+      "min_tenure_months": 12, "max_tenure_months": 60, "annual_rate": "13.50",
+      "auto_approve_score": 750, "auto_reject_score": 600,
+      "required_documents": [
+        {"document_type": "ID_PROOF", "label": "ID proof"},
+        {"document_type": "ADDRESS_PROOF", "label": "Address proof"},
+        {"document_type": "SALARY_SLIPS_3M", "label": "Salary slips (last 3 months)"},
+        {"document_type": "BANK_STATEMENT_6M", "label": "Bank statement (last 6 months)"}
+      ]
+    },
+    {
+      "code": "VEHICLE", "name": "Vehicle Loan",
+      "min_monthly_income": "20000.00", "min_age": 21, "max_age": 65,
+      "min_amount": "100000.00", "max_amount": "2500000.00",
+      "min_tenure_months": 12, "max_tenure_months": 84, "annual_rate": "9.50",
+      "auto_approve_score": 720, "auto_reject_score": 580,
+      "required_documents": [
+        {"document_type": "ID_PROOF", "label": "ID proof"},
+        {"document_type": "ADDRESS_PROOF", "label": "Address proof"},
+        {"document_type": "INCOME_PROOF", "label": "Income proof"},
+        {"document_type": "VEHICLE_QUOTATION", "label": "Vehicle quotation"}
+      ]
+    },
+    {
+      "code": "EDUCATION", "name": "Education Loan",
+      "min_monthly_income": "15000.00", "min_age": 18, "max_age": 35,
+      "min_amount": "50000.00", "max_amount": "2000000.00",
+      "min_tenure_months": 12, "max_tenure_months": 120, "annual_rate": "10.50",
+      "auto_approve_score": 700, "auto_reject_score": 560,
+      "required_documents": [
+        {"document_type": "ID_PROOF", "label": "ID proof"},
+        {"document_type": "ADMISSION_LETTER", "label": "Admission letter"},
+        {"document_type": "FEE_STRUCTURE", "label": "Fee structure"},
+        {"document_type": "CO_APPLICANT_INCOME_PROOF", "label": "Co-applicant income proof"}
+      ]
+    }
+  ],
+  "reason_codes": [
+    {"code": "A-OK-01", "internal_description": "All hard rules passed and score at or above the auto-approve cut-off", "customer_message": "Good news: your application meets our lending criteria. Please upload the required documents so we can complete verification."},
+    {"code": "R-AGE-01", "internal_description": "Applicant age outside the product age range", "customer_message": "Your age is outside the range accepted for this product."},
+    {"code": "R-AMT-01", "internal_description": "Requested amount outside the product limits", "customer_message": "The loan amount you requested is outside the limits for this product."},
+    {"code": "R-TEN-01", "internal_description": "Requested tenure outside the product range", "customer_message": "The repayment period you chose is outside the range offered for this product."},
+    {"code": "R-INC-01", "internal_description": "Declared monthly income below the product minimum", "customer_message": "Your monthly income is below the minimum required for this product."},
+    {"code": "R-SCR-01", "internal_description": "Credit score below the auto-reject cut-off", "customer_message": "We are unable to offer this loan based on our credit assessment."},
+    {"code": "R-SCR-02", "internal_description": "Credit score in the manual-review band", "customer_message": "Your application needs a closer look by our credit team. We will update you soon."},
+    {"code": "R-DOC-01", "internal_description": "One or more documents failed verification", "customer_message": "We could not verify one or more of your documents."},
+    {"code": "R-UW-01", "internal_description": "Declined on underwriter credit assessment", "customer_message": "After review, we are unable to approve your application."},
+    {"code": "O-OVR-01", "internal_description": "Override: compensating factors verified by the credit head", "customer_message": "Your application has been referred for further processing."},
+    {"code": "O-OVR-02", "internal_description": "Override: bureau data disputed and corrected", "customer_message": "Your application has been referred for further processing."}
+  ]
+}

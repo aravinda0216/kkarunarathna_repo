@@ -1,0 +1,28 @@
+{
+  "group": "B",
+  "evaluated_at": "2026-12-12T15:30:00Z",
+  "failures": [
+    {
+      "check_id": "EVAL-PII-01 (independent probe; E1-S2 AC4 'redacts any value matching the PAN pattern or a 12-digit Aadhaar pattern ... before the record is written')",
+      "feature_ids": ["F009"],
+      "layer": "api",
+      "gate": "evaluator",
+      "error_type": "assertion_error",
+      "file": "backend/src/config/masking.py",
+      "line": 44,
+      "message": "mask_pii() only redacts str and recurses into dict/list/tuple; any other extra value is passed through unchanged (line 44 'return value'), and JsonFormatter then writes it with json.dumps(..., default=str) (backend/src/config/logging_config.py:53), so a PAN/Aadhaar inside a set/frozenset, bytes, an object whose str() contains it, a 12-digit int, or a dict key reaches the log in clear. The story requires that PAN/Aadhaar 'never reach logs'.",
+      "evidence": [
+        "log.info('s', extra={'ids': {'ABCDE1234F'}})  -> {..., \"ids\": \"{'ABCDE1234F'}\"}",
+        "log.info('b', extra={'blob': b'ABCDE1234F'})  -> {..., \"blob\": \"b'ABCDE1234F'\"}",
+        "log.info('o', extra={'applicant': A()})  (A.__str__ -> 'Applicant(ABCDE1234F)')  -> {..., \"applicant\": \"Applicant(ABCDE1234F)\"}",
+        "log.info('i', extra={'ref': 123456789012})  -> {..., \"ref\": 123456789012}",
+        "log.info('k', extra={'m': {'ABCDE1234F': 1}})  -> {..., \"m\": {\"ABCDE1234F\": 1}}",
+        "Probe: configure_logging() then the calls above on logger 'x'; output captured from stdout. The probe script is not part of the repo."
+      ],
+      "stack_trace": null,
+      "files_likely_involved": ["backend/src/config/masking.py:44", "backend/src/config/logging_config.py:53", "backend/tests/unit/config/test_logging_config.py:55"],
+      "suggested_fix": "Run redact_text over the fully rendered JSON line in JsonFormatter.format, or make mask_pii stringify and redact non-JSON-native values (set/frozenset/bytes/arbitrary objects), redact ints whose digits match the Aadhaar pattern, and redact dict keys. Add regression tests for each evidence case.",
+      "prior_attempts": []
+    }
+  ]
+}

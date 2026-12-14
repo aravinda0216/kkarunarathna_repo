@@ -2290,10 +2290,11 @@
     "category": "functional",
     "story": "E7-S2",
     "group": "D",
-    "description": "Unpaid instalments are derived from payment rows in due-date order.",
+    "description": "Unpaid (not settled, component-wise per data-models 3.16) instalments are derived from payment rows in due-date order.",
     "steps": [
       "Create a 3-instalment loan and record a full payment against instalment 1",
-      "Assert unpaid_instalments returns instalments 2 and 3 in that order"
+      "Record a payment against instalment 2 that pays 0.00 interest and overpays principal by the instalment's interest amount",
+      "Assert unpaid_instalments returns instalments 2 and 3 in that order (instalment 2 stays unpaid because its interest component is short)"
     ],
     "passes": false,
     "last_evaluated": null,

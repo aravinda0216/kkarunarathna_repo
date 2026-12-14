@@ -10,8 +10,8 @@ Hard constraints the tree is built around:
 - **Parallel-safe ownership.** Stories in the same dependency group must never edit the same file. The tree therefore uses (a) auto-discovered routers (`api/routers/__init__.py` imports every module exposing `router`), (b) auto-discovered startup steps (`service/startup/sNN_*.py`, run in filename order), (c) auto-imported ORM models (`repository/models/__init__.py` uses `pkgutil`), and (d) read-model DTOs in `types/views/`, created by the Group-D story that owns the underlying table. The frontend's `core/models` and `core/api` clients are generated up-front in E1-S5 from `api-contracts.schema.json`.
 
 ```text
-kkarunarathna_repo/                                  # repo root (GitLab project)
-├── .gitlab-ci.yml                                   # CI pipeline (deployment.md §3)
+kkarunarathna_repo/                                  # repo root (GitHub repository)
+├── .github/workflows/ci.yml                         # CI pipeline (deployment.md §3)
 ├── docker-compose.yml                               # optional containerised demo/staging run (backend + frontend, no DB service)
 ├── init.sh                                          # single-command local start (E11-S2)
 ├── CLAUDE.md, project-manifest.json, features.json  # harness files (unchanged by builders except features.json status)
