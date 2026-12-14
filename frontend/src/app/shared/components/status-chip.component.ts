@@ -45,10 +45,10 @@ const TONE_ICONS: Record<StatusTone, string> = {
       color: var(--mat-sys-primary);
     }
     .tone-success {
-      color: var(--tl-success, var(--mat-sys-tertiary));
+      color: var(--tl-success);
     }
     .tone-warning {
-      color: var(--tl-warning, var(--mat-sys-secondary));
+      color: var(--tl-warning);
     }
     .tone-error {
       color: var(--mat-sys-error);
