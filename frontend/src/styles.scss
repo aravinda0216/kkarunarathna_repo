@@ -20,6 +20,22 @@ body {
   outline-offset: 2px;
 }
 
+// ---- Ledger design-language utilities (shared by every feature) -------------------------
+
+// Small uppercase label above a title or section.
+.tl-eyebrow {
+  margin: 0 0 6px;
+  color: var(--tl-accent);
+  font: var(--tl-font-eyebrow);
+  letter-spacing: var(--tl-tracking-eyebrow);
+  text-transform: uppercase;
+}
+
+// Amounts, dates and ids line up in columns.
+.tl-num {
+  font-variant-numeric: tabular-nums;
+}
+
 // Material buttons suppress the native outline; restore the brand focus ring on them.
 .mat-mdc-button-base:focus-visible {
   outline: 3px solid var(--tl-focus);

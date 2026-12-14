@@ -26,8 +26,18 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     }
     .page-title {
       margin: 0;
-      font: var(--mat-sys-headline-small);
-      font-weight: 600;
+      color: var(--tl-ink);
+      font: var(--tl-font-title);
+      letter-spacing: var(--tl-tracking-tight);
+    }
+    .page-title::after {
+      content: '';
+      display: block;
+      width: 40px;
+      height: var(--tl-rule);
+      margin-top: 8px;
+      border-radius: 2px;
+      background: var(--tl-accent);
     }
     .page-subtitle {
       margin: 4px 0 0;

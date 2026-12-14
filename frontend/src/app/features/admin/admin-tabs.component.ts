@@ -43,19 +43,22 @@ const ADMIN_TABS: readonly AdminTab[] = [
       border-bottom: 1px solid var(--mat-sys-outline-variant);
     }
     .tab {
+      margin-bottom: -1px;
       padding: 12px 20px;
-      border-bottom: 3px solid transparent;
+      border-bottom: var(--tl-rule) solid transparent;
       color: var(--mat-sys-on-surface-variant);
       font: var(--mat-sys-label-large);
       text-decoration: none;
       white-space: nowrap;
     }
     .tab:hover {
-      background: var(--mat-sys-surface-container);
+      border-bottom-color: var(--mat-sys-outline-variant);
+      color: var(--tl-ink);
     }
     .tab.active {
-      border-bottom-color: var(--mat-sys-primary);
-      color: var(--mat-sys-primary);
+      border-bottom-color: var(--tl-accent);
+      color: var(--tl-ink);
+      font-weight: 700;
     }
   `,
 })

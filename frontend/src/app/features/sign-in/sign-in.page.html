@@ -1,5 +1,25 @@
 <section class="signin" aria-labelledby="signin-heading">
+  <div class="brand-panel">
+    <span class="panel-mark" aria-hidden="true">
+      <svg viewBox="0 0 24 24" focusable="false">
+        <path
+          fill="currentColor"
+          d="M12 2 2 7v2h20V7L12 2zm-7 9v7H3v2h18v-2h-2v-7h-2v7h-3v-7h-2v7H8v-7H5z"
+        />
+      </svg>
+    </span>
+    <span class="panel-spacer"></span>
+    <p class="tl-eyebrow brand-eyebrow">TrueLend lending platform</p>
+    <p class="brand-headline">Loan products, configured not coded.</p>
+    <ol class="lifecycle" aria-label="Loan lifecycle">
+      <li>Apply</li>
+      <li>Underwrite</li>
+      <li>Disburse</li>
+      <li>Repay</li>
+    </ol>
+  </div>
   <div class="card">
+    <p class="tl-eyebrow">Demo sign-in</p>
     <h1 id="signin-heading">Sign in as...</h1>
     <p class="hint">Demo environment: choose a seeded user. No password is needed.</p>
 
@@ -15,7 +35,7 @@
           <ul class="user-list">
             @for (user of users(); track user.id) {
               <li>
-                <label class="user-option">
+                <label class="user-option" [attr.data-role]="user.role">
                   <input
                     type="radio"
                     name="user_id"
@@ -26,7 +46,7 @@
                   <span class="avatar" [attr.data-role]="user.role" aria-hidden="true">{{ initials(user.display_name) }}</span>
                   <span class="identity">
                     <span class="name">{{ user.display_name }}</span>
-                    <span class="role">{{ roleLabels[user.role] }}</span>
+                    <span class="role" [attr.data-role]="user.role">{{ roleLabels[user.role] }}</span>
                   </span>
                 </label>
               </li>

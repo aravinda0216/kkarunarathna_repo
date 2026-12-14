@@ -752,8 +752,8 @@
       "Open /sign-in in Playwright",
       "Assert 6 selectable options are visible, each showing a display name and role"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-14T01:15:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -767,8 +767,8 @@
       "Sign in as the Underwriter and assert the URL is /workbench",
       "Sign out, sign in as an Applicant and assert the URL is /apply"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-14T01:15:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -783,8 +783,8 @@
       "Navigate directly to /admin",
       "Assert the URL becomes /apply and admin content is not rendered"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-14T01:15:00Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -798,8 +798,8 @@
       "Sign in as Operations and assert the toolbar shows the user name, 'OPERATIONS' and a date",
       "Click 'Sign out' and assert the URL is /sign-in and the session token is cleared"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-14T01:15:00Z",
     "failure_reason": null,
     "failure_layer": null
   },

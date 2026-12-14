@@ -21,20 +21,28 @@ import { MatIconModule } from '@angular/material/icon';
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 32px 16px;
+      padding: 40px 16px;
+      border: 1px dashed var(--mat-sys-outline-variant);
+      border-radius: var(--tl-radius-md);
+      background: var(--mat-sys-surface);
       text-align: center;
       color: var(--mat-sys-on-surface-variant);
     }
     .empty-icon {
-      width: 48px;
-      height: 48px;
-      font-size: 48px;
-      color: var(--mat-sys-primary);
-      opacity: 0.6;
+      box-sizing: content-box;
+      width: 32px;
+      height: 32px;
+      padding: 16px;
+      border-radius: 50%;
+      background: var(--tl-accent-soft);
+      box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tl-accent) 20%, transparent);
+      color: var(--tl-accent);
+      font-size: 32px;
     }
     .empty-title {
-      margin: 8px 0 0;
-      font: var(--mat-sys-title-medium);
+      margin: 16px 0 0;
+      color: var(--tl-ink);
+      font: var(--tl-font-section);
     }
     .empty-message {
       margin: 4px 0 0;

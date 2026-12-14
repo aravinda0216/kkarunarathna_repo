@@ -61,7 +61,8 @@
   "E1-S5 e2e tests updated for E2-S5 (spec intent kept): 'renders without any backend running' now aborts every /api request and asserts the toolbar and one main landmark still render (the /sign-in landing must call GET /auth/users per E2-S5 AC1); the signed-in shell axe/focus-ring test signs in as the seeded underwriter through e2e/fixtures/auth.fixture.ts instead of planting a fake session.",
   "Start the backend directly from the venv for long Playwright runs (cd backend && SEED_DEMO_DATA=false .venv/bin/python -m uvicorn src.main:app --host 127.0.0.1 --port 8000): signals sent to a `uv run` wrapper masked the crash above as a silent exit.",
   "E8-S3 'outstanding principal' refers to loans.outstanding_principal; repayments.excess_to_principal exists in migration 0004 and is part of the Repayment row.",
-  "E6-S1 'state before DOCS_PENDING' is applications.resume_state (data-models §3, EP-18/EP-22), cleared to NULL on leaving DOCS_PENDING."
+  "E6-S1 'state before DOCS_PENDING' is applications.resume_state (data-models §3, EP-18/EP-22), cleared to NULL on leaving DOCS_PENDING.",
+  "2026-12-14 (generator, after user decision on the design gate): E2-S5 design-language pass ('Ledger' tokens in frontend/src/theme/_truelend-theme.scss). design-critic iteration 5 (design-language iteration 1, same basis as iterations 3-4): DQ 7, O 7, C 7, F 8, weighted 7.17, so D-F01 is met (every criterion >= 7). Full check run afterwards on a fresh backend: 0 failures. F050-F053 marked passing on that evidence. Open critic WARNs: D-F06 to D-F11. Record: specs/reviews/eval-scores.json; screenshots: specs/reviews/design/group-F/*-v5.png."
  ],
  "api_checks": [
   {

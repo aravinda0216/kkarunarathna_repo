@@ -69,17 +69,19 @@ import { navItemsFor } from '../nav/nav-items';
     .nav-link {
       display: inline-block;
       padding: 8px 12px;
-      border-radius: 4px;
-      color: var(--mat-sys-on-primary);
+      border-radius: var(--tl-radius-sm);
+      color: var(--tl-on-dark-muted);
       font: var(--mat-sys-label-large);
       text-decoration: none;
     }
     .nav-link:hover {
-      background: rgba(255, 255, 255, 0.12);
+      color: var(--tl-on-dark);
+      background: rgb(255 255 255 / 10%);
     }
     .nav-link.active {
-      background: rgba(255, 255, 255, 0.2);
-      box-shadow: inset 0 -3px 0 var(--mat-sys-on-primary);
+      color: var(--tl-on-dark);
+      font-weight: 700;
+      box-shadow: inset 0 calc(-1 * var(--tl-rule)) 0 var(--tl-accent-on-dark);
     }
     .nav-link:focus-visible {
       outline: 3px solid var(--tl-focus-on-primary);
@@ -91,10 +93,10 @@ import { navItemsFor } from '../nav/nav-items';
       top: -48px;
       z-index: 10;
       padding: 8px 16px;
-      border-radius: 4px;
+      border-radius: var(--tl-radius-sm);
       background: var(--mat-sys-surface);
       color: var(--mat-sys-primary);
-      box-shadow: 0 1px 3px rgba(16, 24, 40, 0.2);
+      box-shadow: var(--tl-shadow-2);
     }
     .skip-link:focus {
       top: 8px;

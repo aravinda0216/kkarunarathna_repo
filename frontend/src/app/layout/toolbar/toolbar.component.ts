@@ -21,20 +21,23 @@ import { ROLE_LABELS } from '../../core/models/enums';
     <header>
       <mat-toolbar class="toolbar">
         <a class="brand" routerLink="/">
-          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-            <path
-              fill="currentColor"
-              d="M12 2 2 7v2h20V7L12 2zm-7 9v7H3v2h18v-2h-2v-7h-2v7h-3v-7h-2v7H8v-7H5z"
-            />
-          </svg>
-          <span>TrueLend</span>
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <path
+                fill="currentColor"
+                d="M12 2 2 7v2h20V7L12 2zm-7 9v7H3v2h18v-2h-2v-7h-2v7h-3v-7h-2v7H8v-7H5z"
+              />
+            </svg>
+          </span>
+          <span class="wordmark"><span class="wordmark-light">True</span>Lend</span>
         </a>
         <div class="nav-slot"><ng-content /></div>
         <span class="spacer"></span>
         @if (user(); as current) {
           @if (businessDate(); as date) {
             <span class="business-date">
-              <span class="business-date-label">Business date: </span><time [attr.datetime]="date">{{ date | date: 'd MMM y' }}</time>
+              <span class="business-date-label">Business date: </span
+              ><time class="tl-num" [attr.datetime]="date">{{ date | date: 'd MMM y' }}</time>
             </span>
           }
           <span class="identity">
@@ -49,80 +52,99 @@ import { ROLE_LABELS } from '../../core/models/enums';
   styles: `
     .toolbar {
       gap: 12px;
-      --mat-toolbar-container-background-color: var(--mat-sys-primary);
-      --mat-toolbar-container-text-color: var(--mat-sys-on-primary);
-      --mat-button-text-label-text-color: var(--mat-sys-on-primary);
-      background: var(--mat-sys-primary);
-      color: var(--mat-sys-on-primary);
-      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.12), 0 1px 3px rgba(16, 24, 40, 0.08);
+      --mat-toolbar-container-background-color: transparent;
+      --mat-toolbar-container-text-color: var(--tl-on-dark);
+      --mat-button-text-label-text-color: var(--tl-on-dark);
       position: relative;
       z-index: 5;
-      height: auto;
-      min-height: 60px;
       flex-wrap: wrap;
+      height: auto;
+      min-height: 64px;
       padding-block: 8px;
-    }
-    .business-date {
-      padding: 4px 10px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.14);
-      font: var(--mat-sys-label-large);
-      white-space: nowrap;
+      background: var(--tl-toolbar-gradient);
+      color: var(--tl-on-dark);
+      border-bottom: var(--tl-rule) solid var(--tl-accent);
+      box-shadow: var(--tl-shadow-1);
     }
     .toolbar :focus-visible {
       outline: 3px solid var(--tl-focus-on-primary);
       outline-offset: 2px;
     }
-    .sign-out {
-      border: 1px solid rgba(255, 255, 255, 0.7);
-      border-radius: 4px;
-    }
     .brand {
       display: flex;
       align-items: center;
-      gap: 8px;
-      font-size: 1.25rem;
-      font-weight: 600;
-      letter-spacing: 0.2px;
+      gap: 10px;
+      border-radius: var(--tl-radius-sm);
       color: inherit;
       text-decoration: none;
-      border-radius: 4px;
     }
-    .brand svg {
-      width: 26px;
-      height: 26px;
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 34px;
+      height: 34px;
+      border-radius: var(--tl-radius-sm);
+      background: rgb(255 255 255 / 12%);
+      box-shadow: inset 0 -2px 0 var(--tl-accent-on-dark);
+      color: var(--tl-accent-on-dark);
     }
-    .spacer {
-      flex: 1 1 auto;
+    .brand-mark svg {
+      width: 22px;
+      height: 22px;
+    }
+    .wordmark {
+      font: var(--tl-font-section);
+      font-size: 1.3rem;
+      letter-spacing: var(--tl-tracking-tight);
+    }
+    .wordmark-light {
+      font-weight: 400;
     }
     .nav-slot {
       display: contents;
     }
+    .spacer {
+      flex: 1 1 auto;
+    }
+    .business-date {
+      padding: 4px 12px;
+      border: 1px solid rgb(255 255 255 / 28%);
+      border-radius: var(--tl-radius-sm);
+      color: var(--tl-on-dark-muted);
+      font: var(--mat-sys-label-large);
+      white-space: nowrap;
+    }
+    .business-date time {
+      color: var(--tl-on-dark);
+      font-weight: 700;
+    }
     .identity {
       display: flex;
       flex-direction: column;
-      line-height: 1.2;
       min-width: 0;
+      padding-left: 12px;
+      border-left: 1px solid rgb(255 255 255 / 20%);
+      line-height: 1.2;
     }
     .identity-name {
-      font: var(--mat-sys-label-large);
       overflow: hidden;
+      font: var(--mat-sys-label-large);
+      font-weight: 700;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
     .identity-role {
+      overflow: hidden;
+      color: var(--tl-accent-on-dark);
       font: var(--mat-sys-label-large);
-      opacity: 0.85;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
     .sign-out {
       flex: none;
+      border: 1px solid rgb(255 255 255 / 60%);
     }
-    .identity-role {
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-    /* Narrow screens: brand and date on row one, identity and sign-out on row two. */
+    /* Narrow screens: brand and date on row one, identity and sign-out on row two, nav last. */
     @media (max-width: 479px) {
       .toolbar {
         row-gap: 6px;
@@ -151,6 +173,8 @@ import { ROLE_LABELS } from '../../core/models/enums';
         order: 4;
         flex: 1 1 0;
         overflow: hidden;
+        padding-left: 0;
+        border-left: 0;
       }
       .sign-out {
         order: 5;

@@ -177,5 +177,61 @@
       "Originality unchanged at 6: the UI is still M3 defaults (Roboto, pill filled button, mat-tab-nav, stock list radio rows) with a brand primary, role-tinted avatars and a custom toolbar chip. Nothing in this iteration moved identity.",
       "axe wcag2a/aa: 0 violations on all 27 captured states at 320/360/1280. No horizontal overflow at any width. Routing, sign-out and the guard redirect to /sign-in all work at every width."
     ]
+  },
+  {
+    "group": "F",
+    "story_id": "E2-S5",
+    "page": "/sign-in, /apply, /workbench, /admin",
+    "iteration": 5,
+    "design_language_iteration": 1,
+    "timestamp": "2026-12-13T00:00:00Z",
+    "viewports": [
+      320,
+      360,
+      1280
+    ],
+    "scores": {
+      "design_quality": 7,
+      "originality": 7,
+      "craft": 7,
+      "functionality": 8
+    },
+    "weights": {
+      "design_quality": 1.5,
+      "originality": 1.5,
+      "craft": 0.75,
+      "functionality": 0.75
+    },
+    "weighted": 7.17,
+    "threshold": 7,
+    "threshold_source": "project-manifest.json design_score_threshold; contract D-F01 requires >=7 on every criterion",
+    "per_criterion_minimum": 7,
+    "verdict": "PASS",
+    "failing_criteria": [],
+    "calibration_profile_result": {
+      "weights": {
+        "design_quality": 0.75,
+        "originality": 0.5,
+        "craft": 0.5,
+        "functionality": 1.5
+      },
+      "weighted": 7.46,
+      "threshold": 6,
+      "per_criterion_minimum": 4,
+      "verdict": "PASS"
+    },
+    "screenshots_dir": "specs/reviews/design/group-F/ (*-v5.png)",
+    "critique": [
+      "PASS at the bar with no margin: DQ, O and C are each exactly 7. A regression of one point on any of them fails D-F01.",
+      "WARN (D-F07, admin-tabs.component.ts): .tabs has overflow-x:auto, which also clips on the y axis, so the 3px copper :focus-visible outline loses its top and bottom. A keyboard-focused tab renders as two vertical copper bars, at 1280 and 360, which read as dividers and use the same copper as the active underline. This was present in v4 (one bar) and was not flagged. Fix: use outline-offset:-3px (an inset ring), or add padding-block to .tabs, or use a box-shadow inset ring on .tab:focus-visible.",
+      "WARN (D-F08, sign-in.page.html/.scss): the brand panel at >=960px is about 700px tall, but its content sits only at the top (the mark) and the bottom (the copy). Roughly 380px of empty navy remains between them. The headline is capped at about 210px of a 460px panel, so 'Loan products, configured not coded.' breaks with 'coded.' as an orphan. Fix: widen the headline measure (about 14 to 18ch), move the copy block up or centre it vertically, or fill the panel (for example ledger rows or the lifecycle as a vertical ruled list).",
+      "WARN (D-F09, sign-in.page.scss): at 320px the Apply-Underwrite-Disburse-Repay line wraps, leaving '- Repay' alone on a second line that starts with a dash. Fix: wrap whole step+rule units (inline-flex with nowrap per step), or hide the connectors and stack the steps below 360px.",
+      "WARN (D-F10, sign-in.page.scss): at 360px the role chip sits inline in five rows, but for Arjun Kapoor it wraps below the name ('Administrator' is the longest chip). The row structure is inconsistent within one list. Fix: at <480px always stack the chip under the name, as at 320px, or let the name ellipsize.",
+      "WARN (D-F11, _truelend-theme.scss role tokens): the Operations role colour (#8a4b00 brown stripe/avatar) and the copper selection accent (#a34a14/#c25e00) are nearly the same hue. Meera Iyer's unselected row reads as half-selected next to the real selected state. Fix: move Operations to a distinct hue (for example olive or slate-green) or make the selection use a non-stripe signal.",
+      "WARN (D-F06 carried, toolbar.component.ts): the <=479px chrome is now 147px (up from 138), 18% of an 800px viewport. The D-F05 order fix is verified: brand+date, then identity+Sign out, then nav, for every role at 320 and 360.",
+      "MINOR (page-header usage, workbench/apply pages): /admin has a subtitle but /workbench and /apply do not, and both use the generic 'Nothing here yet' empty-state title, while admin uses specific titles. Hover on the sign-in rows is only a slightly darker border and gives weak feedback.",
+      "Originality 6 -> 7: there is now a custom toolbar (gradient, copper rule, boxed mark, two-weight wordmark, outlined tabular date chip), a custom split sign-in with role stripes, squared avatars and chips, custom non-Material tabs, and copper eyebrows and rules. It is held at 7, not 8, because the type is still Roboto, the shell pages are the common 'title + accent rule + dashed empty card' pattern, and the ledger texture is a faint graph-paper grid that is barely visible.",
+      "Verified: axe wcag2a/aa reports 0 violations on all 24 scanned states at 320/360/1280. No horizontal overflow. Roboto 400/500/700 is loaded. Radio keyboard focus shows a 3px #c25e00 ring with a copper fill. The Sign in button focus ring is 3px #c25e00 with a 2px offset, and the Sign out ring is 3px #ffd08a. Role routing, sign-out, and the guard redirect to /sign-in work at every width. The grey admin-tab hover from v4 is resolved."
+    ]
   }
 ]
