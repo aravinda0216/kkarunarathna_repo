@@ -50,7 +50,11 @@ export async function withApiSession<T>(
   try {
     return await use(headers);
   } finally {
-    const signOut = await request.post('/api/v1/auth/sign-out', { headers });
-    expect.soft(signOut.status(), 'API session sign-out').toBe(204);
+    // Cleanup never throws: a failure here must not mask the error raised by `use`.
+    const status = await request
+      .post('/api/v1/auth/sign-out', { headers })
+      .then((response) => response.status())
+      .catch(() => 0);
+    expect.soft(status, 'API session sign-out').toBe(204);
   }
 }
