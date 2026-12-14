@@ -16,9 +16,10 @@ from src.repository.override_repository import OverrideRepository
 from src.service.application_query_service import ApplicationQueryService
 from src.service.application_state_service import ApplicationStateService
 from src.service.audit_service import AuditService
+from src.service.authorization import require_role
 from src.service.clock_service import ClockService
 from src.service.policy_service import PolicyService
-from src.types.enums import ApplicationState, AuditAction, DecisionOutcome
+from src.types.enums import ApplicationState, AuditAction, DecisionOutcome, Role
 from src.types.errors import InvalidStateTransitionError, NotFoundError, ValidationError
 from src.types.identity import Actor
 from src.types.pagination import Page, PageParams
@@ -53,7 +54,11 @@ class AdminService:
         product_code: str | None = None,
         page: PageParams | None = None,
     ) -> Page[ApplicationSummary]:
-        """Applications matching every filter given, newest first (EP-32 ApplicationSummary)."""
+        """Applications matching every filter given, newest first (EP-32 ApplicationSummary).
+
+        Raises ForbiddenError unless `admin` holds the ADMIN role.
+        """
+        require_role(admin, Role.ADMIN)
         params = page or PageParams()
         return self._queries.list_applications(
             admin, states, product_code, limit=params.limit, offset=params.offset
@@ -64,10 +69,12 @@ class AdminService:
     ) -> OverrideResult:
         """Send an AUTO_REJECTED application to document verification (OVERRIDDEN).
 
-        Checks run in this order, all before any write: application exists (NotFoundError),
+        Checks run in this order, all before any write: caller is ADMIN (ForbiddenError),
+        application exists (NotFoundError),
         state is AUTO_REJECTED (InvalidStateTransitionError), comment length, then reason
         code in the pinned policy (both ValidationError).
         """
+        require_role(admin, Role.ADMIN)
         app = self._applications.get(application_id)
         if app is None:
             raise NotFoundError(f"Application {application_id} not found")

@@ -14,12 +14,12 @@ from src.repository.models.decision import Decision
 from src.repository.models.document import Document
 from src.service.application_state_service import ApplicationStateService
 from src.service.audit_service import AuditService
+from src.service.authorization import require_role
 from src.service.clock_service import ClockService
 from src.service.document_service import (
     get_application,
     get_document,
     list_documents,
-    require_role,
 )
 from src.service.policy_service import PolicyService
 from src.types.enums import ApplicationState, AuditAction, DecisionOutcome, DocumentStatus, Role

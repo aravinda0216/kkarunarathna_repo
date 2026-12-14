@@ -15,10 +15,10 @@ from src.repository.models.application import Application
 from src.repository.models.document import Document
 from src.service.application_state_service import ApplicationStateService
 from src.service.audit_service import AuditService
+from src.service.authorization import require_role
 from src.service.clock_service import ClockService
 from src.types.enums import ApplicationState, AuditAction, DocumentStatus, Role
 from src.types.errors import (
-    ForbiddenError,
     InvalidStateTransitionError,
     NotFoundError,
     ValidationError,
@@ -63,11 +63,6 @@ def get_application(session: Session, application_id: str) -> Application:
     if application is None:
         raise NotFoundError("Application not found")
     return application
-
-
-def require_role(actor: Actor, role: Role) -> None:
-    if actor.role is not role:
-        raise ForbiddenError("Operation not permitted", required_roles=[role.value])
 
 
 class DocumentService:
