@@ -1197,9 +1197,9 @@
       "Expand PERSONAL and assert the min monthly income input value is 25000.00"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: e2e/tests/stories/E4-S2.spec.ts missing (P-G01 cannot run); T-G10 lint FAIL: frontend/src/app/features/policy-editor/policy-validators.ts:153:5 '_form' is defined but never used; A-G06 FAIL (test_auth.py 435 lines).",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F080",
@@ -1212,9 +1212,9 @@
       "Assert the inline error text is visible next to the age fields and the Publish button is disabled"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: e2e/tests/stories/E4-S2.spec.ts missing (P-G01 cannot run); T-G10 lint FAIL: frontend/src/app/features/policy-editor/policy-validators.ts:153:5 '_form' is defined but never used; A-G06 FAIL (test_auth.py 435 lines).",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F081",
@@ -1228,9 +1228,9 @@
       "Set annual rate to 0 and assert a rate error"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: e2e/tests/stories/E4-S2.spec.ts missing (P-G01 cannot run); T-G10 lint FAIL: frontend/src/app/features/policy-editor/policy-validators.ts:153:5 '_form' is defined but never used; A-G06 FAIL (test_auth.py 435 lines).",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F082",
@@ -1243,9 +1243,9 @@
       "Remove all VEHICLE documents and assert the at-least-one error is shown"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: e2e/tests/stories/E4-S2.spec.ts missing (P-G01 cannot run); T-G10 lint FAIL: frontend/src/app/features/policy-editor/policy-validators.ts:153:5 '_form' is defined but never used; A-G06 FAIL (test_auth.py 435 lines).",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F083",
@@ -1258,9 +1258,9 @@
       "Run axe-core at 1280 px and assert zero serious or critical violations"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: e2e/tests/stories/E4-S2.spec.ts missing (P-G01 cannot run); T-G10 lint FAIL: frontend/src/app/features/policy-editor/policy-validators.ts:153:5 '_form' is defined but never used; A-G06 FAIL (test_auth.py 435 lines).",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F084",
@@ -1745,9 +1745,9 @@
       "Assert 201 and the body contains id, state, policy_version 1, decision.outcome, decision.reason_codes and 4 documents"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: A-G06 FAIL (backend/tests/api/test_auth.py is 435 lines, modified by 0fb765d; limit <300). Story tests and T-G07 in-process pass.",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F116",
@@ -1761,9 +1761,9 @@
       "GET /api/v1/applications and assert the count is unchanged"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: A-G06 FAIL (backend/tests/api/test_auth.py is 435 lines, modified by 0fb765d; limit <300). Story tests and T-G07 in-process pass.",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F117",
@@ -1776,9 +1776,9 @@
       "Assert each returns 422 VALIDATION_ERROR"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: A-G06 FAIL (backend/tests/api/test_auth.py is 435 lines, modified by 0fb765d; limit <300). Story tests and T-G07 in-process pass.",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F118",
@@ -1792,9 +1792,9 @@
       "GET /api/v1/applications/{id} as applicant 2 and assert 404"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: A-G06 FAIL (backend/tests/api/test_auth.py is 435 lines, modified by 0fb765d; limit <300). Story tests and T-G07 in-process pass.",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F119",
@@ -1807,9 +1807,9 @@
       "Assert the response shows 'XXXXX1234X' and 'XXXX XXXX 9012' and the captured logs contain neither raw value"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: A-G06 FAIL (backend/tests/api/test_auth.py is 435 lines, modified by 0fb765d; limit <300). Story tests and T-G07 in-process pass.",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F120",
@@ -1944,9 +1944,9 @@
       "Assert 200 and status UPLOADED with filename and size"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: A-G06 FAIL (backend/tests/api/test_auth.py is 435 lines, modified by 0fb765d; limit <300). Story tests and T-G07 in-process pass.",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F129",
@@ -1959,9 +1959,9 @@
       "Assert 404"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: A-G06 FAIL (backend/tests/api/test_auth.py is 435 lines, modified by 0fb765d; limit <300). Story tests and T-G07 in-process pass.",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F130",
@@ -1975,9 +1975,9 @@
       "Assert only MANUAL_REVIEW and AUTO_APPROVED appear, ordered by created_at ascending, with score and document counts"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: A-G06 FAIL (backend/tests/api/test_auth.py is 435 lines, modified by 0fb765d; limit <300). Story tests and T-G07 in-process pass.",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F131",
@@ -1991,9 +1991,9 @@
       "POST reject with an empty body and assert 422"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: A-G06 FAIL (backend/tests/api/test_auth.py is 435 lines, modified by 0fb765d; limit <300). Story tests and T-G07 in-process pass.",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F132",
@@ -2007,9 +2007,9 @@
       "POST request-reupload on an ACTIVE application and assert 409 INVALID_STATE"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: A-G06 FAIL (backend/tests/api/test_auth.py is 435 lines, modified by 0fb765d; limit <300). Story tests and T-G07 in-process pass.",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F133",
@@ -2022,9 +2022,9 @@
       "Assert 403 FORBIDDEN for each"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: A-G06 FAIL (backend/tests/api/test_auth.py is 435 lines, modified by 0fb765d; limit <300). Story tests and T-G07 in-process pass.",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F134",
@@ -2327,9 +2327,9 @@
       "Verify all documents, call approve, and assert success"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: A-G06 FAIL (backend/tests/api/test_auth.py is 435 lines, modified by 0fb765d; limit <300). Story tests and T-G07 in-process pass.",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F154",
@@ -2342,9 +2342,9 @@
       "Assert state APPROVED, a Decision APPROVE with the underwriter id and policy version, and an audit entry LOAN_APPROVED"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: A-G06 FAIL (backend/tests/api/test_auth.py is 435 lines, modified by 0fb765d; limit <300). Story tests and T-G07 in-process pass.",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F155",
@@ -2357,9 +2357,9 @@
       "Approve the application and assert loan.annual_rate == Decimal('13.50')"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: A-G06 FAIL (backend/tests/api/test_auth.py is 435 lines, modified by 0fb765d; limit <300). Story tests and T-G07 in-process pass.",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F156",
@@ -2372,9 +2372,9 @@
       "Assert 12 instalments, the first due 2027-02-10, and sum(principal) == 100000.00"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: A-G06 FAIL (backend/tests/api/test_auth.py is 435 lines, modified by 0fb765d; limit <300). Story tests and T-G07 in-process pass.",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F157",
@@ -2735,9 +2735,9 @@
       "POST disburse again and assert 409"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: A-G06 FAIL (backend/tests/api/test_auth.py is 435 lines, modified by 0fb765d; limit <300). Story tests and T-G07 in-process pass.",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F181",
@@ -2751,9 +2751,9 @@
       "POST {\"amount\": 8884.88} (JSON number) and assert 422"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: A-G06 FAIL (backend/tests/api/test_auth.py is 435 lines, modified by 0fb765d; limit <300). Story tests and T-G07 in-process pass.",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F182",
@@ -2766,9 +2766,9 @@
       "Assert 404"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: A-G06 FAIL (backend/tests/api/test_auth.py is 435 lines, modified by 0fb765d; limit <300). Story tests and T-G07 in-process pass.",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F183",
@@ -2781,9 +2781,9 @@
       "POST advance {days: 0} and assert 422; POST as Applicant and assert 403"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: A-G06 FAIL (backend/tests/api/test_auth.py is 435 lines, modified by 0fb765d; limit <300). Story tests and T-G07 in-process pass.",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F184",
@@ -2796,9 +2796,9 @@
       "Assert 200 and the four summary keys"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: A-G06 FAIL (backend/tests/api/test_auth.py is 435 lines, modified by 0fb765d; limit <300). Story tests and T-G07 in-process pass.",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F185",
@@ -2811,9 +2811,9 @@
       "Assert 403 for each"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: A-G06 FAIL (backend/tests/api/test_auth.py is 435 lines, modified by 0fb765d; limit <300). Story tests and T-G07 in-process pass.",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F186",
@@ -3130,9 +3130,9 @@
       "GET with status=NOPE and assert 422"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: A-G06 FAIL (backend/tests/api/test_auth.py is 435 lines, modified by 0fb765d; limit <300). Story tests and T-G07 in-process pass.",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F207",
@@ -3146,9 +3146,9 @@
       "POST override with no comment and assert 422"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: A-G06 FAIL (backend/tests/api/test_auth.py is 435 lines, modified by 0fb765d; limit <300). Story tests and T-G07 in-process pass.",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F208",
@@ -3161,9 +3161,9 @@
       "Assert by_product, by_bucket (5 entries) and total_overdue, with money matching ^\\d+\\.\\d{2}$"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: A-G06 FAIL (backend/tests/api/test_auth.py is 435 lines, modified by 0fb765d; limit <300). Story tests and T-G07 in-process pass.",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F209",
@@ -3176,9 +3176,9 @@
       "Assert total >= 1 and the first item references the overridden application"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: A-G06 FAIL (backend/tests/api/test_auth.py is 435 lines, modified by 0fb765d; limit <300). Story tests and T-G07 in-process pass.",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F210",
@@ -3191,9 +3191,9 @@
       "Assert 403 for every call"
     ],
     "passes": false,
-    "last_evaluated": null,
-    "failure_reason": null,
-    "failure_layer": null
+    "last_evaluated": "2026-12-14T13:38:40Z",
+    "failure_reason": "Backend not reachable at http://localhost:8000/health and frontend not reachable at http://localhost:4200 after 5 retries (connection refused, verification.mode=local, no process running). Live checks API-G01..G04, S-G01, P-G01, T-G11, D-G01 not executed. Offline: A-G06 FAIL (backend/tests/api/test_auth.py is 435 lines, modified by 0fb765d; limit <300). Story tests and T-G07 in-process pass.",
+    "failure_layer": "infrastructure"
   },
   {
     "id": "F211",
