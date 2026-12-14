@@ -19,7 +19,7 @@ from src.types.enums import AuditAction, PolicySource, PolicyStatus
 from src.types.errors import NotFoundError, ValidationError
 from src.types.identity import Actor
 from src.types.policy_document import PolicyDocument
-from src.types.policy_validation import validate_policy
+from src.types.policy_validation import KNOWN_DOCUMENT_TYPES, validate_policy
 from src.types.views.policy_views import PolicyVersionDetail, PolicyVersionSummary
 
 MIN_CHANGE_NOTE_LENGTH = 1
@@ -50,6 +50,19 @@ class PolicyService:
         rows = sorted(self._versions.list_all(), key=lambda row: row.version, reverse=True)
         names = self._users.display_names({row.published_by for row in rows})
         return [self._summary(row, names) for row in rows]
+
+    def editor_document_types(self) -> dict[str, str]:
+        """Known document types plus every type in any version, as code -> label (AMD-001).
+
+        One query for all versions. Versions are merged newest first, so when versions label
+        a type differently the oldest label is kept.
+        """
+        catalogue = dict(KNOWN_DOCUMENT_TYPES)
+        for row in sorted(self._versions.list_all(), key=lambda row: row.version, reverse=True):
+            for product in PolicyDocument.model_validate(row.document).products:
+                for document in product.required_documents:
+                    catalogue[document.document_type] = document.label
+        return catalogue
 
     def publish(
         self, document: PolicyDocument | Mapping[str, Any], change_note: str, actor: Actor

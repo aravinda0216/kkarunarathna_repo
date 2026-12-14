@@ -20,7 +20,6 @@ from src.types.identity import Actor
 from src.types.pagination import Page, PageParams
 from src.types.policy_document import RequiredDocument
 from src.types.policy_validation import (
-    KNOWN_DOCUMENT_TYPES,
     REQUIRED_REASON_CODES,
     validate_policy,
 )
@@ -63,12 +62,7 @@ def read_active_policy(
 def read_editor_metadata(
     _actor: Annotated[Actor, Depends(_EDITOR_READERS)], service: Service
 ) -> PolicyEditorMetadata:
-    catalogue = dict(KNOWN_DOCUMENT_TYPES)
-    for summary in service.list_history():
-        document = service.get_version(summary.version).model_dump(mode="json")["document"]
-        for product in document["products"]:
-            for doc in product["required_documents"]:
-                catalogue[doc["document_type"]] = doc["label"]
+    catalogue = service.editor_document_types()
     return PolicyEditorMetadata(
         required_reason_codes=list(REQUIRED_REASON_CODES),
         document_types=[

@@ -4,7 +4,6 @@ Only metadata is kept: the content goes to the `DocumentStorePort` and is droppe
 never reaches a log line or an audit entry (G7).
 """
 
-from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from src.config.constants import ALLOWED_UPLOAD_CONTENT_TYPES
@@ -49,13 +48,7 @@ def get_document(session: Session, document_id: str) -> Document:
 
 def list_documents(session: Session, application_id: str) -> list[Document]:
     """The application's checklist in position order."""
-    return list(
-        session.scalars(
-            select(Document)
-            .where(Document.application_id == application_id)
-            .order_by(Document.position)
-        )
-    )
+    return DocumentRepository(session).list_for_application(application_id)
 
 
 def get_application(session: Session, application_id: str) -> Application:

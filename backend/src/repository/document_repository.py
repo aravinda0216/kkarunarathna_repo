@@ -1,10 +1,10 @@
 """Document checklist rows (E5-S1 AC4)."""
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import func
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from src.repository.ids import IdSequenceRepository
@@ -88,3 +88,23 @@ class DocumentRepository:
             document.uploaded_at = uploaded_at
         self._session.flush()
         return document
+
+    def list_for_application(self, application_id: str) -> list[Document]:
+        """One application's checklist in position order."""
+        return self.list_for_applications([application_id])[application_id]
+
+    def list_for_applications(self, application_ids: Collection[str]) -> dict[str, list[Document]]:
+        """Checklists of many applications in one query, each in position order."""
+        grouped: dict[str, list[Document]] = {
+            application_id: [] for application_id in application_ids
+        }
+        if not grouped:
+            return grouped
+        rows = self._session.scalars(
+            select(Document)
+            .where(Document.application_id.in_(grouped))
+            .order_by(Document.application_id, Document.position)
+        )
+        for document in rows:
+            grouped[document.application_id].append(document)
+        return grouped

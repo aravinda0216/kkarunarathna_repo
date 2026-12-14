@@ -1,5 +1,7 @@
 """Bureau reports and credit scores: insert-only, one of each per application."""
 
+from collections.abc import Collection
+
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -29,3 +31,12 @@ class ScoringRepository:
         return self._session.scalars(
             select(CreditScore).where(CreditScore.application_id == application_id)
         ).one_or_none()
+
+    def get_credit_scores(self, application_ids: Collection[str]) -> dict[str, CreditScore]:
+        """Credit scores of many applications in one query, keyed by application id."""
+        if not application_ids:
+            return {}
+        rows = self._session.scalars(
+            select(CreditScore).where(CreditScore.application_id.in_(list(application_ids)))
+        )
+        return {score.application_id: score for score in rows}
