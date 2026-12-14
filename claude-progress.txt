@@ -98,3 +98,18 @@ coverage: backend 100% (1382 tests), frontend 99.38%
 learned_rules: 3
 blocked_stories: [E2-S5 — design score 6.50 < manifest threshold 7 after 3 retries]
 next_action: User decision needed on design threshold conflict (project-manifest.json design_score_threshold 7 vs calibration-profile.json threshold 6; iter 4 scores 6.50 / 7.08 respectively) — either accept under calibration profile, or commission an originality/design-language pass on E2-S5 and re-score. Then start group G. Still pending: payment_status derivation decision (needed before group H).
+
+=== Session 7 ===
+date: 2026-12-14T01:20:00Z
+mode: full
+groups_completed: [A, B, C, D, E, F]
+groups_remaining: [G, H, I, J]
+current_group: none (F complete)
+current_stories: []
+sprint_contract: sprint-contracts/group-F.json
+last_commit: 83a0c38 "feat: E2-S5 design language" (+ progress commit)
+features_passing: 139 / 240
+coverage: backend 100% (1450 tests), frontend 99.40%
+learned_rules: 3
+blocked_stories: none
+next_action: Start group G (routers for E5-S5, E6-S2, E8-S4, E10-S3 plus remaining stories). Screens must use the Ledger tokens (--tl-*) and .tl-eyebrow/.tl-num utilities. Carry the open design WARNs D-F06..D-F11 into group G UI work. Open questions: payment_status derivation (needed before group H); whether leaving DOCS_PENDING must return to resume_state (data-models line 57 vs baseline test).

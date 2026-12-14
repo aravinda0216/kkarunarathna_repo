@@ -164,3 +164,17 @@ Execution note: agent team spawned (one teammate per story); plans pre-approved 
 - **New dependencies:** none
 - **Process deviation:** 7 concurrent teammates in batch 2 (coordinator request) exceeded the 5-per-phase cap.
 - **Advisories (code-review WARNs, not fixed):** SUBMITTED history row written via repository; resume_state set outside ApplicationStateService; editor-metadata merge in router + N+1; publish returns only wire errors when present; duplicated Document selects; N+1 in list_applications; AdminService has no role check (router-enforced only); test_underwriting_service.py 350 lines; raw pan/aadhaar reachable via model_dump(); venv is Python 3.13 vs manifest 3.12.
+
+## Group F — follow-up (user decisions): code-review WARN fixes + E2-S5 design language
+- **Date:** 2026-12-14T01:20:00Z
+- **Status:** PASS: all 37 group F features passing; D-F01 met
+- **Commits:** 6346a41 (PII SecretStr), 0b7408d (AdminService ADMIN check), c47674f (batched reads, no N+1), 41df5a3 (resume_state/history via ApplicationStateService), 1a2c4e8 (test-file split, moves only), 83a0c38 (E2-S5 design language)
+- **A1 PII:** PAN/Aadhaar are SecretStr on SubmitApplicationCommand and ApplicantProfileSeed, with hide_input_in_errors. The test renders every serialisation path and scans the output (learned rule 1). errors(include_input=True) is excluded on purpose: it returns the caller's own input, and nothing in src/ renders it.
+- **A2:** shared src/service/authorization.require_role; AdminService checks the role before any lookup or write.
+- **A3:** list_applications batches decisions, credit scores and documents. The batch decision read lives in a new read-only SummaryReadRepository because E5-S1 AC2 pins DecisionRepository to add and list_for_application. editor-metadata merge moved to PolicyService.editor_document_types (1 query). Statement-count tests: 1 vs 15 applications, 0 vs 6 versions.
+- **A4:** ApplicationStateService owns resume_state (set on entering DOCS_PENDING, cleared on any other move), resume() and record_submitted(). A test pins that no other service writes resume_state or history. I dropped a stricter "must return to resume_state" guard because baseline group D test test_history_accumulates_one_row_per_transition contradicts it (data-models line 57 says "return to resume_state"). That is an open spec question. Split test_underwriting_service, test_admin_service and test_document_service below 300 lines (moves only; tests and asserts preserved).
+- **Not split (baseline, pre-group-F, over 300 lines):** test_policy_service (456), test_delinquency_service (432), tests/api/test_auth (415), test_portfolio_service (380), test_disbursement_service (362).
+- **B design:** "Ledger" tokens in the theme plus utilities in styles.scss; Roboto 700 added. Critic iteration 5: DQ 7 / O 7 / C 7 / F 8 = 7.17, with every criterion >= 7, so PASS with no margin. Open WARNs: D-F07 tab focus ring clipped by overflow-x; D-F08 empty 1280 brand panel and short headline measure; D-F09 lifecycle wrap at 320; D-F10 role chip wrap at 360; D-F11 Operations hue close to copper accent; D-F06 147px toolbar below 480px.
+- **Coverage:** backend 100% line+branch (1450 tests); frontend 99.40% statements (209 tests); e2e 52/52, axe clean
+- **Environment:** heavy machine load (load average up to 30) caused one 17-minute stalled e2e run and some 30s axe timeouts. Three clean reruns passed 52/52.
+- **Security note (not fixed, per instruction):** init.sh:20 binds the backend to 0.0.0.0, matching the deployment.md dev row.
