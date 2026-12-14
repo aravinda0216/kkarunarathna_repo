@@ -153,8 +153,10 @@ mat-form-field {
   width: 100%;
 }
 
+// Units ("years", "% p.a.") never wrap: a wrapped suffix makes its field taller than its row.
 .affix {
   color: var(--mat-sys-on-surface-variant);
+  white-space: nowrap;
 }
 
 input {
