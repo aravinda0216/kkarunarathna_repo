@@ -69,12 +69,14 @@ def read_audit_log(
     service: Annotated[PortfolioService, Depends(get_portfolio_service)],
     action: AuditAction | None = None,
     entity: str | None = None,
+    entity_id: str | None = None,
     actor_id: str | None = None,
     from_date: date | None = None,
     to_date: date | None = None,
 ) -> Page[AuditEntryView]:
     return service.audit_log(
         entity=entity,
+        entity_id=entity_id,
         actor_id=actor_id,
         action=None if action is None else action.value,
         from_date=from_date,

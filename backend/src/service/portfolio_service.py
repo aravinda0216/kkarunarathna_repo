@@ -83,6 +83,8 @@ class PortfolioService:
         to_date: date | None = None,
         limit: int = 50,
         offset: int = 0,
+        *,
+        entity_id: str | None = None,
     ) -> Page[AuditEntryView]:
         """Audit entries newest first; `total` counts every match, ignoring the page window."""
         try:
@@ -97,9 +99,15 @@ class PortfolioService:
             offset=offset,
             from_date=from_date,
             to_date=to_date,
+            entity_id=entity_id,
         )
         total = self._audit.count(
-            entity=entity, actor_id=actor_id, action=parsed, from_date=from_date, to_date=to_date
+            entity=entity,
+            actor_id=actor_id,
+            action=parsed,
+            from_date=from_date,
+            to_date=to_date,
+            entity_id=entity_id,
         )
         return Page[AuditEntryView](items=items, total=total, limit=limit, offset=offset)
 

@@ -161,3 +161,14 @@ def test_ac4_unknown_action_or_bad_date_returns_422(
 
     assert response.status_code == 422
     assert response.json()["code"] == "VALIDATION_ERROR"
+
+
+def test_ac4_audit_log_filters_by_entity_id(client: TestClient, admin: dict[str, str]) -> None:
+    audit_rows(3)
+
+    page = client.get(f"{AUDIT}?entity=document&entity_id=DOC-000002", headers=admin).json()
+    unknown = client.get(f"{AUDIT}?entity_id=DOC-999999", headers=admin).json()
+
+    assert page["total"] == 1
+    assert [(e["entity"], e["entity_id"]) for e in page["items"]] == [("document", "DOC-000002")]
+    assert (unknown["total"], unknown["items"]) == (0, [])
