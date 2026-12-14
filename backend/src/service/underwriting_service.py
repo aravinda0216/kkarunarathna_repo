@@ -92,7 +92,6 @@ class UnderwritingService:
             raise InvalidStateTransitionError("No rejected document to re-upload")
         previous = application.state
         self._states.transition(application, ApplicationState.DOCS_PENDING, underwriter)
-        application.resume_state = previous
         summary = "Re-upload requested" + (f": {note}" if note else "")
         self._audit.record(
             underwriter.user_id,
@@ -118,7 +117,6 @@ class UnderwritingService:
             raise ValidationError("Comment must be 1 to 1000 characters")
         self._require_pinned_reason_code(application, reason_code)
         self._states.transition(application, ApplicationState.REJECTED, underwriter)
-        application.resume_state = None
         self._record_rejection(application, reason_code, text, underwriter)
         return application
 

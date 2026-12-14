@@ -18,7 +18,6 @@ from src.repository.document_repository import DocumentRepository
 from src.repository.ids import IdSequenceRepository
 from src.repository.models.application import (
     Application,
-    ApplicationStateHistory,
     BureauReport,
     CreditScore,
 )
@@ -39,7 +38,6 @@ from src.types.underwriting import BureauFlags, DecisionResult, ScoreResult
 from src.types.views.application_views import ApplicationDetail, SubmitApplicationCommand
 
 _APPLICATION_PREFIX = "APP"
-_HISTORY_PREFIX = "ASH"
 _DECISION_PREFIX = "DEC"
 _BUREAU_PREFIX = "BUR"
 _SCORE_PREFIX = "SCO"
@@ -174,17 +172,7 @@ class ApplicationService:
                 updated_at=now,
             )
         )
-        self._applications.add_history(
-            ApplicationStateHistory(
-                id=self._ids.next_id(_HISTORY_PREFIX),
-                application_id=application.id,
-                from_state=None,
-                to_state=ApplicationState.SUBMITTED.value,
-                actor_id=actor.user_id,
-                business_date=today,
-                changed_at=now,
-            )
-        )
+        self._states.record_submitted(application, actor)
         return application
 
     def _record_outcome(

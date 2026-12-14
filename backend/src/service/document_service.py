@@ -141,16 +141,7 @@ class DocumentService:
         documents = list_documents(self._session, application.id)
         if any(d.status == DocumentStatus.REJECTED for d in documents):
             return
-        target = resume_state(application)
-        self._states.transition(application, target, actor)
-        application.resume_state = None
-
-
-def resume_state(application: Application) -> ApplicationState:
-    """The state stored on entering DOCS_PENDING (applications.resume_state)."""
-    if application.resume_state is None:
-        raise InvalidStateTransitionError("No state before DOCS_PENDING is recorded")
-    return ApplicationState(application.resume_state)
+        self._states.resume(application, actor)
 
 
 def _validate_file(filename: str, content_type: str, size_bytes: int) -> None:
