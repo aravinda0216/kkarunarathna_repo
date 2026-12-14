@@ -7,6 +7,7 @@ from collections.abc import Collection
 
 from sqlalchemy.orm import Session
 
+from src.config.masking import redact_text
 from src.repository.application_repository import ApplicationRepository
 from src.repository.decision_repository import DecisionRepository
 from src.repository.document_repository import DocumentRepository
@@ -107,6 +108,7 @@ class UnderwritingService:
         text = reason.strip()
         if not 1 <= len(text) <= MAX_REASON_LENGTH:
             raise ValidationError("Reason must be 1 to 500 characters")
+        text = redact_text(text)
         document, application = self._uploaded_document(document_id)
         self._review(document, DocumentStatus.REJECTED, text, underwriter)
         self._audit_document(
@@ -125,6 +127,7 @@ class UnderwritingService:
                 "Comment must be at most 500 characters",
                 errors=[{"field": "comment", "message": "Comment must be at most 500 characters"}],
             )
+        note = redact_text(note)
         application = get_application(self._session, application_id)
         documents = list_documents(self._session, application.id)
         if not any(d.status == DocumentStatus.REJECTED for d in documents):
@@ -154,6 +157,7 @@ class UnderwritingService:
         text = comment.strip()
         if not 1 <= len(text) <= MAX_COMMENT_LENGTH:
             raise ValidationError("Comment must be 1 to 1000 characters")
+        text = redact_text(text)
         self._require_pinned_reason_code(application, reason_code)
         self._states.transition(application, ApplicationState.REJECTED, underwriter)
         self._record_rejection(application, reason_code, text, underwriter)
