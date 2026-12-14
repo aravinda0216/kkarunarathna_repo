@@ -92,13 +92,20 @@ async def _http_error(_request: Request, exc: Exception) -> JSONResponse:
     return error_response(exc.status_code, code, message, headers=headers)
 
 
+def _field_of(error: Any) -> str:
+    """The error's field path with PAN/Aadhaar masked.
+
+    A path segment can be a client-chosen (unknown) key that is itself a PAN/Aadhaar
+    (learned rule 1), so the whole path is redacted before it is echoed.
+    """
+    path = ".".join(str(part) for part in error["loc"] if part != "body")
+    return redact_text(path) or "body"
+
+
 async def _request_validation_error(_request: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, RequestValidationError)
     errors = [
-        {
-            "field": ".".join(str(part) for part in error["loc"] if part != "body") or "body",
-            "message": redact_text(str(error["msg"])),
-        }
+        {"field": _field_of(error), "message": redact_text(str(error["msg"]))}
         for error in exc.errors()
     ]
     return error_response(

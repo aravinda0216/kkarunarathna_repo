@@ -11,6 +11,7 @@ from src.api.schemas.policy import (
     PolicyPublishRequest,
     PolicyValidateRequest,
     PolicyValidationResult,
+    redacted,
     wire_format_errors,
 )
 from src.service.policy_service import PolicyService
@@ -83,7 +84,7 @@ def read_policy_version(
 def validate_policy_document(
     body: PolicyValidateRequest, _actor: Annotated[Actor, Depends(_MANAGER)]
 ) -> PolicyValidationResult:
-    errors = wire_format_errors(body.document) + validate_policy(body.document)
+    errors = redacted(wire_format_errors(body.document) + validate_policy(body.document))
     return PolicyValidationResult(valid=not errors, errors=errors)
 
 
