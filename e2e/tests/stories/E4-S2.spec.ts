@@ -9,6 +9,7 @@ const MSG = {
   rate: 'Rate must be greater than 0',
   documents: 'At least one required document is needed',
 };
+const OUTLINED_THRESHOLD_BOXES = 'mat-form-field:not(.docs-field) .mat-mdc-text-field-wrapper';
 const THRESHOLD_FIELDS = [
   ['Minimum monthly income', 'min_monthly_income'],
   ['Minimum age', 'min_age'],
@@ -107,11 +108,20 @@ test.describe('E4-S2 Policy Editor product forms', () => {
       for (const [label, key] of THRESHOLD_FIELDS) {
         await expect(scope.getByLabel(label, { exact: true })).toHaveValue(String(product[key]));
       }
-      const boxes = scope.locator('mat-form-field:not(.docs-field) .mat-mdc-text-field-wrapper');
-      const heights = await boxes.evaluateAll((els) =>
-        els.map((el) => Math.round(el.getBoundingClientRect().height)),
-      );
-      expect(new Set(heights).size, `uneven field heights ${heights.join(',')}`).toBe(1);
+      // Geometry has no role/label locator: Material's outlined box is the only hook for height.
+      const boxes = scope.locator(OUTLINED_THRESHOLD_BOXES);
+      await expect(boxes).toHaveCount(THRESHOLD_FIELDS.length + 1); // + Product name
+      await expect
+        .poll(
+          async () => {
+            const heights = await boxes.evaluateAll((els) =>
+              els.map((el) => Math.round(el.getBoundingClientRect().height)),
+            );
+            return [...new Set(heights)];
+          },
+          { message: 'every threshold field box in a panel has one height' },
+        )
+        .toHaveLength(1);
       const chips = scope.locator('mat-chip-row .doc-label');
       await expect(chips).toHaveText(product.required_documents.map((d) => d.label));
     }
