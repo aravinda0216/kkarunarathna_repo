@@ -8,9 +8,10 @@ from sqlalchemy.orm import Session
 from src.repository.models.loan import Loan
 from src.service import loan_figures
 from src.service.audit_service import AuditService
+from src.service.authorization import require_role
 from src.service.clock_service import ClockService
 from src.service.loan_query_service import LoanQueryService
-from src.types.enums import AuditAction, Bucket
+from src.types.enums import AuditAction, Bucket, Role
 from src.types.identity import Actor
 from src.types.views.operations_views import BucketChange, BucketCounts, EodResult
 
@@ -47,7 +48,11 @@ class DelinquencyService:
         return Bucket.NPA
 
     def run_eod(self, actor: Actor) -> EodResult:
-        """Recompute dpd and bucket of every ACTIVE loan, record the run and audit it."""
+        """Recompute dpd and bucket of every ACTIVE loan, record the run and audit it.
+
+        Raises ForbiddenError unless the actor holds the OPERATIONS role.
+        """
+        require_role(actor, Role.OPERATIONS)
         business_date = self._clock.today()
         loans = self._queries.active_loans()
         counts = dict.fromkeys(Bucket, 0)

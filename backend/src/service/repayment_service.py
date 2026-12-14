@@ -17,10 +17,11 @@ from src.repository.schedule_repository import ScheduleRepository
 from src.service import loan_figures
 from src.service.application_state_service import ApplicationStateService
 from src.service.audit_service import AuditService
+from src.service.authorization import require_any_role
 from src.service.clock_service import ClockService
 from src.service.delinquency_service import DelinquencyService
 from src.service.loan_query_service import LoanQueryService
-from src.types.enums import ApplicationState, AuditAction, LoanState
+from src.types.enums import ApplicationState, AuditAction, LoanState, Role
 from src.types.errors import InvalidStateTransitionError, NotFoundError, ValidationError
 from src.types.identity import Actor
 from src.types.lending import Allocation, InstalmentAllocation
@@ -137,8 +138,9 @@ class RepaymentService:
         NotFoundError (unknown loan) or InvalidStateTransitionError (loan not ACTIVE); nothing
         is written in any of those cases.
         """
+        require_any_role(actor, Role.OPERATIONS, Role.APPLICANT)
         _validate_amount(amount)
-        loan = self._active_loan(loan_id)
+        loan = self._active_loan(loan_id, actor)
         today = self._clock.today()
         allocation = _allocate(self._slots(loan.id), amount, today)
         repayment = self._store(loan, amount, allocation, actor, today)
@@ -159,9 +161,9 @@ class RepaymentService:
             self._close(loan, actor, today)
         return repayment
 
-    def _active_loan(self, loan_id: str) -> Loan:
+    def _active_loan(self, loan_id: str, actor: Actor) -> Loan:
         loan = self._loans.get(loan_id)
-        if loan is None:
+        if loan is None or (actor.role is Role.APPLICANT and loan.applicant_id != actor.user_id):
             raise NotFoundError("Loan not found")
         if loan.state != LoanState.ACTIVE.value:
             raise InvalidStateTransitionError(

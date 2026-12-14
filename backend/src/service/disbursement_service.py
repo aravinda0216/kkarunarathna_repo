@@ -14,8 +14,9 @@ from src.repository.models.application import Application
 from src.repository.models.loan import Disbursement, Loan
 from src.service.application_state_service import ApplicationStateService
 from src.service.audit_service import AuditService
+from src.service.authorization import require_role
 from src.service.clock_service import ClockService
-from src.types.enums import ApplicationState, AuditAction, FundingSource, LoanState
+from src.types.enums import ApplicationState, AuditAction, FundingSource, LoanState, Role
 from src.types.errors import InvalidStateTransitionError, NotFoundError, ValidationError
 from src.types.identity import Actor
 from src.types.money import Money
@@ -50,6 +51,7 @@ class DisbursementService:
         the approved amount); nothing is written in any of those cases. The repayment
         schedule is never touched (BR-20: it stays anchored on the approval date).
         """
+        require_role(operator, Role.OPERATIONS)
         loan = self._loans.get(loan_id)
         if loan is None:
             raise NotFoundError("Loan not found")
