@@ -4,13 +4,7 @@
  * so templates never map error keys to text. Money is compared as decimal strings, never floats.
  */
 import { Injectable } from '@angular/core';
-import type {
-  AbstractControl,
-  FormGroupDirective,
-  NgForm,
-  ValidationErrors,
-  ValidatorFn,
-} from '@angular/forms';
+import type { AbstractControl, ValidationErrors, ValidatorFn } from '@angular/forms';
 import type { ErrorStateMatcher } from '@angular/material/core';
 import { compareDecimal } from '../../shared/util/decimal-string';
 
@@ -148,10 +142,7 @@ export function firstErrorMessage(errors: ValidationErrors | null): string | nul
  */
 @Injectable()
 export class ShowOnInvalidErrorStateMatcher implements ErrorStateMatcher {
-  isErrorState(
-    control: AbstractControl | null,
-    _form?: FormGroupDirective | NgForm | null,
-  ): boolean {
+  isErrorState(control: AbstractControl | null): boolean {
     return control?.invalid ?? false;
   }
 }

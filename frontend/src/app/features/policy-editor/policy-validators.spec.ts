@@ -130,7 +130,9 @@ describe('policy validators (BR-19 mirror of policy_validation.py)', () => {
     it('compares money as decimals, never as floats or text', () => {
       expect(pair(amounts, '50000.00', '1500000.00').errors).toBeNull();
       expect(pair(amounts, '900000', '1000000').errors).toBeNull();
-      expect(pair(amounts, '100.10', '100.1').errors).toEqual({ amountOrder: POLICY_MESSAGES.amount });
+      expect(pair(amounts, '100.10', '100.1').errors).toEqual({
+        amountOrder: POLICY_MESSAGES.amount,
+      });
     });
 
     it('skips the comparison until both sides parse', () => {
@@ -150,9 +152,9 @@ describe('policy validators (BR-19 mirror of policy_validation.py)', () => {
 
   it('ShowOnInvalidErrorStateMatcher shows errors as soon as a control is invalid', () => {
     const matcher = new ShowOnInvalidErrorStateMatcher();
-    expect(matcher.isErrorState(new FormControl('', requiredText()), null)).toBe(true);
-    expect(matcher.isErrorState(new FormControl('x', requiredText()), null)).toBe(false);
-    expect(matcher.isErrorState(null, null)).toBe(false);
+    expect(matcher.isErrorState(new FormControl('', requiredText()))).toBe(true);
+    expect(matcher.isErrorState(new FormControl('x', requiredText()))).toBe(false);
+    expect(matcher.isErrorState(null)).toBe(false);
   });
 
   it('firstErrorMessage returns the first string message', () => {

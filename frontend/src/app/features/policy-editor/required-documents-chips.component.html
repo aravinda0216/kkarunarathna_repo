@@ -10,16 +10,16 @@
         </button>
       </mat-chip-row>
     }
-    <input
-      #queryInput
-      [id]="inputId()"
-      placeholder="Add a document type"
-      [formControl]="query"
-      [matAutocomplete]="auto"
-      [matChipInputFor]="grid"
-      (matChipInputTokenEnd)="addTyped($event)"
-    />
   </mat-chip-grid>
+  <input
+    #queryInput
+    [id]="inputId()"
+    placeholder="Add a document type"
+    [formControl]="query"
+    [matAutocomplete]="auto"
+    [matChipInputFor]="grid"
+    (matChipInputTokenEnd)="addTyped($event)"
+  />
   <mat-autocomplete #auto="matAutocomplete" (optionSelected)="addSelected($event)">
     @for (type of available(); track type.document_type) {
       <mat-option [value]="type.document_type">{{ type.label }}</mat-option>
@@ -28,6 +28,8 @@
   @if (errorMessage(); as message) {
     <mat-error>{{ message }}</mat-error>
   } @else {
-    <mat-hint>Enter adds the highlighted type. Delete or Backspace removes a focused chip.</mat-hint>
+    <mat-hint
+      >Enter adds the highlighted type. Delete or Backspace removes a focused chip.</mat-hint
+    >
   }
 </mat-form-field>
