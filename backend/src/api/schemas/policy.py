@@ -5,7 +5,7 @@ from typing import Any, Final
 
 from pydantic import BaseModel, ConfigDict
 
-from src.config.masking import redact_text
+from src.config.masking import mask_pii
 from src.types.money import Money, Rate
 from src.types.policy_document import Product, RequiredDocument
 from src.types.policy_validation import PolicyValidationError
@@ -63,14 +63,9 @@ def wire_format_errors(document: Mapping[str, Any]) -> list[PolicyValidationErro
     return errors
 
 
-def redacted(errors: list[PolicyValidationError]) -> list[PolicyValidationError]:
-    """Mask PAN/Aadhaar in client-derived error text (learned rule 1); a 200 body is not
-    covered by the error handlers' redaction."""
-    return [
-        PolicyValidationError(
-            product_code=redact_text(e.product_code) if e.product_code is not None else None,
-            field=redact_text(e.field),
-            message=redact_text(e.message),
-        )
-        for e in errors
-    ]
+def masked_errors(errors: list[PolicyValidationError]) -> list[PolicyValidationError]:
+    """PAN/Aadhaar-masked copies of `errors`, via the same mask_pii the 422 envelope uses.
+
+    A 200 body is not covered by the error handlers, so /validate masks here (learned rule 1).
+    """
+    return [PolicyValidationError.model_validate(mask_pii(e.model_dump())) for e in errors]
