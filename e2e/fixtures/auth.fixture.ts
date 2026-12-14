@@ -50,6 +50,7 @@ export async function withApiSession<T>(
   try {
     return await use(headers);
   } finally {
-    await request.post('/api/v1/auth/sign-out', { headers });
+    const signOut = await request.post('/api/v1/auth/sign-out', { headers });
+    expect.soft(signOut.status(), 'API session sign-out').toBe(204);
   }
 }

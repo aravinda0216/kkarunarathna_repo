@@ -4,6 +4,16 @@ from fastapi import FastAPI
 from fastapi.routing import APIRoute
 
 
+def test_every_api_path_is_a_fastapi_route(app: FastAPI) -> None:
+    """A plain Starlette route or mount under /api/ would bypass the inventory below."""
+    others = [
+        getattr(route, "path", "")
+        for route in app.routes
+        if not isinstance(route, APIRoute) and getattr(route, "path", "").startswith("/api/")
+    ]
+    assert others == []
+
+
 def test_every_api_route_is_listed_with_its_path_and_method(app: FastAPI) -> None:
     routes = {
         (method, route.path)
