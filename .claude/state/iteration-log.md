@@ -178,3 +178,13 @@ Execution note: agent team spawned (one teammate per story); plans pre-approved 
 - **Coverage:** backend 100% line+branch (1450 tests); frontend 99.40% statements (209 tests); e2e 52/52, axe clean
 - **Environment:** heavy machine load (load average up to 30) caused one 17-minute stalled e2e run and some 30s axe timeouts. Three clean reruns passed 52/52.
 - **Security note (not fixed, per instruction):** init.sh:20 binds the backend to 0.0.0.0, matching the deployment.md dev row.
+
+## Group G — micro-DAG
+Stories: E4-S2, E5-S5, E6-S2, E7-S3, E8-S4, E10-S3
+  No same-group Produces/Consumes edges; component map has no same-group file overlap. Routers are auto-discovered (app.py untouched). Read models come from src/types/views (Group D); API-only response wrappers live in each story's own src/api/schemas/<area>.py.
+  E8-S4 is the sole editor of src/api/routers/business_date.py (additive POST /business-date/advance).
+  Phase 1 batch 1 (5 parallel teammates, backend): E5-S5 (applications router) || E6-S2 (documents + underwriting routers) || E7-S3 (loan_service.approve) || E8-S4 (disbursements, repayments, operations routers + business-date advance) || E10-S3 (admin router)
+  Phase 1 batch 2 (1 teammate, UI): E4-S2 (policy editor forms) -> design critic (threshold 7 on every criterion)
+  Phase 3: lead integration - full suite, ruff, mypy, frontend test/lint/tsc, coverage ratchet; commit + push per batch
+  Ownership decisions (carried from group F): routers define service providers locally (src/api/dependencies.py untouched); no edits to existing tests/factories/*.py, tests/conftest.py or tests/api/conftest.py; new helpers go in the story's own test files or new tests/factories/<area>.py.
+  Open spec questions touched: DOCS_PENDING resume_state rule (E6-S2 reject-from-DOCS_PENDING and re-upload restore delegate to existing E6-S1 service behaviour, no new guard); payment_status derivation (not needed by any group G AC).
