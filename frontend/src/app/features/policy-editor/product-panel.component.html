@@ -6,18 +6,29 @@
         <span class="name">{{ entry().form.controls.name.value || entry().code }}</span>
       </span>
       <span class="terms tl-num">
-        <span>{{ entry().form.controls.annual_rate.value }}% p.a.</span>
-        <span class="sep" aria-hidden="true"></span>
-        <span>{{ entry().form.controls.min_amount.value | inrMoney }} – {{ entry().form.controls.max_amount.value | inrMoney }}</span>
-        <span class="sep" aria-hidden="true"></span>
-        <span>{{ entry().form.controls.min_tenure_months.value }}–{{ entry().form.controls.max_tenure_months.value }} months</span>
+        <span class="term">{{ entry().form.controls.annual_rate.value }}% p.a.</span>
+        <span class="term"
+          ><span class="sep" aria-hidden="true"></span
+          >{{ entry().form.controls.min_amount.value | inrMoney }} –
+          {{ entry().form.controls.max_amount.value | inrMoney }}</span
+        >
+        <span class="term"
+          ><span class="sep" aria-hidden="true"></span
+          >{{ entry().form.controls.min_tenure_months.value }}–{{
+            entry().form.controls.max_tenure_months.value
+          }}
+          months</span
+        >
       </span>
       @if (errorCount(); as count) {
         <span class="status status-error">
-          <mat-icon aria-hidden="true">error</mat-icon>{{ count }} {{ count === 1 ? 'error' : 'errors' }}
+          <mat-icon aria-hidden="true">error</mat-icon>{{ count }}
+          {{ count === 1 ? 'error' : 'errors' }}
         </span>
       } @else {
-        <span class="status status-ok"><mat-icon aria-hidden="true">check_circle</mat-icon>No errors</span>
+        <span class="status status-ok"
+          ><mat-icon aria-hidden="true">check_circle</mat-icon>No errors</span
+        >
       }
     </span>
   </mat-expansion-panel-header>
@@ -28,7 +39,11 @@
         <legend class="tl-eyebrow">{{ section.title }}</legend>
         <div class="fields">
           @for (field of section.fields; track field.key) {
-            <mat-form-field appearance="outline" subscriptSizing="dynamic" [class]="'kind-' + field.kind">
+            <mat-form-field
+              appearance="outline"
+              subscriptSizing="dynamic"
+              [class]="'kind-' + field.kind"
+            >
               <mat-label>{{ field.label }}</mat-label>
               @if (field.kind === 'money') {
                 <span matTextPrefix class="affix">₹&nbsp;</span>
@@ -55,10 +70,17 @@
           @if (cutoffs(); as cut) {
             <div class="band" aria-hidden="true">
               @for (zone of zones(cut); track zone.kind) {
-                <span class="zone" [class]="'zone zone-' + zone.kind" [style.flex-grow]="zone.span"></span>
+                <span
+                  class="zone"
+                  [class]="'zone zone-' + zone.kind"
+                  [style.flex-grow]="zone.span"
+                ></span>
               }
             </div>
-            <div class="band-scale tl-num" aria-hidden="true"><span>{{ scoreMin }}</span><span>{{ scoreMax }}</span></div>
+            <div class="band-scale tl-num" aria-hidden="true">
+              <span>{{ scoreMin }}</span
+              ><span>{{ scoreMax }}</span>
+            </div>
             <p class="band-legend tl-num">
               <span class="key key-reject">Reject below {{ cut.reject }}</span>
               <span class="key key-review">Review {{ cut.reject }}–{{ cut.approve - 1 }}</span>

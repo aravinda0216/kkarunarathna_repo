@@ -43,6 +43,7 @@
   align-items: center;
   gap: 6px 20px;
   min-width: 0;
+  margin-right: 12px; // keeps the status pill clear of the expansion chevron
 }
 
 .identity {
@@ -75,6 +76,14 @@
   gap: 2px 10px;
   color: var(--mat-sys-on-surface-variant);
   font: var(--mat-sys-body-medium);
+}
+
+// A separator travels with the term after it, so a wrapped line never ends on a dot.
+.term {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
 }
 
 .sep {
@@ -142,10 +151,13 @@
   }
 }
 
+// align-items: start keeps every outlined box 56 px: with dynamic subscripts a field with a hint
+// makes its row taller, and stretched neighbours would grow their outline to match.
 .fields {
   clear: both;
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  align-items: start;
   gap: 12px 16px;
 }
 

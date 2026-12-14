@@ -107,6 +107,11 @@ test.describe('E4-S2 Policy Editor product forms', () => {
       for (const [label, key] of THRESHOLD_FIELDS) {
         await expect(scope.getByLabel(label, { exact: true })).toHaveValue(String(product[key]));
       }
+      const boxes = scope.locator('mat-form-field:not(.docs-field) .mat-mdc-text-field-wrapper');
+      const heights = await boxes.evaluateAll((els) =>
+        els.map((el) => Math.round(el.getBoundingClientRect().height)),
+      );
+      expect(new Set(heights).size, `uneven field heights ${heights.join(',')}`).toBe(1);
       const chips = scope.locator('mat-chip-row .doc-label');
       await expect(chips).toHaveText(product.required_documents.map((d) => d.label));
     }

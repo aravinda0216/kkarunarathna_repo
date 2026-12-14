@@ -2,7 +2,7 @@
   <mat-label>Required documents</mat-label>
   <mat-chip-grid #grid [formControl]="control()" aria-label="Required documents">
     @for (document of control().value; track document.document_type) {
-      <mat-chip-row [value]="document" (removed)="remove(document)">
+      <mat-chip-row [value]="document" [attr.title]="document.label" (removed)="remove(document)">
         <span class="doc-code" aria-hidden="true">{{ $index + 1 }}</span>
         <span class="doc-label">{{ document.label }}</span>
         <button matChipRemove type="button" [attr.aria-label]="'Remove ' + document.label">
