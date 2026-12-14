@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session
 from src.repository.application_repository import ApplicationRepository
 from src.repository.decision_repository import DecisionRepository
 from src.repository.models.application import Application
-from src.service.application_service import ApplicationService
+from src.service.application_service import ApplicationService, _identity
 from src.types.enums import ApplicationState, AuditAction, DecisionOutcome
 from src.types.errors import PolicyViolationError, ValidationError
 from src.types.money import Money
@@ -191,3 +191,10 @@ def test_staff_view_of_a_fresh_submission_has_score_and_flags(
     staff = ApplicationQueryService(session).get(created.id, UNDERWRITER)
     assert staff.score == 810
     assert staff.bureau_flags is not None
+
+
+def test_internal_identity_repr_shows_only_masked_identifiers() -> None:
+    rendered = repr(_identity(command(pan="trlpa0002k", aadhaar="8000-0000-0101")))
+    assert "TRLPA0002K" not in rendered.upper()
+    assert "800000000101" not in rendered.replace("-", "").replace(" ", "")
+    assert "XXXXX0002X" in rendered

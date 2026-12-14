@@ -58,6 +58,9 @@ class _Identity(NamedTuple):
     pan_sha256: str
     pan: str
 
+    def __repr__(self) -> str:
+        return f"_Identity(pan_masked={self.pan_masked!r}, aadhaar_masked={self.aadhaar_masked!r})"
+
 
 def _age_on(born: date, today: date) -> int:
     had_birthday = (today.month, today.day) >= (born.month, born.day)
@@ -66,10 +69,10 @@ def _age_on(born: date, today: date) -> int:
 
 def _identity(command: SubmitApplicationCommand) -> _Identity:
     """Masked identifiers and the PAN hash; malformed values never echo the input."""
-    pan = command.pan.strip().upper()
+    pan = command.pan.get_secret_value().strip().upper()
     try:
         pan_masked = mask_pan(pan)
-        aadhaar_masked = mask_aadhaar(command.aadhaar)
+        aadhaar_masked = mask_aadhaar(command.aadhaar.get_secret_value())
     except ValueError as error:
         raise ValidationError(
             "PAN or Aadhaar is malformed",

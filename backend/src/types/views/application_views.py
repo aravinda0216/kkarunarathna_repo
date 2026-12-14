@@ -6,6 +6,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.types.enums import ApplicationState, DecisionOutcome, DocumentStatus, Role
+from src.types.identifiers import SensitiveId
 from src.types.money import Money, Rate
 from src.types.underwriting import BureauFlags
 
@@ -40,15 +41,15 @@ class TimelineEntry(BaseModel):
 class SubmitApplicationCommand(BaseModel):
     """Validated intake input (api-contracts EP-15 body). PAN and Aadhaar are never stored raw."""
 
-    model_config = ConfigDict(frozen=True)
+    model_config = ConfigDict(frozen=True, hide_input_in_errors=True)
 
     product_code: str
     amount: Money
     tenure_months: int = Field(ge=1, le=600)
     declared_monthly_income: Money
     date_of_birth: date
-    pan: str
-    aadhaar: str
+    pan: SensitiveId
+    aadhaar: SensitiveId
 
     def __repr__(self) -> str:
         return f"SubmitApplicationCommand(product_code={self.product_code!r})"

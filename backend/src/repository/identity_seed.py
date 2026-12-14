@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session
 
 from src.repository.models.identity import ApplicantProfile, User
 from src.types.enums import Role
+from src.types.identifiers import StrictAadhaar, StrictPan
 from src.types.money import Money
 
 
@@ -21,18 +22,18 @@ class UserSeed(BaseModel):
 
 
 class ApplicantProfileSeed(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
+    model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
 
     user_id: str = Field(min_length=1)
     full_name: str = Field(min_length=1)
     date_of_birth: date
-    pan: str = Field(pattern=r"^[A-Z]{5}[0-9]{4}[A-Z]$")
-    aadhaar: str = Field(pattern=r"^\d{12}$")
+    pan: StrictPan
+    aadhaar: StrictAadhaar
     declared_monthly_income: Money = Field(gt=0)
 
 
 class IdentitySeed(BaseModel):
-    model_config = ConfigDict(extra="forbid", frozen=True)
+    model_config = ConfigDict(extra="forbid", frozen=True, hide_input_in_errors=True)
 
     users: list[UserSeed]
     applicant_profiles: list[ApplicantProfileSeed]
@@ -55,8 +56,8 @@ def seed_identity(session: Session, seed: IdentitySeed, created_at: datetime) ->
             user_id=p.user_id,
             full_name=p.full_name,
             date_of_birth=p.date_of_birth,
-            pan=p.pan,
-            aadhaar=p.aadhaar,
+            pan=p.pan.get_secret_value(),
+            aadhaar=p.aadhaar.get_secret_value(),
             declared_monthly_income=p.declared_monthly_income,
         )
         for p in seed.applicant_profiles
