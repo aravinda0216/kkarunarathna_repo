@@ -233,5 +233,57 @@
       "Originality 6 -> 7: there is now a custom toolbar (gradient, copper rule, boxed mark, two-weight wordmark, outlined tabular date chip), a custom split sign-in with role stripes, squared avatars and chips, custom non-Material tabs, and copper eyebrows and rules. It is held at 7, not 8, because the type is still Roboto, the shell pages are the common 'title + accent rule + dashed empty card' pattern, and the ledger texture is a faint graph-paper grid that is barely visible.",
       "Verified: axe wcag2a/aa reports 0 violations on all 24 scanned states at 320/360/1280. No horizontal overflow. Roboto 400/500/700 is loaded. Radio keyboard focus shows a 3px #c25e00 ring with a copper fill. The Sign in button focus ring is 3px #c25e00 with a 2px offset, and the Sign out ring is 3px #ffd08a. Role routing, sign-out, and the guard redirect to /sign-in work at every width. The grey admin-tab hover from v4 is resolved."
     ]
+  },
+  {
+    "group": "G",
+    "story_id": "E4-S2",
+    "page": "/policy",
+    "iteration": 1,
+    "timestamp": "2026-12-14T14:35:30Z",
+    "scored_by": "evaluator acting as design-critic (procedure in .claude/agents/design-critic.md; no sub-agent tool available in this session)",
+    "viewports": [
+      360,
+      1280
+    ],
+    "scores": {
+      "design_quality": 7,
+      "originality": 8,
+      "craft": 6,
+      "functionality": 8
+    },
+    "weights": {
+      "design_quality": 1.5,
+      "originality": 1.5,
+      "craft": 0.75,
+      "functionality": 0.75
+    },
+    "weighted": 7.33,
+    "threshold": 7,
+    "threshold_source": "project-manifest.json design_score_threshold; contract D-G01 requires >= 7 on every criterion",
+    "per_criterion_minimum": 7,
+    "verdict": "FAIL",
+    "failing_criteria": [
+      "craft"
+    ],
+    "calibration_profile_result": {
+      "weights": {
+        "design_quality": 0.75,
+        "originality": 0.5,
+        "craft": 0.5,
+        "functionality": 1.5
+      },
+      "weighted": 7.46,
+      "threshold": 6,
+      "per_criterion_minimum": 4,
+      "verdict": "PASS"
+    },
+    "screenshots_dir": "specs/reviews/design/group-G/",
+    "critique": [
+      "Craft 6 (BLOCKER for D-G01): at 1280 px the threshold grid is not aligned. Measured .mat-mdc-text-field-wrapper heights: Product name 56, Auto-approve score 56, Minimum age 92, Annual interest rate 76. The matTextSuffix (<span matTextSuffix class=\"affix\"> in product-panel.component.html:44) is laid out as a tall block, so every suffixed field (min/max age, min/max tenure, annual rate) is taller than its neighbours, with empty space under the value. The '% p.a.' suffix wraps to two lines (48 x 38 px). Fix: keep the suffix on one line (white-space: nowrap) and let it size to content without stretching the infix, so all fields in a row share the 56 px M3 height. At 360 px the heights are consistent, so the defect is in the desktop grid column width / affix styling.",
+      "Design quality 7: the success colour is off-brand and off-mockup. --tl-success resolves to var(--mat-sys-tertiary) from mat.$blue-palette = rgb(52,61,255) #343dff, used on the 'No errors' pills, the publish-bar check icon and left rule, and the score band's approve zone. Mockup E4-S2.html defines --success:#1d6a39 and --success-container:#dff1e5 (green), which fits the navy/amber Ledger palette. Electric blue next to the #1f4b7a navy reads as a second, competing primary, and blue for 'approve' is a weak semantic. Fix: map --tl-success (or a page-level token) to the mockup green. This is a theme-level token, so check other screens that use it.",
+      "Minor: in the panel header, the 'No errors' / '3 errors' pill sits flush against the expand chevron (no gap) at 1280.",
+      "Originality 8: distinctive Ledger treatment. Navy ledger-lined hero with the active-version card (v1 in amber, published/by/products), product-code tags, one-line product summaries in the panel headers, numbered document chips, Indian-format 'Shown as' helpers under money fields, and a 300-900 score band with reject/review/approve zones and a legend.",
+      "Functionality 8: errors are inline and field-level with the exact AC wording. The sticky publish bar counts errors ('3 fields need attention. Publish is disabled until every error is fixed.') and Publish is disabled. Each panel header shows its own error count. No horizontal overflow at 360 or 1280. When scrolled to the end, the sticky bar does not hide content (bar top 705 > last panel bottom 689 at 1280x800). Long chip labels ellipsize at 360. P-G01 keyboard and axe checks pass."
+    ]
   }
 ]

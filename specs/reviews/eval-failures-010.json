@@ -1,0 +1,28 @@
+{
+  "group": "G",
+  "evaluated_at": "2026-12-14T14:35:30Z",
+  "iteration": 2,
+  "verdict": "FAIL",
+  "failures": [
+    {
+      "failure": {
+        "layer": "design",
+        "gate": "evaluator",
+        "check": "D-G01 design critic: every criterion >= 7 (/policy collapsed, expanded, error state at 360 and 1280)",
+        "actual": {
+          "status": null,
+          "body": "design_quality 7, originality 8, craft 6, functionality 8 (weighted 7.33 manifest weights; 7.46 calibration-profile weights). craft < 7."
+        },
+        "stack_trace": "Measured at 1280x800 (specs/reviews/design/group-G/E4-S2-expanded-1280.png): text-field wrapper heights Product name 56px, Minimum age 92px, Annual interest rate 76px, Auto-approve score 56px; '% p.a.' suffix 48px tall x 38px wide (wraps). Success colour rgb(52,61,255) on mat-icon and .zone-approve via --tl-success: var(--mat-sys-tertiary) (frontend/src/theme/_truelend-theme.scss:67, tertiary = mat.$blue-palette at line 37); mockup specs/design/mockups/E4-S2.html:28 --success:#1d6a39.",
+        "error_type": "assertion_error",
+        "files_likely_involved": [
+          "frontend/src/app/features/policy-editor/product-panel.component.html:44",
+          "frontend/src/app/features/policy-editor/product-panel.component.scss",
+          "frontend/src/app/features/policy-editor/policy-editor.page.scss:109",
+          "frontend/src/theme/_truelend-theme.scss:67"
+        ],
+        "prior_attempts": []
+      }
+    }
+  ]
+}
