@@ -1,0 +1,95 @@
+// Ledger timeline: a ruled vertical line with a dot per state (check, copper ring, hollow).
+
+.timeline {
+  position: relative;
+  display: grid;
+  gap: 0;
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  position: relative;
+  display: flex;
+  gap: 14px;
+  padding-bottom: 18px;
+
+  &:last-child {
+    padding-bottom: 0;
+  }
+
+  // The rule joining one dot to the next.
+  &:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    top: 28px;
+    bottom: 0;
+    left: 13px;
+    width: 2px;
+    background: var(--mat-sys-outline-variant);
+  }
+
+  &.done:not(:last-child)::before {
+    background: var(--tl-success);
+  }
+}
+
+.dot {
+  z-index: 1;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+  border: 2px solid var(--mat-sys-outline);
+  border-radius: 50%;
+  background: var(--mat-sys-surface);
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.done .dot {
+  border-color: var(--tl-success);
+  background: var(--tl-success);
+  color: var(--tl-on-dark);
+}
+
+.current .dot {
+  border-color: var(--tl-accent);
+  background: var(--tl-accent);
+  color: var(--tl-on-dark);
+  box-shadow: 0 0 0 4px var(--tl-accent-soft);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding-top: 3px;
+}
+
+.label {
+  color: var(--tl-ink);
+  font-weight: 600;
+}
+
+.todo .label {
+  color: var(--mat-sys-on-surface-variant);
+  font-weight: 500;
+}
+
+.when {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.8125rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

@@ -1,0 +1,123 @@
+<div class="layout">
+  <section class="card" aria-labelledby="form-heading">
+    <p class="tl-eyebrow">Your details</p>
+    <h2 id="form-heading" class="title">{{ product().product_name }}</h2>
+    <p class="terms tl-num">
+      {{ product().annual_rate }}% p.a. &middot; {{ product().min_amount | inrMoney }} -
+      {{ product().max_amount | inrMoney }} &middot; {{ product().min_tenure_months }} -
+      {{ product().max_tenure_months }} months
+    </p>
+
+    @if (problem(); as current) {
+      @if (current.kind === 'violation') {
+        <div class="violation" role="alert" tabindex="-1" data-violation>
+          <mat-icon class="violation-icon" aria-hidden="true">error_outline</mat-icon>
+          <div class="violation-body">
+            <strong class="violation-title">We can't accept this application</strong>
+            <ul class="violation-messages">
+              @for (text of current.messages; track $index) {
+                <li>{{ text }}</li>
+              }
+            </ul>
+            <p class="violation-note">
+              Your details have been kept. No application was created. You can change your details or
+              choose another product.
+            </p>
+          </div>
+        </div>
+      } @else {
+        <tl-error-alert title="Could not submit your application" [message]="current.message" />
+      }
+    }
+
+    <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <div class="field">
+        <mat-form-field appearance="outline">
+          <mat-label>Loan amount</mat-label>
+          <span matTextPrefix aria-hidden="true">&#8377;&nbsp;</span>
+          <input matInput id="amount" formControlName="amount" inputmode="decimal" autocomplete="off" [attr.aria-describedby]="amountNote() ? 'amount-warning' : null" />
+          <mat-hint>Between {{ product().min_amount | inrMoney }} and {{ product().max_amount | inrMoney }}</mat-hint>
+          <mat-error>{{ message('amount') }}</mat-error>
+        </mat-form-field>
+        @if (amountNote(); as note) {
+          <p class="warning" id="amount-warning">
+            <mat-icon aria-hidden="true">warning</mat-icon><span>{{ note }}</span>
+          </p>
+        }
+      </div>
+
+      <div class="field">
+        <mat-form-field appearance="outline">
+          <mat-label>Tenure (months)</mat-label>
+          <input matInput id="tenure_months" formControlName="tenure_months" inputmode="numeric" autocomplete="off" [attr.aria-describedby]="tenureNote() ? 'tenure-warning' : null" />
+          <mat-hint>Between {{ product().min_tenure_months }} and {{ product().max_tenure_months }} months</mat-hint>
+          <mat-error>{{ message('tenure_months') }}</mat-error>
+        </mat-form-field>
+        @if (tenureNote(); as note) {
+          <p class="warning" id="tenure-warning">
+            <mat-icon aria-hidden="true">warning</mat-icon><span>{{ note }}</span>
+          </p>
+        }
+      </div>
+
+      <div class="field">
+        <mat-form-field appearance="outline">
+          <mat-label>Monthly income (take-home)</mat-label>
+          <span matTextPrefix aria-hidden="true">&#8377;&nbsp;</span>
+          <input matInput id="declared_monthly_income" formControlName="declared_monthly_income" inputmode="decimal" autocomplete="off" />
+          <mat-hint>Before deductions for existing EMIs</mat-hint>
+          <mat-error>{{ message('declared_monthly_income') }}</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="field">
+        <mat-form-field appearance="outline">
+          <mat-label>Date of birth</mat-label>
+          <input matInput id="date_of_birth" formControlName="date_of_birth" type="date" />
+          <mat-error>{{ message('date_of_birth') }}</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="field">
+        <mat-form-field appearance="outline">
+          <mat-label>PAN</mat-label>
+          <input matInput id="pan" class="upper" formControlName="pan" maxlength="10" autocomplete="off" />
+          <mat-hint>10 characters, e.g. ABCDE1234F. Shown masked after submission.</mat-hint>
+          <mat-error>{{ message('pan') }}</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="field">
+        <mat-form-field appearance="outline">
+          <mat-label>Aadhaar number</mat-label>
+          <input matInput id="aadhaar" formControlName="aadhaar" inputmode="numeric" maxlength="14" autocomplete="off" />
+          <mat-hint>12 digits. Shown masked after submission.</mat-hint>
+          <mat-error>{{ message('aadhaar') }}</mat-error>
+        </mat-form-field>
+      </div>
+
+      <div class="actions">
+        <button mat-stroked-button type="button" class="back" (click)="back.emit()">All products</button>
+        <button mat-flat-button type="submit" class="submit" [disabled]="submitting()">
+          {{ submitting() ? 'Submitting...' : 'Submit application' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card checklist-card" aria-labelledby="checklist-heading">
+    <p class="tl-eyebrow">Checklist</p>
+    <h2 id="checklist-heading" class="title small">Documents you will need</h2>
+    <p class="note">
+      From the {{ product().product_name }} checklist in policy. You upload these after submitting.
+    </p>
+    <ul class="checklist">
+      @for (document of product().required_documents; track document.document_type) {
+        <li>
+          <mat-icon aria-hidden="true">description</mat-icon>
+          <span>{{ document.label }}</span>
+        </li>
+      }
+    </ul>
+  </section>
+</div>

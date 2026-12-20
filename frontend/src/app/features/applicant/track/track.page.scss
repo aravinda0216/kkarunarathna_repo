@@ -1,0 +1,103 @@
+// Ledger Track screen: navy masthead, application ledger on the left, detail sheets on the right.
+
+.track {
+  display: grid;
+  gap: 20px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) minmax(0, 2.4fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.app-list {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.app-button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 12px 14px 12px 13px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-left: 4px solid var(--tl-navy);
+  border-radius: var(--tl-radius-md);
+  background: var(--mat-sys-surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease,
+    background-color 120ms ease;
+
+  &:hover {
+    border-color: var(--mat-sys-outline);
+    border-left-color: var(--tl-navy);
+    box-shadow: var(--tl-shadow-1);
+  }
+
+  &[aria-current='true'] {
+    border-color: var(--tl-accent);
+    border-left-color: var(--tl-accent);
+    background: var(--tl-accent-soft);
+    box-shadow: inset 0 0 0 1px var(--tl-accent);
+  }
+
+  tl-status-chip {
+    grid-column: 1 / -1;
+    justify-self: start;
+    margin-top: 4px;
+  }
+}
+
+.product {
+  color: var(--tl-ink);
+  font-weight: 700;
+}
+
+.amount {
+  color: var(--tl-ink);
+  font-weight: 500;
+  text-align: right;
+}
+
+.submitted {
+  grid-column: 1 / -1;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.8125rem;
+}
+
+.detail {
+  min-width: 0;
+}
+
+.loading {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.retry {
+  justify-self: start;
+}
+
+.empty-action {
+  margin-top: 16px;
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
