@@ -371,8 +371,8 @@
     "group": "A",
     "description": "inrMoney pipe applies Indian digit grouping and 2 decimals.",
     "steps": [
-      "Transform '1500000.00' with inrMoney and assert '₹15,00,000.00'",
-      "Transform '999.5' with inrMoney and assert '₹999.50'"
+      "Transform '1500000.00' with inrMoney and assert '\u20b915,00,000.00'",
+      "Transform '999.5' with inrMoney and assert '\u20b9999.50'"
     ],
     "passes": true,
     "last_evaluated": "2026-12-12T15:04:57Z",
@@ -1196,10 +1196,10 @@
       "Assert 'Version 1' is shown and 3 product panels exist",
       "Expand PERSONAL and assert the min monthly income input value is 25000.00"
     ],
-    "passes": false,
-    "last_evaluated": "2026-12-14T14:35:30Z",
-    "failure_reason": "D-G01 design FAIL: craft 6 < 7 (every criterion must be >= 7). At 1280 px the policy form grid is uneven: fields with a matTextSuffix render 92 px (years/months) and 76 px (% p.a.) tall against 56 px for plain fields in the same row, and the '% p.a.' suffix wraps onto two lines (48 px tall, 38 px wide). Success states (No errors pills, publish-bar icon, approve band) render #343dff via --tl-success -> mat-sys-tertiary (blue palette), where mockup E4-S2.html specifies success #1d6a39 / #dff1e5. Every other group G check passes, including P-G01 (E4-S2.spec.ts, 5/5 at 1280).",
-    "failure_layer": "design"
+    "passes": true,
+    "last_evaluated": "2026-12-20T19:28:26Z",
+    "failure_reason": null,
+    "failure_layer": null
   },
   {
     "id": "F080",
@@ -1211,10 +1211,10 @@
       "Set PERSONAL min age to 60 and max age to 21",
       "Assert the inline error text is visible next to the age fields and the Publish button is disabled"
     ],
-    "passes": false,
-    "last_evaluated": "2026-12-14T14:35:30Z",
-    "failure_reason": "D-G01 design FAIL: craft 6 < 7 (every criterion must be >= 7). At 1280 px the policy form grid is uneven: fields with a matTextSuffix render 92 px (years/months) and 76 px (% p.a.) tall against 56 px for plain fields in the same row, and the '% p.a.' suffix wraps onto two lines (48 px tall, 38 px wide). Success states (No errors pills, publish-bar icon, approve band) render #343dff via --tl-success -> mat-sys-tertiary (blue palette), where mockup E4-S2.html specifies success #1d6a39 / #dff1e5. Every other group G check passes, including P-G01 (E4-S2.spec.ts, 5/5 at 1280).",
-    "failure_layer": "design"
+    "passes": true,
+    "last_evaluated": "2026-12-20T19:28:26Z",
+    "failure_reason": null,
+    "failure_layer": null
   },
   {
     "id": "F081",
@@ -1227,10 +1227,10 @@
       "Set auto-approve score to 950 and assert an out-of-range error",
       "Set annual rate to 0 and assert a rate error"
     ],
-    "passes": false,
-    "last_evaluated": "2026-12-14T14:35:30Z",
-    "failure_reason": "D-G01 design FAIL: craft 6 < 7 (every criterion must be >= 7). At 1280 px the policy form grid is uneven: fields with a matTextSuffix render 92 px (years/months) and 76 px (% p.a.) tall against 56 px for plain fields in the same row, and the '% p.a.' suffix wraps onto two lines (48 px tall, 38 px wide). Success states (No errors pills, publish-bar icon, approve band) render #343dff via --tl-success -> mat-sys-tertiary (blue palette), where mockup E4-S2.html specifies success #1d6a39 / #dff1e5. Every other group G check passes, including P-G01 (E4-S2.spec.ts, 5/5 at 1280).",
-    "failure_layer": "design"
+    "passes": true,
+    "last_evaluated": "2026-12-20T19:28:26Z",
+    "failure_reason": null,
+    "failure_layer": null
   },
   {
     "id": "F082",
@@ -1242,10 +1242,10 @@
       "Add 'Form 16' to PERSONAL documents and assert a new chip appears",
       "Remove all VEHICLE documents and assert the at-least-one error is shown"
     ],
-    "passes": false,
-    "last_evaluated": "2026-12-14T14:35:30Z",
-    "failure_reason": "D-G01 design FAIL: craft 6 < 7 (every criterion must be >= 7). At 1280 px the policy form grid is uneven: fields with a matTextSuffix render 92 px (years/months) and 76 px (% p.a.) tall against 56 px for plain fields in the same row, and the '% p.a.' suffix wraps onto two lines (48 px tall, 38 px wide). Success states (No errors pills, publish-bar icon, approve band) render #343dff via --tl-success -> mat-sys-tertiary (blue palette), where mockup E4-S2.html specifies success #1d6a39 / #dff1e5. Every other group G check passes, including P-G01 (E4-S2.spec.ts, 5/5 at 1280).",
-    "failure_layer": "design"
+    "passes": true,
+    "last_evaluated": "2026-12-20T19:28:26Z",
+    "failure_reason": null,
+    "failure_layer": null
   },
   {
     "id": "F083",
@@ -1257,10 +1257,10 @@
       "Tab through the PERSONAL panel and assert focus reaches every input in order",
       "Run axe-core at 1280 px and assert zero serious or critical violations"
     ],
-    "passes": false,
-    "last_evaluated": "2026-12-14T14:35:30Z",
-    "failure_reason": "D-G01 design FAIL: craft 6 < 7 (every criterion must be >= 7). At 1280 px the policy form grid is uneven: fields with a matTextSuffix render 92 px (years/months) and 76 px (% p.a.) tall against 56 px for plain fields in the same row, and the '% p.a.' suffix wraps onto two lines (48 px tall, 38 px wide). Success states (No errors pills, publish-bar icon, approve band) render #343dff via --tl-success -> mat-sys-tertiary (blue palette), where mockup E4-S2.html specifies success #1d6a39 / #dff1e5. Every other group G check passes, including P-G01 (E4-S2.spec.ts, 5/5 at 1280).",
-    "failure_layer": "design"
+    "passes": true,
+    "last_evaluated": "2026-12-20T19:28:26Z",
+    "failure_reason": null,
+    "failure_layer": null
   },
   {
     "id": "F084",
@@ -2034,7 +2034,7 @@
     "description": "Apply screen renders a card per catalogue product with formatted terms.",
     "steps": [
       "Sign in as an applicant and open /apply",
-      "Assert 3 product cards and the PERSONAL card shows '13.50%' and '₹50,000.00 - ₹15,00,000.00'"
+      "Assert 3 product cards and the PERSONAL card shows '13.50%' and '\u20b950,000.00 - \u20b915,00,000.00'"
     ],
     "passes": false,
     "last_evaluated": null,
@@ -2049,7 +2049,7 @@
     "description": "Product form shows the checklist and warns (non-blocking) on out-of-range amount/tenure.",
     "steps": [
       "Select VEHICLE and assert its 4 required documents are listed",
-      "Enter amount 50000 (below ₹1,00,000) and assert an inline amount warning while Submit stays enabled",
+      "Enter amount 50000 (below \u20b91,00,000) and assert an inline amount warning while Submit stays enabled",
       "Submit and assert the decision is AUTO_REJECT with reason R-AMT-01"
     ],
     "passes": false,
@@ -2823,7 +2823,7 @@
     "description": "Disbursement screen lists approved loans with formatted amounts.",
     "steps": [
       "Sign in as Operations and open /operations/disbursements",
-      "Assert each row shows applicant, product, an amount like '₹1,00,000.00' and the approval date"
+      "Assert each row shows applicant, product, an amount like '\u20b91,00,000.00' and the approval date"
     ],
     "passes": false,
     "last_evaluated": null,
@@ -2959,7 +2959,7 @@
     "description": "Schedule table lists all instalments with formatted money and status.",
     "steps": [
       "Open the schedule for a 12-month loan",
-      "Assert 12 rows, money like '₹8,884.88', and a status column"
+      "Assert 12 rows, money like '\u20b98,884.88', and a status column"
     ],
     "passes": false,
     "last_evaluated": null,
@@ -3264,7 +3264,7 @@
     "description": "Portfolio tab shows product and bucket totals plus total overdue.",
     "steps": [
       "Open the Portfolio tab",
-      "Assert one row per product, five bucket rows including NPA, and a total overdue value in ₹ format"
+      "Assert one row per product, five bucket rows including NPA, and a total overdue value in \u20b9 format"
     ],
     "passes": false,
     "last_evaluated": null,

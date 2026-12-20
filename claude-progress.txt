@@ -128,3 +128,15 @@ coverage: backend 100% (1450 tests), frontend 99.40%
 learned_rules: 3
 blocked_stories: none
 next_action: Resume group G: evaluator finalises group-G.json (it was fixing the portfolio-sum probe to read through the ORM and making schema validation unconditional), then implement batches with checkpoint commit+push. Before finalising group-G.json: its embedded API-G01..G04 and T-G07 probes are OLDER than the scratch versions in /tmp/claude-501/s/186093584061/scratchpad/g/ (scratch is not durable; if it is gone, regenerate). Reconcile them: T-G07 body is headed/prints 'T-G08' and lacks the #VALIDATOR# splice; s_g01+validator.py need SCHEMA_PATH=specs/design/api-contracts.schema.json; S-G01 schema names must match (ApplicationPage, LoanPage, AuditEntryPage); anchor validator regexes and reject float for number. Security review of the probes: no BLOCK. Open spec questions: DOCS_PENDING resume_state rule; payment_status derivation (needed before group H).
+
+=== Session 9 ===
+date: 2026-12-20
+mode: full
+groups_completed: [A, B, C, D, E, F, G]
+groups_remaining: [H, I, J]
+current_group: none (G complete)
+sprint_contract: sprint-contracts/group-G.json
+features_passing: 170 / 240
+coverage: backend 100% (2020 tests), frontend 99.68%
+blocked_stories: none
+next_action: Start group H. Open spec questions: payment_status derivation (needed before group H); DOCS_PENDING resume_state rule.

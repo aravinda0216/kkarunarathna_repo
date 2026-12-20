@@ -285,5 +285,30 @@
       "Originality 8: distinctive Ledger treatment. Navy ledger-lined hero with the active-version card (v1 in amber, published/by/products), product-code tags, one-line product summaries in the panel headers, numbered document chips, Indian-format 'Shown as' helpers under money fields, and a 300-900 score band with reject/review/approve zones and a legend.",
       "Functionality 8: errors are inline and field-level with the exact AC wording. The sticky publish bar counts errors ('3 fields need attention. Publish is disabled until every error is fixed.') and Publish is disabled. Each panel header shows its own error count. No horizontal overflow at 360 or 1280. When scrolled to the end, the sticky bar does not hide content (bar top 705 > last panel bottom 689 at 1280x800). Long chip labels ellipsize at 360. P-G01 keyboard and axe checks pass."
     ]
+  },
+  {
+    "group": "G",
+    "story_id": "E4-S2",
+    "page": "/policy",
+    "iteration": 3,
+    "timestamp": "2026-12-20T00:00:00Z",
+    "viewports": [
+      1280,
+      360
+    ],
+    "scores": {
+      "design_quality": 8,
+      "originality": 8,
+      "craft": 8,
+      "functionality": 8
+    },
+    "threshold": 7,
+    "per_criterion_minimum": 7,
+    "verdict": "PASS",
+    "failing_criteria": [],
+    "screenshots_dir": "specs/reviews/design/group-G/",
+    "critique": [
+      "Design-critic re-score (specs/reviews/design/group-G/design-critic.md) accepted. Evaluator re-measured at HEAD: all 10 threshold-field wrappers 56 px at 1280 and 360, no horizontal overflow."
+    ]
   }
 ]
