@@ -1,0 +1,53 @@
+{
+ "group": "I",
+ "stories": [
+  "E4-S3",
+  "E7-S5",
+  "E9-S2",
+  "E9-S3",
+  "E11-S2",
+  "E11-S3"
+ ],
+ "features": [],
+ "status": "proposed",
+ "proposed_by": "generator",
+ "proposed_at": "2026-12-20",
+ "notes": [
+  "UI specs: e2e/tests/stories/E4-S3,E7-S5,E9-S2,E9-S3 (backend :8000 SEED_DEMO_DATA=true, frontend :4200; restart backend between runs).",
+  "E11-S2: bash scripts/ci/test_init_sh.sh (spare ports) with ports free; E11-S3 tests under backend/tests/architecture, security, performance, integration.",
+  "Generator-run (not a verdict): backend 2234 passed 1 xfailed 100% cov, ruff/mypy clean; frontend 577 passed, lint+tsc clean; 28 Playwright passed (18 skipped by design).",
+  "Known debt: strict xfail test_real_tree_has_no_oversized_file_or_function: disbursement_service.disburse is 58 lines (>50, NFR-13).",
+  "Design critic still to run for E4-S3, E7-S5, E9-S2, E9-S3 (>=7 each criterion)."
+ ],
+ "test_checks": [
+  {
+   "id": "T-I01",
+   "command": "cd backend && uv run --frozen pytest -q --cov=src -p no:cacheprovider && uv run ruff check . && uv run mypy src/",
+   "expect": "all pass"
+  },
+  {
+   "id": "T-I02",
+   "command": "cd frontend && npx ng test --watch=false && npm run lint && npx tsc --noEmit -p tsconfig.app.json",
+   "expect": "all pass"
+  },
+  {
+   "id": "T-I03",
+   "command": "bash scripts/ci/test_init_sh.sh",
+   "expect": "all PASS, ports 8000/4200 free beforehand"
+  }
+ ],
+ "playwright_checks": [
+  {
+   "id": "P-I01",
+   "command": "cd e2e && npx --no-install playwright test tests/stories/E4-S3.spec.ts tests/stories/E7-S5.spec.ts tests/stories/E9-S2.spec.ts tests/stories/E9-S3.spec.ts --reporter=line",
+   "expect": "all pass"
+  }
+ ],
+ "design_checks": [
+  {
+   "id": "D-I01..04",
+   "criterion": "E4-S3, E7-S5, E9-S2, E9-S3 honour their mockups and the Ledger language",
+   "expect": "every criterion >= 7"
+  }
+ ]
+}
