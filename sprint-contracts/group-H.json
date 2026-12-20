@@ -1,0 +1,223 @@
+{
+ "group": "H",
+ "stories": [
+  "E4-S4",
+  "E6-S3",
+  "E6-S4",
+  "E7-S4",
+  "E9-S1",
+  "E10-S4",
+  "E10-S5",
+  "E11-S1"
+ ],
+ "features": [
+  "F088",
+  "F089",
+  "F090",
+  "F091",
+  "F092",
+  "F134",
+  "F135",
+  "F136",
+  "F137",
+  "F138",
+  "F139",
+  "F140",
+  "F141",
+  "F142",
+  "F143",
+  "F157",
+  "F158",
+  "F159",
+  "F160",
+  "F161",
+  "F186",
+  "F187",
+  "F188",
+  "F189",
+  "F211",
+  "F212",
+  "F213",
+  "F214",
+  "F215",
+  "F216",
+  "F217",
+  "F218",
+  "F219",
+  "F220",
+  "F221",
+  "F222",
+  "F223",
+  "F224"
+ ],
+ "status": "proposed",
+ "proposed_by": "generator",
+ "proposed_at": "2026-12-20",
+ "learned_rules": "# Learned Rules\n<!-- Monotonic \u2014 rules are NEVER deleted. Only add new rules. -->\n<!-- Format: Each rule includes Impact, Pattern, Mistake description, Anti-Pattern code, Better Approach code, Rule, and Applied-in fields. See .claude/skills/auto/SKILL.md SECTION 12 for full format. -->\n\n## Rule 1: Redaction and sanitisation must be default-deny and scan what the serializer actually emits\n\n- **Source:** Group B, Story E1-S2, Iterations 2-4 plus follow-up hardening\n- **Impact:** 2 failed evaluator runs, 2 self-heal attempts and 1 follow-up fix; PAN/Aadhaar reached logs in clear (compliance-critical), and log calls crashed or dropped records\n- **Pattern:** Masking code that allowlists \"safe\" types or scans a different text form than the one written out (str() vs repr()/json rendering, values but not keys, one separator format only)\n\n### Mistake\nmask_pii returned unhandled types unchanged, then explicitly passed floats through as \"safe\". The JSON formatter stringified those values (default=str) after redaction ran, so set/bytes/object/int/float values and dict keys leaked. Later, an int subclass with a misleading __str__ leaked because json emits int.__repr__, not __str__. Cyclic containers and keys whose str() raised made the log call itself raise.\n\n### Anti-Pattern (Avoid This)\n```python\ndef mask_pii(value):\n    if isinstance(value, str):\n        return redact_text(value)\n    if value is None or isinstance(value, bool | float):  # \"safe\" allowlist\n        return value\n    return value  # unknown types pass through, formatter str()s them later\n\njson.dumps(payload, default=str)  # renders text that was never scanned\n```\n\n### Better Approach\n```python\ndef mask_pii(value, _seen=frozenset()):\n    if value is None or isinstance(value, bool):\n        return value                                   # only truly PII-free types\n    if isinstance(value, str):\n        return redact_text(value)\n    if isinstance(value, dict | list | tuple | set | frozenset):\n        if id(value) in _seen:\n            return \"<recursive>\"                       # never raise from a log filter\n        ...  # recurse into items AND keys (keys coerced to masked strings)\n    text = int.__repr__(value) if isinstance(value, int) else stringify(value)  # what json emits\n    redacted = redact_text(text)\n    return value if redacted == text else redacted\n\njson.dumps(mask_pii(payload), default=safe_default, allow_nan=False)\n```\n\n- **Rule:** Any redaction/sanitisation step (PII masking, secret scrubbing, output escaping) must (1) be default-deny: only None/bool bypass; (2) scan the exact text the serializer will emit, including dict keys and repr() for numbers; (3) accept all separator/case variants of the pattern (e.g. Aadhaar with spaces or hyphens, lowercase PAN); (4) never raise or drop the record (cycle guard, str() fallback \"<unprintable>\", allow_nan=False with NaN/Infinity as strings). Verify with an adversarial probe that parses every emitted line with a strict JSON parser and greps for raw PII.\n- **Applied in:** generator, generator teammates, evaluator, security-reviewer (any code that logs, serialises API responses or error payloads, or masks PAN/Aadhaar \u2014 especially E2-S2 audit log, E1-S4 error mapping, E6 documents, E11-S3 PII tests)\n\n## Rule 2: A low-level shortcut must not silently bypass a framework or database guarantee \u2014 prove the guarantee holds through every path\n\n- **Source:** Group C (E1-S3, iteration 1) and Group E (E2-S4, iteration 1)\n- **Impact:** 2 failed evaluator runs and 2 self-heal cycles; both defects passed every contract check and were caught only by independent probes. Group C: INSERT OR REPLACE rewrote/deleted rows in all 6 append-only tables (forged audit entry, silently deleted ACTIVE policy). Group E: app.dependency_overrides ignored on every route, so tests and port fakes would silently hit real dependencies.\n- **Pattern:** Reaching under a framework's normal API (raw route lists, raw SQL conflict clauses, connection-level settings) to satisfy a check, without verifying that the framework's invariants still hold on that path\n\n### Mistake\nGroup C relied on DELETE/UPDATE triggers, but SQLite's REPLACE conflict resolution deletes implicitly and fires DELETE triggers only with PRAGMA recursive_triggers=ON. Group E bypassed include_router (to keep routes visible to an inventory check) by extending app.router.routes directly; FastAPI binds the dependency-override provider when it builds the route handler, so the copied routes never consulted app.dependency_overrides.\n\n### Anti-Pattern (Avoid This)\n```python\n# FastAPI: routes copied in raw \u2014 overrides silently ignored\napp.router.routes.extend(router.routes)\n\n# SQLite: append-only enforced only by UPDATE/DELETE triggers, recursive_triggers left off\ncursor.execute(\"PRAGMA foreign_keys=ON\")\n```\n\n### Better Approach\n```python\n# Use the framework's binding path (or replicate it exactly) and pin the invariant with a test\nfor route in router.routes:\n    app.router.routes.append(_bind_to_app(route, app))   # provider=app, handler rebuilt\n\n@pytest.mark.parametrize(\"route,dep\", every_route_dependency_pair(app))\ndef test_override_applies(route, dep): ...               # fails if any route ignores overrides\n\ncursor.execute(\"PRAGMA foreign_keys=ON\")\ncursor.execute(\"PRAGMA recursive_triggers=ON\")           # REPLACE now fires DELETE triggers\n# + test: INSERT OR REPLACE / REPLACE INTO abort on every append-only table\n```\n\n- **Rule:** When code relies on a guarantee (append-only, dependency injection/overrides, auth, transactions, validation), (1) prefer the framework's supported API; (2) if you must go lower-level, replicate exactly what the supported path does; (3) add a test that enumerates every path to the guarantee (all routes, all tables, all conflict clauses) and fails if any path bypasses it \u2014 and confirm it is red without the fix. Passing the contract is not evidence the guarantee holds.\n- **Applied in:** generator, generator teammates, evaluator (probe each guarantee through alternative paths), security-reviewer\n\n## Rule 3: Sprint-contract probes must be dry-run against the real spec text and must derive counts, not hand-type them\n\n- **Source:** Group A (T-A04), Group D (T-D31), Group E (T-E19..T-E22)\n- **Impact:** 3 contracts shipped with checks that could not pass as written (25 vs 23 transition pairs; COUNT 10 vs 9 rows actually inserted; split on \"**Bureau flag penalties**\" vs spec \"**Bureau flag penalties:**\" -> IndexError in 4 probes). Each needed an orchestrator ruling and a re-run; one led a generator to propose an unnecessary spec amendment.\n- **Pattern:** Hand-typed expected totals and hand-copied spec anchors in immutable contracts\n\n### Anti-Pattern (Avoid This)\n```python\nassert s.execute(text(\"SELECT COUNT(*) FROM instalment_payments\")).scalar() == 10   # typed by hand\nsection = spec.split(\"**Bureau flag penalties**\")[1]                                  # anchor never tested\n```\n\n### Better Approach\n```python\nexpected = len(payments_inserted)                     # derive from what the probe itself created\nassert s.execute(text(\"SELECT COUNT(*) FROM instalment_payments\")).scalar() == expected\nm = re.search(r\"\\*\\*Bureau flag penalties:?\\*\\*\", spec); assert m, \"spec anchor missing\"\n```\n\n- **Rule:** Contract authors (generator proposing, evaluator finalizing) must (1) derive expected counts from the probe's own data or compute them in code; (2) locate spec sections with tolerant, asserted anchors and run every spec-parsing step against the current spec before finalizing; (3) dry-run every probe's spec-parsing prelude and fail loudly (\"anchor missing\") rather than with IndexError. Implementers must never edit specs to satisfy a broken probe \u2014 report it to the orchestrator.\n- **Applied in:** generator (contract proposal), evaluator (contract finalization)\n",
+ "notes": [
+  "Group H = E7-S4 loans/approve API (EP-24..27), E11-S1 demo seed, and UI stories E4-S4, E6-S3, E6-S4, E9-S1, E10-S4, E10-S5.",
+  "AMD-003 (specs/design/amendments) fixes payment_status/overdue: PAID if unpaid interest<=0 and unpaid principal<=0; PARTIALLY_PAID if any interest/principal paid; else UNPAID; overdue = not PAID and due_date < business date.",
+  "Seed is on by default (SEED_DEMO_DATA defaults true); backend/tests/conftest.py forces it false for unit/api tests, integration tests enable it. Live probes and Playwright specs for group H expect the backend started with SEED_DEMO_DATA=true.",
+  "Seed has 7 ACTIVE loans and no APPROVED-undisbursed loan; E9-S1 spec provisions its own approved loans through the API.",
+  "Generator-run results (not a verdict): backend 2128 passed, frontend 419 passed, 37+ Playwright tests passed across the six UI specs; axe/360px assertions are inside those specs. Design critic scoring is still to be run for all six UI stories (>= 7 each criterion).",
+  "Evaluator must still write live API probes for EP-24..27 (approve, loans list/detail/schedule, 404 cross-applicant, 2-decimal money strings, sum principal == approved amount, payment_status derivation incl. PARTIALLY_PAID and overdue at the business date)."
+ ],
+ "test_checks": [
+  {
+   "id": "T-H01",
+   "criterion": "E7-S4 F157-F161",
+   "command": "cd backend && uv run --frozen pytest tests/api/test_loans.py tests/api/test_approve.py tests/unit/service/test_loan_figures_views.py -q -p no:cacheprovider",
+   "expect": "exit 0, tests collected and passed"
+  },
+  {
+   "id": "T-H02",
+   "criterion": "E11-S1 F220-F224",
+   "command": "cd backend && uv run --frozen pytest tests/integration -q -p no:cacheprovider",
+   "expect": "exit 0, 25 tests"
+  },
+  {
+   "id": "T-H03",
+   "criterion": "full backend gate",
+   "command": "cd backend && uv run --frozen pytest -q --cov=src -p no:cacheprovider && uv run ruff check . && uv run mypy src/",
+   "expect": "all pass, coverage >= 80 (currently 100)"
+  },
+  {
+   "id": "T-H04",
+   "criterion": "full frontend gate",
+   "command": "cd frontend && npx ng test --watch=false && npm run lint && npx tsc --noEmit -p tsconfig.app.json",
+   "expect": "all pass"
+  }
+ ],
+ "playwright_checks": [
+  {
+   "id": "P-H01",
+   "criterion": "E4-S4",
+   "command": "cd e2e && npx --no-install playwright test tests/stories/E4-S4.spec.ts --reporter=line",
+   "spec": "e2e/tests/stories/E4-S4.spec.ts",
+   "viewport": {
+    "width": 1280,
+    "height": 800
+   },
+   "steps": [
+    "Precondition: backend :8000 started with SEED_DEMO_DATA=true and frontend :4200 running; restart the backend before re-running (specs create applications, loans and policy versions)"
+   ],
+   "expect": "all tests in the spec pass (staff specs skip at 360 px by design)"
+  },
+  {
+   "id": "P-H02",
+   "criterion": "E6-S3",
+   "command": "cd e2e && npx --no-install playwright test tests/stories/E6-S3.spec.ts --reporter=line",
+   "spec": "e2e/tests/stories/E6-S3.spec.ts",
+   "viewport": {
+    "width": 360,
+    "height": 800
+   },
+   "steps": [
+    "Precondition: backend :8000 started with SEED_DEMO_DATA=true and frontend :4200 running; restart the backend before re-running (specs create applications, loans and policy versions)"
+   ],
+   "expect": "all tests in the spec pass (staff specs skip at 360 px by design)"
+  },
+  {
+   "id": "P-H03",
+   "criterion": "E6-S4",
+   "command": "cd e2e && npx --no-install playwright test tests/stories/E6-S4.spec.ts --reporter=line",
+   "spec": "e2e/tests/stories/E6-S4.spec.ts",
+   "viewport": {
+    "width": 360,
+    "height": 800
+   },
+   "steps": [
+    "Precondition: backend :8000 started with SEED_DEMO_DATA=true and frontend :4200 running; restart the backend before re-running (specs create applications, loans and policy versions)"
+   ],
+   "expect": "all tests in the spec pass (staff specs skip at 360 px by design)"
+  },
+  {
+   "id": "P-H04",
+   "criterion": "E9-S1",
+   "command": "cd e2e && npx --no-install playwright test tests/stories/E9-S1.spec.ts --reporter=line",
+   "spec": "e2e/tests/stories/E9-S1.spec.ts",
+   "viewport": {
+    "width": 1280,
+    "height": 800
+   },
+   "steps": [
+    "Precondition: backend :8000 started with SEED_DEMO_DATA=true and frontend :4200 running; restart the backend before re-running (specs create applications, loans and policy versions)"
+   ],
+   "expect": "all tests in the spec pass (staff specs skip at 360 px by design)"
+  },
+  {
+   "id": "P-H05",
+   "criterion": "E10-S4",
+   "command": "cd e2e && npx --no-install playwright test tests/stories/E10-S4.spec.ts --reporter=line",
+   "spec": "e2e/tests/stories/E10-S4.spec.ts",
+   "viewport": {
+    "width": 1280,
+    "height": 800
+   },
+   "steps": [
+    "Precondition: backend :8000 started with SEED_DEMO_DATA=true and frontend :4200 running; restart the backend before re-running (specs create applications, loans and policy versions)"
+   ],
+   "expect": "all tests in the spec pass (staff specs skip at 360 px by design)"
+  },
+  {
+   "id": "P-H06",
+   "criterion": "E10-S5",
+   "command": "cd e2e && npx --no-install playwright test tests/stories/E10-S5.spec.ts --reporter=line",
+   "spec": "e2e/tests/stories/E10-S5.spec.ts",
+   "viewport": {
+    "width": 1280,
+    "height": 800
+   },
+   "steps": [
+    "Precondition: backend :8000 started with SEED_DEMO_DATA=true and frontend :4200 running; restart the backend before re-running (specs create applications, loans and policy versions)"
+   ],
+   "expect": "all tests in the spec pass (staff specs skip at 360 px by design)"
+  }
+ ],
+ "design_checks": [
+  {
+   "id": "D-H01",
+   "criterion": "E4-S4 honours specs/design/mockups/E4-S4.html and the Ledger design language",
+   "check": "design-critic screenshots the screen at its viewport and scores design quality, originality, craft, functionality",
+   "expect": "every criterion >= 7"
+  },
+  {
+   "id": "D-H02",
+   "criterion": "E6-S3 honours specs/design/mockups/E6-S3.html and the Ledger design language",
+   "check": "design-critic screenshots the screen at its viewport and scores design quality, originality, craft, functionality",
+   "expect": "every criterion >= 7"
+  },
+  {
+   "id": "D-H03",
+   "criterion": "E6-S4 honours specs/design/mockups/E6-S4.html and the Ledger design language",
+   "check": "design-critic screenshots the screen at its viewport and scores design quality, originality, craft, functionality",
+   "expect": "every criterion >= 7"
+  },
+  {
+   "id": "D-H04",
+   "criterion": "E9-S1 honours specs/design/mockups/E9-S1.html and the Ledger design language",
+   "check": "design-critic screenshots the screen at its viewport and scores design quality, originality, craft, functionality",
+   "expect": "every criterion >= 7"
+  },
+  {
+   "id": "D-H05",
+   "criterion": "E10-S4 honours specs/design/mockups/E10-S4.html and the Ledger design language",
+   "check": "design-critic screenshots the screen at its viewport and scores design quality, originality, craft, functionality",
+   "expect": "every criterion >= 7"
+  },
+  {
+   "id": "D-H06",
+   "criterion": "E10-S5 honours specs/design/mockups/E10-S5.html and the Ledger design language",
+   "check": "design-critic screenshots the screen at its viewport and scores design quality, originality, craft, functionality",
+   "expect": "every criterion >= 7"
+  }
+ ],
+ "api_checks": [
+  {
+   "id": "API-H01",
+   "criterion": "E7-S4 EP-24..27 live probe (evaluator to author per learned rule 3)",
+   "status": "to be authored by evaluator"
+  }
+ ],
+ "exit_criteria": "Run from repo root. Every test_check, playwright_check and design_check meets its expectation; API-H01 authored and passing."
+}
