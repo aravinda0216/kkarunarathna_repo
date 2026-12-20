@@ -1,0 +1,59 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <p class="tl-eyebrow dialog-eyebrow">Audited action</p>
+  <h2 mat-dialog-title>Override auto-reject</h2>
+  <mat-dialog-content>
+    <dl class="facts">
+      <dt>Application</dt>
+      <dd class="mono">{{ application.id }}</dd>
+      <dt>Applicant</dt>
+      <dd>{{ application.applicant_name }}</dd>
+      <dt>Original decision</dt>
+      <dd><tl-status-chip [label]="originalOutcome" tone="error" /></dd>
+      <dt>Pinned policy</dt>
+      <dd class="tl-num">v{{ application.policy_version }}</dd>
+    </dl>
+
+    @if (codesState().status === 'loading') {
+      <p class="loading" role="status">Loading reason codes</p>
+    }
+    <tl-error-alert
+      title="Reason codes unavailable"
+      [message]="codesState().status === 'failed' ? 'The reason codes of policy v' + application.policy_version + ' could not be loaded. Close this dialog and try again.' : null"
+    />
+    <tl-error-alert title="Override not recorded" [message]="errorMessage()" />
+
+    <mat-form-field appearance="outline" class="field">
+      <mat-label>Reason code</mat-label>
+      <select matNativeControl formControlName="reason_code" required>
+        <option value="">Choose a reason code</option>
+        @for (code of codes(); track code.code) {
+          <option [value]="code.code">{{ code.code }} - {{ code.internal_description }}</option>
+        }
+      </select>
+      <mat-hint>From the application's pinned policy version</mat-hint>
+      @if (form.controls.reason_code.touched && form.controls.reason_code.invalid) {
+        <mat-error>Choose a reason code</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="field">
+      <mat-label>Comment (at least {{ minComment }} characters)</mat-label>
+      <textarea matInput rows="3" formControlName="comment" required [attr.maxlength]="maxComment"></textarea>
+      <mat-hint class="count tl-num">{{ commentLength() }} / {{ minComment }} characters minimum</mat-hint>
+      @if (form.controls.comment.touched && form.controls.comment.invalid) {
+        <mat-error>Enter at least {{ minComment }} characters</mat-error>
+      }
+    </mat-form-field>
+
+    <p class="note">
+      The override is audited with your user id, the original decision and the policy version. The
+      application then goes to the underwriter queue for document verification.
+    </p>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="submit" [disabled]="!canConfirm()">
+      {{ submitting() ? 'Saving' : 'Confirm override' }}
+    </button>
+  </mat-dialog-actions>
+</form>

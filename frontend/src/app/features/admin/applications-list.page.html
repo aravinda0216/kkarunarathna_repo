@@ -1,0 +1,97 @@
+<form class="filters" role="search" aria-label="Filter applications" (submit)="$event.preventDefault()">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Status</mat-label>
+    <select matNativeControl id="status" name="status" (change)="setFilter('status', $any($event.target).value)">
+      <option value="" [selected]="filters().status === null">All statuses</option>
+      @for (entry of statuses; track entry[0]) {
+        <option [value]="entry[0]" [selected]="filters().status === entry[0]">{{ entry[1] }}</option>
+      }
+    </select>
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Product</mat-label>
+    <select matNativeControl id="product" name="product" (change)="setFilter('product', $any($event.target).value)">
+      <option value="" [selected]="filters().product === null">All products</option>
+      @for (product of products(); track product.product_code) {
+        <option [value]="product.product_code" [selected]="filters().product === product.product_code">
+          {{ product.product_name }}
+        </option>
+      }
+    </select>
+  </mat-form-field>
+  <button mat-button type="button" class="clear" (click)="clearFilters()">Clear filters</button>
+  <p class="count tl-num" role="status" aria-live="polite">
+    @if (loadState() === 'ready') {
+      {{ total() }} {{ total() === 1 ? 'application' : 'applications' }}
+    }
+  </p>
+</form>
+
+@switch (loadState()) {
+  @case ('loading') {
+    <p class="loading" role="status">Loading applications</p>
+  }
+  @case ('failed') {
+    <tl-error-alert title="Could not load" [message]="loadFailedMessage" />
+    <button mat-stroked-button type="button" class="retry" (click)="reload()">Try again</button>
+  }
+  @case ('ready') {
+    @if (applications().length === 0) {
+      <tl-empty-state
+        title="No applications match these filters."
+        message="Try a different status or product."
+        icon="search_off"
+      />
+    } @else {
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <caption class="sr-only">Applications, newest first</caption>
+            <thead>
+              <tr>
+                <th scope="col">Application</th>
+                <th scope="col">Applicant</th>
+                <th scope="col">Product</th>
+                <th scope="col" class="num">Amount</th>
+                <th scope="col">State</th>
+                <th scope="col">Latest outcome</th>
+                <th scope="col" class="num">Policy</th>
+                <th scope="col">Submitted</th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (application of applications(); track application.id) {
+                <tr>
+                  <th scope="row" class="mono id">{{ application.id }}</th>
+                  <td>{{ application.applicant_name }}</td>
+                  <td>{{ application.product_name }}</td>
+                  <td class="num tl-num">{{ application.amount | inrMoney }}</td>
+                  <td><tl-status-chip [label]="application.state | stateLabel" [tone]="stateTone(application.state)" /></td>
+                  <td>{{ outcomeLabels[application.latest_outcome] }}</td>
+                  <td class="num tl-num">v{{ application.policy_version }}</td>
+                  <td class="tl-num">{{ application.submitted_at | date: 'd MMM y' }}</td>
+                  <td class="action">
+                    @if (application.state === 'AUTO_REJECTED') {
+                      <button
+                        mat-stroked-button
+                        type="button"
+                        [attr.aria-label]="'Override ' + application.id"
+                        (click)="override(application)"
+                      >
+                        Override
+                      </button>
+                    }
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (total() > pageSize) {
+          <tl-pager label="Applications pages" [total]="total()" [limit]="pageSize" [offset]="filters().offset" (offsetChange)="goToOffset($event)" />
+        }
+      </div>
+    }
+  }
+}

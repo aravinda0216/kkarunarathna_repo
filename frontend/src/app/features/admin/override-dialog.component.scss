@@ -1,0 +1,56 @@
+.dialog-eyebrow {
+  margin: 20px 24px 0;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: minmax(120px, auto) 1fr;
+  gap: 6px 16px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-left: var(--tl-rule) solid var(--tl-accent);
+  border-radius: var(--tl-radius-sm);
+  background: var(--tl-accent-soft);
+
+  dt {
+    color: var(--mat-sys-on-surface-variant);
+    font: var(--mat-sys-body-small);
+  }
+
+  dd {
+    margin: 0;
+    color: var(--tl-ink);
+    font-weight: 500;
+  }
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.9em;
+}
+
+.loading {
+  margin: 0 0 12px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.field {
+  display: block;
+  margin-top: 8px;
+}
+
+.note {
+  margin: 8px 0 0;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
+tl-error-alert {
+  display: block;
+  margin-bottom: 12px;
+}
+
+:host ::ng-deep h2.mat-mdc-dialog-title {
+  color: var(--tl-ink);
+  font: var(--tl-font-section);
+}

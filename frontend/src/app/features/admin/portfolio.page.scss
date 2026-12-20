@@ -1,0 +1,156 @@
+@use '../../shared/styles/ledger-table' as ledger;
+
+:host {
+  display: block;
+}
+
+.loading {
+  margin: 24px 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.retry {
+  margin-top: 12px;
+}
+
+.asof {
+  margin: 0 0 12px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.stat {
+  padding: 16px 20px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-top: var(--tl-rule) solid var(--tl-navy);
+  border-radius: var(--tl-radius-md);
+  background: var(--mat-sys-surface);
+  box-shadow: var(--tl-shadow-1);
+
+  &.overdue {
+    border-top-color: var(--tl-accent);
+  }
+
+  .tl-eyebrow {
+    margin-bottom: 4px;
+  }
+
+  .value {
+    margin: 0;
+    color: var(--tl-ink);
+    font: var(--tl-font-display);
+    letter-spacing: var(--tl-tracking-tight);
+  }
+}
+
+.panels {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.card {
+  min-width: 0;
+  padding: 16px 20px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-top: var(--tl-rule) solid var(--tl-accent);
+  border-radius: var(--tl-radius-md);
+  background: var(--mat-sys-surface);
+  box-shadow: var(--tl-shadow-1);
+
+  h2 {
+    margin: 0 0 12px;
+    color: var(--tl-ink);
+    font: var(--tl-font-section);
+  }
+}
+
+.bar-chart {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 110px 1fr 130px;
+  gap: 8px;
+  align-items: center;
+  font: var(--mat-sys-body-small);
+}
+
+.bar-label {
+  color: var(--tl-ink);
+  font-weight: 700;
+}
+
+.bar-value {
+  text-align: right;
+}
+
+.bar-track {
+  height: 18px;
+  overflow: hidden;
+  border-radius: 4px;
+  background: var(--tl-accent-soft);
+  box-shadow: inset 0 0 0 1px var(--mat-sys-outline-variant);
+}
+
+.bar-fill {
+  display: block;
+  height: 100%;
+  background: var(--tl-navy);
+}
+
+// Severity ramp, darker as the bucket gets worse; every bar is also labelled in text.
+.bar-fill.CURRENT {
+  background: var(--tl-success);
+}
+
+.bar-fill.DPD_30 {
+  background: var(--tl-warning);
+}
+
+.bar-fill.DPD_60 {
+  background: var(--tl-accent);
+}
+
+.bar-fill.DPD_90 {
+  background: var(--mat-sys-error);
+}
+
+.bar-fill.NPA {
+  background: var(--tl-ink);
+}
+
+@include ledger.ledger-table;
+
+tfoot th,
+tfoot td {
+  border-top: 2px solid var(--mat-sys-outline-variant);
+  font-weight: 700;
+}
+
+tbody th[scope='row'],
+tfoot th[scope='row'] {
+  background: transparent;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  font: var(--mat-sys-body-medium);
+  font-weight: 700;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+@media (max-width: 1000px) {
+  .stats,
+  .panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
