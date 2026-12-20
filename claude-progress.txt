@@ -140,3 +140,15 @@ features_passing: 170 / 240
 coverage: backend 100% (2020 tests), frontend 99.68%
 blocked_stories: none
 next_action: Start group H. Open spec questions: payment_status derivation (needed before group H); DOCS_PENDING resume_state rule.
+
+=== Session 9 (cont.) ===
+date: 2026-12-20
+groups_completed: [A, B, C, D, E, F, G, H]
+groups_remaining: [I, J]
+current_group: none (H complete)
+sprint_contract: sprint-contracts/group-H.json
+features_passing: see features.json (all group H passing)
+coverage: backend 100% (2128 tests), frontend 419 tests
+blocked_stories: none
+decisions: payment_status uses AMD-003 (mockup rule), specs/design/amendments/AMD-003-instalment-payment-status.md
+next_action: Start group I. Open: DOCS_PENDING resume_state rule. Design nits from group H critic (non-blocking): E9-S1 table caption size and double active nav underline, E10-S4 override row heights, staff pages overflow at 360, Apply out-of-range banner 2px under hint, E4-S4 dialog lacks eyebrow.

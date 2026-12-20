@@ -1334,8 +1334,8 @@
       "Assert the confirm button is disabled until a change note is typed",
       "Confirm and assert the snackbar 'Published version 2' and the header shows Version 2"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1349,8 +1349,8 @@
       "Mock POST /api/v1/policies to return 422 with an error for VEHICLE tenure",
       "Assert the error message appears on the VEHICLE tenure field"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1364,8 +1364,8 @@
       "After publishing version 2, open the History tab",
       "Assert the first row is version 2 ACTIVE with the change note and the second is version 1 SUPERSEDED"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1379,8 +1379,8 @@
       "Click version 1 in History",
       "Assert all inputs are read-only or disabled and no Publish button is present"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1395,8 +1395,8 @@
       "As an applicant submit a PERSONAL application with income 28000.00",
       "Assert a 422 POLICY_VIOLATION response referencing R-INC-01"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2036,8 +2036,8 @@
       "Sign in as an applicant and open /apply",
       "Assert 3 product cards and the PERSONAL card shows '13.50%' and '\u20b950,000.00 - \u20b915,00,000.00'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2052,8 +2052,8 @@
       "Enter amount 50000 (below \u20b91,00,000) and assert an inline amount warning while Submit stays enabled",
       "Submit and assert the decision is AUTO_REJECT with reason R-AMT-01"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2067,8 +2067,8 @@
       "Submit PERSONAL with income 20000",
       "Assert an element with role='alert' shows the R-INC-01 customer message and the amount field keeps its value"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2083,8 +2083,8 @@
       "Assert the decision outcome and customer message are shown",
       "Upload a file for the ID proof document and assert the row shows 'Uploaded'"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2098,8 +2098,8 @@
       "Open /apply at 360 px width",
       "Assert document.scrollWidth <= 360 and axe-core shows zero serious or critical violations"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2113,8 +2113,8 @@
       "Sign in as an applicant with 2 applications and open /track",
       "Assert 2 rows; select one and assert a timeline including SUBMITTED and SCORED"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2128,8 +2128,8 @@
       "Open an AUTO_REJECTED application",
       "Assert the R-SCR-01 customer message is shown and its internal description text is absent"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2144,8 +2144,8 @@
       "Assert the row shows 'Rejected', the reason 'Blurred image' and a Re-upload button",
       "Assert every status is conveyed as text, not colour only"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2159,8 +2159,8 @@
       "Click Re-upload and choose a file",
       "Assert the row shows 'Uploaded' and the state label is no longer DOCS_PENDING"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2174,8 +2174,8 @@
       "Open /track at 360 px width",
       "Assert no horizontal scroll and zero serious or critical axe violations"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2386,8 +2386,8 @@
       "POST approve as Underwriter on a DOCS_VERIFIED application",
       "Assert 200, state APPROVED and a loan_id"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2401,8 +2401,8 @@
       "POST approve on a MANUAL_REVIEW application with unverified documents and assert 409",
       "POST approve as Admin and as Applicant and assert 403"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2416,8 +2416,8 @@
       "As applicant 1 GET /api/v1/loans and assert only their loans are returned",
       "GET /api/v1/loans/{id} and assert all listed fields are present"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2431,8 +2431,8 @@
       "GET /api/v1/loans/{id}/schedule for a 100000.00 loan",
       "Assert every money field matches ^\\d+\\.\\d{2}$ and the Decimal sum of principal == 100000.00"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2446,8 +2446,8 @@
       "As applicant 2 GET applicant 1's /api/v1/loans/{id} and /api/v1/loans/{id}/schedule",
       "Assert 404 for both"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2825,8 +2825,8 @@
       "Sign in as Operations and open /operations/disbursements",
       "Assert each row shows applicant, product, an amount like '\u20b91,00,000.00' and the approval date"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2840,8 +2840,8 @@
       "Click Disburse on a row",
       "Assert three funding-source options, the confirm button disabled until one is chosen, and the amount read-only"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2855,8 +2855,8 @@
       "Choose IMPS-STUB and confirm",
       "Assert a snackbar containing 'IMPS-STUB-' and the row is no longer listed"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2870,8 +2870,8 @@
       "Run axe-core at 1280 px on /operations/disbursements and on the open dialog",
       "Assert zero serious or critical violations"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3205,8 +3205,8 @@
       "Sign in as Admin, open /admin and choose status AUTO_REJECTED and product VEHICLE",
       "Assert every row shows AUTO_REJECTED and VEHICLE and the URL contains status=AUTO_REJECTED&product=VEHICLE"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3220,8 +3220,8 @@
       "Clear the filters",
       "Assert Override buttons exist on AUTO_REJECTED rows and not on MANUAL_REVIEW or AUTO_APPROVED rows"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3236,8 +3236,8 @@
       "Assert Confirm is disabled; select a reason code, type 'short' and assert it is still disabled",
       "Type a comment of 10+ characters and assert Confirm is enabled"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3251,8 +3251,8 @@
       "Confirm an override",
       "Assert the row shows OVERRIDDEN and a snackbar confirms the override"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3266,8 +3266,8 @@
       "Open the Portfolio tab",
       "Assert one row per product, five bucket rows including NPA, and a total overdue value in \u20b9 format"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3281,8 +3281,8 @@
       "Inspect the portfolio section",
       "Assert every bucket value shown in a chart is also present as labelled text in a table"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3296,8 +3296,8 @@
       "Open the Audit log tab and filter by action DECISION_OVERRIDDEN",
       "Assert only matching rows with the listed columns and a paginator set to 50 per page"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3311,8 +3311,8 @@
       "Render the audit log after seeded activity",
       "Assert the page text has no unmasked match for the PAN pattern [A-Z]{5}[0-9]{4}[A-Z] and no run of 12 consecutive digits"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3326,8 +3326,8 @@
       "Run axe-core at 1280 px on both tabs",
       "Assert zero serious or critical violations"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3341,8 +3341,8 @@
       "Start the app and list all applications through the application repository",
       "Assert 18 <= count <= 22 and every application has policy_version 1 and a SYSTEM decision"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3356,8 +3356,8 @@
       "Count seeded SYSTEM decisions by outcome",
       "Assert (AUTO_APPROVE + AUTO_REJECT) / total >= 0.60"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3371,8 +3371,8 @@
       "Group seeded decisions by product and outcome",
       "Assert all 9 product/outcome combinations have count >= 1"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3386,8 +3386,8 @@
       "Start the app and call the portfolio service's portfolio()",
       "Assert by_bucket count >= 1 for CURRENT, DPD_30, DPD_60, DPD_90 and NPA"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3401,8 +3401,8 @@
       "Start the app twice and export applications (product, amount, outcome) and loan buckets each time",
       "Assert both exports are equal"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T20:52:26Z",
     "failure_reason": null,
     "failure_layer": null
   },

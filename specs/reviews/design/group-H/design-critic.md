@@ -12,15 +12,24 @@
 | Story | Design quality | Originality | Craft | Functionality | Verdict |
 |---|---|---|---|---|---|
 | D-H01 E4-S4 publish dialog + history | 8 | 8 | 8 | 8 | PASS |
-| D-H02 E6-S3 Apply | 8 | 8 | **6** | 8 | **FAIL (craft)** |
+| D-H02 E6-S3 Apply | 8 | 8 | 7 (was 6) | 8 | PASS (re-scored after a616a4e) |
 | D-H03 E6-S4 Track | 8 | 8 | 7 | 8 | PASS |
 | D-H04 E9-S1 Disbursements | 8 | 7 | 7 | 8 | PASS |
 | D-H05 E10-S4 Admin applications + override | 8 | 7 | 7 | 8 | PASS |
 | D-H06 E10-S5 Portfolio + audit log | 8 | 8 | 7 | 8 | PASS |
 
-Overall: 5 of 6 pass. D-H02 fails on Craft only. All six are well beyond their mockups (navy gradient hero with copper eyebrow, copper-ruled sheets, tabular figures, icon+text status pills, Indian grouping everywhere); none regress the Ledger language.
+Overall: all 6 pass after the D-H02 re-score below (first pass: D-H02 Craft 6). All six are well beyond their mockups (navy gradient hero with copper eyebrow, copper-ruled sheets, tabular figures, icon+text status pills, Indian grouping everywhere); none regress the Ledger language.
 
-## Defect that blocks (Craft < 7)
+## Re-score of D-H02 after a616a4e (2026-12-20): PASS, Craft 7
+
+Measured at 1280 and 360, rest and error states (`E6-S3-form-*.png`, `E6-S3-errors-*.png` overwritten):
+- Row pitch at 1280 is 92 px (56 box + 20 subscript + 16 gap): rows at y 377 / 469 / 561. Every subscript wrapper is 20 px and ends at its field's bottom edge (offset 0); the scripted overlap check (any hint box intersecting another field's box) returned none at 1280 and 360, in rest and error states.
+- PAN hint is one line ("10 characters, e.g. ABCDE1234F"); the Aadhaar hint "12 digits. Shown masked after submission." also fits one line. Nothing touches the footer divider (last hint ~635, divider ~661).
+- Error state: PAN and Aadhaar errors ('Enter a valid PAN, e.g. ABCDE1234F', 'Enter the 12-digit Aadhaar number') sit under their boxes with 16 px before the next label. No horizontal overflow (0 px at both widths).
+- P-H02 (`e2e/tests/stories/E6-S3.spec.ts`, backend restarted with SEED_DEMO_DATA=true): 10 passed.
+- Remaining nit (does not drop Craft below 7): at 360 the out-of-range warning banner starts ~2 px under the hint text, so hint and banner nearly touch (`E6-S3-errors-360.png`, y~520 and ~695); add 4-8 px margin-top on the banner. The 'Aadhaar' field label in the first-pass shot is spelled "Aadhaar number" correctly.
+
+## Defect that blocked in the first pass (now fixed; kept for the record)
 
 ### D-H02 E6-S3 Apply form: hints collide with the next field (Craft 6)
 Measured on `/apply` > Personal Loan at 1280 (mat-form-field boxes via getBoundingClientRect):
