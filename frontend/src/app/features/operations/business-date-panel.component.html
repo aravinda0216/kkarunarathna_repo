@@ -1,0 +1,42 @@
+<section class="panel" aria-labelledby="bd-heading">
+  <h2 id="bd-heading" class="panel-title">Business date</h2>
+
+  @if (loadFailed()) {
+    <p class="muted" role="alert">The business date could not be loaded. Check that the backend is running.</p>
+  } @else if (view(); as current) {
+    <dl class="facts">
+      <dt>Current business date</dt>
+      <dd class="current tl-num">{{ formatDate(current.business_date) }}</dd>
+      <dt>Last end-of-day business date</dt>
+      <dd class="tl-num">{{ current.last_eod_business_date ? formatDate(current.last_eod_business_date) : 'No end-of-day run yet' }}</dd>
+      <dt>Last end-of-day run at</dt>
+      <dd class="tl-num">{{ current.last_eod_run_at ? formatDateTime(current.last_eod_run_at) : 'No end-of-day run yet' }}</dd>
+    </dl>
+  } @else {
+    <p class="muted" role="status">Loading the business date</p>
+  }
+
+  <form class="inline-form" novalidate (submit)="$event.preventDefault(); advance()">
+    <mat-form-field appearance="outline" class="days">
+      <mat-label>Advance by days</mat-label>
+      <input
+        matInput
+        type="number"
+        inputmode="numeric"
+        step="1"
+        [min]="bounds.min"
+        [max]="bounds.max"
+        autocomplete="off"
+        [formControl]="days"
+      />
+      <mat-hint>Whole number from {{ bounds.min }} to {{ bounds.max }}. Does not run end-of-day.</mat-hint>
+      @if (daysError(); as message) {
+        <mat-error>{{ message }}</mat-error>
+      }
+    </mat-form-field>
+    <button mat-stroked-button type="submit" [disabled]="days.invalid || advancing()">Advance</button>
+  </form>
+
+  <tl-error-alert title="Business date not advanced" [message]="errorMessage()" />
+  <p class="note" role="status" aria-live="polite">{{ announcement() }}</p>
+</section>

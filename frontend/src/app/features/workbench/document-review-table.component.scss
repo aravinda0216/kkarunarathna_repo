@@ -1,0 +1,35 @@
+@use '../../shared/styles/ledger-table' as ledger;
+
+:host {
+  display: block;
+}
+
+@include ledger.ledger-table;
+
+// The sr-only header span is absolutely positioned; without a positioned scroll container it
+// escapes the table's own horizontal scroll and widens the page at 360 px.
+.table-scroll {
+  position: relative;
+}
+
+th.label {
+  background: transparent;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.reason {
+  margin: 4px 0 0;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
+.action {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  white-space: nowrap;
+}

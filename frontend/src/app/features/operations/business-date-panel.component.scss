@@ -1,0 +1,8 @@
+@use './panel';
+
+@include panel.panel;
+
+.current {
+  font-size: 1.35rem;
+  letter-spacing: var(--tl-tracking-tight);
+}

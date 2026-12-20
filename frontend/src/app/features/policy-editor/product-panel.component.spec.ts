@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import type { PolicyProduct, RequiredDocument } from '../../core/models/policy.models';
 import type { ProductEntry } from './policy-editor.store';
+import { createNewProductEntry } from './new-product-entry';
 import { POLICY_MESSAGES } from './policy-validators';
 import { FIELD_SECTIONS, createProductForm } from './product-form.factory';
 import { ProductPanelComponent } from './product-panel.component';
@@ -135,5 +136,57 @@ describe('ProductPanelComponent', () => {
     expect(root.querySelector('[placeholder="Add a document type"]')).toBeNull();
     expect(root.querySelector('button[matchipremove]')).toBeNull();
     expect(root.textContent).toContain('ID proof');
+  });
+});
+
+@Component({
+  imports: [ProductPanelComponent],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <tl-product-panel [entry]="first" [documentTypes]="[]" [expanded]="true" />
+    <tl-product-panel [entry]="second" [documentTypes]="[]" [expanded]="true" />
+  `,
+})
+class NewProductsHost {
+  readonly first: ProductEntry = createNewProductEntry(() => ['PERSONAL']);
+  readonly second: ProductEntry = createNewProductEntry(() => []);
+}
+
+describe('ProductPanelComponent for a new product (E4-S3)', () => {
+  let fixture: ComponentFixture<NewProductsHost>;
+  let root: HTMLElement;
+
+  beforeEach(() => {
+    fixture = TestBed.createComponent(NewProductsHost);
+    root = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+  });
+
+  function codeInputs(): HTMLInputElement[] {
+    return Array.from(root.querySelectorAll<HTMLInputElement>('.new-product-code input'));
+  }
+
+  it('shows an editable product code, a New header and the errors of the empty form', () => {
+    expect(codeInputs()).toHaveLength(2);
+    const header = root.querySelector('mat-expansion-panel-header')?.textContent ?? '';
+    expect(header).toContain('New product');
+    expect(header).toMatch(/13\s+errors/);
+  });
+
+  it('gives each new product its own field ids', () => {
+    const ids = Array.from(root.querySelectorAll('input')).map((input) => input.id);
+    expect(new Set(ids).size).toBe(ids.length);
+  });
+
+  it('shows the duplicate-code message under the code field and follows the typed code in the header', () => {
+    const [input] = codeInputs();
+    if (input === undefined) {
+      throw new Error('no code input');
+    }
+    input.value = 'PERSONAL';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(root.querySelector('.new-product-code mat-error')?.textContent).toContain('Product code must be unique');
+    expect(root.querySelector('mat-expansion-panel-header .code')?.textContent).toContain('PERSONAL');
   });
 });

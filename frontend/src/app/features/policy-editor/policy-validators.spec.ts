@@ -1,11 +1,16 @@
-import { FormControl, FormGroup, type ValidatorFn } from '@angular/forms';
+import { type AbstractControl, FormControl, FormGroup, type ValidatorFn } from '@angular/forms';
 import {
   POLICY_MESSAGES,
   ShowOnInvalidErrorStateMatcher,
+  PRODUCT_CODE_PATTERN,
+  REASON_CODE_PATTERN,
   amountString,
+  codeShape,
   firstErrorMessage,
   lessThanSibling,
   nonEmptyList,
+  normaliseReasonCode,
+  notIn,
   positiveDecimal,
   rateString,
   requiredText,
@@ -163,5 +168,52 @@ describe('policy validators (BR-19 mirror of policy_validation.py)', () => {
     expect(firstErrorMessage({ flag: true })).toBeNull();
     expect(firstErrorMessage({ a: 'First', b: 'Second' })).toBe('First');
     expect(firstErrorMessage({ flag: true, b: 'Second' })).toBe('Second');
+  });
+});
+
+describe('reason-code and product-code validators (E4-S3)', () => {
+  it('uses the exact messages of the story and the backend', () => {
+    expect(POLICY_MESSAGES.reasonRequired).toBe('Required');
+    expect(POLICY_MESSAGES.codeExists).toBe('Code already exists');
+    expect(POLICY_MESSAGES.productCodeUnique).toBe('Product code must be unique');
+  });
+
+  it('requiredText takes the message to show for an empty value', () => {
+    expect(run(requiredText(POLICY_MESSAGES.reasonRequired), '  ')).toEqual({ required: 'Required' });
+    expect(run(requiredText(), '')).toEqual({ required: POLICY_MESSAGES.required });
+    expect(run(requiredText(POLICY_MESSAGES.reasonRequired), 'x')).toBeNull();
+  });
+
+  it('notIn flags a value already taken by another control, ignoring blanks', () => {
+    const taken = (): readonly string[] => ['PERSONAL', 'VEHICLE'];
+    const validator = notIn(taken, POLICY_MESSAGES.productCodeUnique, 'unique');
+    expect(run(validator, 'PERSONAL')).toEqual({ unique: 'Product code must be unique' });
+    expect(run(validator, ' VEHICLE ')).toEqual({ unique: 'Product code must be unique' });
+    expect(run(validator, 'GOLD')).toBeNull();
+    expect(run(validator, '')).toBeNull();
+  });
+
+  it('notIn hands the validated control to the lookup so a control can exclude itself', () => {
+    const seen: AbstractControl[] = [];
+    const control = new FormControl('A');
+    notIn((self) => (seen.push(self), []), 'm', 'k')(control);
+    expect(seen).toEqual([control]);
+  });
+
+  it('notIn compares after normalising, so a lower-case reason code still collides', () => {
+    const validator = notIn(() => ['R-SCR-01'], POLICY_MESSAGES.codeExists, 'exists', normaliseReasonCode);
+    expect(run(validator, ' r-scr-01 ')).toEqual({ exists: 'Code already exists' });
+  });
+
+  it('codeShape accepts the backend patterns and skips empty values', () => {
+    const reason = codeShape(REASON_CODE_PATTERN, 'bad reason', normaliseReasonCode);
+    expect(run(reason, 'R-EMP-01')).toBeNull();
+    expect(run(reason, 'r-emp-01')).toBeNull();
+    expect(run(reason, 'R-EMPLOYER-01')).toEqual({ codeFormat: 'bad reason' });
+    expect(run(reason, '')).toBeNull();
+    const product = codeShape(PRODUCT_CODE_PATTERN, 'bad product');
+    expect(run(product, 'GOLD')).toBeNull();
+    expect(run(product, 'gold')).toEqual({ codeFormat: 'bad product' });
+    expect(run(product, 'G')).toEqual({ codeFormat: 'bad product' });
   });
 });

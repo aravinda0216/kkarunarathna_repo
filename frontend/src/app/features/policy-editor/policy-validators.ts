@@ -24,10 +24,21 @@ export const POLICY_MESSAGES = {
   amountFormat: 'Enter an amount with at most 2 decimal places',
   rateFormat: 'Enter a rate below 100 with at most 2 decimal places',
   nameLength: 'Use at most 60 characters',
+  reasonRequired: 'Required',
+  reasonLength: 'Use at most 300 characters',
+  codeExists: 'Code already exists',
+  reasonCodeFormat: 'Use the format X-XXX-00, e.g. R-EMP-01',
+  productCodeUnique: 'Product code must be unique',
+  productCodeFormat: 'Use 2-20 capital letters, digits or _',
 } as const;
 
 export const SCORE_MIN = 300;
 export const SCORE_MAX = 900;
+
+/** Backend code patterns (backend/src/types/policy_document.py). */
+export const REASON_CODE_PATTERN = /^[A-Z]-[A-Z]{2,4}-[0-9]{2}$/;
+export const PRODUCT_CODE_PATTERN = /^[A-Z][A-Z0-9_]{1,19}$/;
+export const REASON_TEXT_MAX = 300;
 
 const WHOLE_NUMBER = /^\d+$/;
 const AMOUNT = /^\d{1,12}(\.\d{1,2})?$/;
@@ -48,9 +59,40 @@ function patternError(pattern: RegExp, key: string, message: string): ValidatorF
   };
 }
 
-/** Value must not be empty or whitespace. */
-export function requiredText(): ValidatorFn {
-  return (control) => (textOf(control) === '' ? { required: POLICY_MESSAGES.required } : null);
+/** Value must not be empty or whitespace; `message` is what the field then shows. */
+export function requiredText(message: string = POLICY_MESSAGES.required): ValidatorFn {
+  return (control) => (textOf(control) === '' ? { required: message } : null);
+}
+
+/** Reason codes are compared and stored in capitals, whatever the user typed. */
+export function normaliseReasonCode(text: string): string {
+  return text.trim().toUpperCase();
+}
+
+const keep = (text: string): string => text.trim();
+
+/** A non-empty value must match a backend code pattern (after `normalise`). */
+export function codeShape(pattern: RegExp, message: string, normalise: (text: string) => string = keep): ValidatorFn {
+  return (control): ValidationErrors | null => {
+    const text = textOf(control);
+    return text === '' || pattern.test(normalise(text)) ? null : { codeFormat: message };
+  };
+}
+
+/**
+ * A non-empty value must not equal any code in `taken(control)`; the lookup receives the control
+ * under validation so it can leave that control's own entry out.
+ */
+export function notIn(
+  taken: (self: AbstractControl) => readonly string[],
+  message: string,
+  key: string,
+  normalise: (text: string) => string = keep,
+): ValidatorFn {
+  return (control): ValidationErrors | null => {
+    const text = textOf(control);
+    return text !== '' && taken(control).some((code) => normalise(code) === normalise(text)) ? { [key]: message } : null;
+  };
 }
 
 /** Text must be at most `max` characters long. */

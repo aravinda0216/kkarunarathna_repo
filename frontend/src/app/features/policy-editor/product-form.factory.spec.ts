@@ -2,6 +2,7 @@ import type { PolicyProduct } from '../../core/models/policy.models';
 import { POLICY_MESSAGES, firstErrorMessage } from './policy-validators';
 import {
   FIELD_SECTIONS,
+  createBlankProductForm,
   createProductForm,
   productErrorCount,
   scoreBand,
@@ -150,6 +151,16 @@ describe('product-form factory', () => {
       form.controls.auto_reject_score.setValue('600');
       form.controls.auto_approve_score.setValue('abc');
       expect(scoreBand(form)).toBeNull();
+    });
+  });
+
+  describe('createBlankProductForm (E4-S3)', () => {
+    it('starts empty with every field and the document list in error', () => {
+      const form = createBlankProductForm();
+      expect(Object.values(form.getRawValue()).every((value) => value === '' || (Array.isArray(value) && value.length === 0))).toBe(true);
+      expect(productErrorCount(form)).toBe(12);
+      expect(firstErrorMessage(form.controls.name.errors)).toBe(POLICY_MESSAGES.required);
+      expect(firstErrorMessage(form.controls.required_documents.errors)).toBe(POLICY_MESSAGES.documents);
     });
   });
 });

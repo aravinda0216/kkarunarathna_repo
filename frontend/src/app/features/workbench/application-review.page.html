@@ -1,0 +1,113 @@
+<a class="back" routerLink="/workbench">
+  <mat-icon aria-hidden="true">arrow_back</mat-icon>
+  Back to queue
+</a>
+
+@switch (loadState()) {
+  @case ('loading') {
+    <p class="loading" role="status">Loading application</p>
+  }
+  @case ('failed') {
+    <tl-error-alert title="Could not load" [message]="loadFailedMessage" />
+    <button mat-stroked-button type="button" class="retry" (click)="load()">Try again</button>
+  }
+  @case ('ready') {
+    @if (application(); as app) {
+      <tl-page-header [title]="'Application ' + app.id" [subtitle]="app.applicant_name + ', ' + app.product_name">
+        <tl-status-chip [label]="app.state | stateLabel" [tone]="stateTone(app.state)" />
+      </tl-page-header>
+
+      <tl-error-alert title="Action not completed" [message]="actionError()" />
+
+      <div class="panels">
+        <section class="panel" aria-labelledby="loan-heading">
+          <h2 id="loan-heading" class="panel-title">Loan request</h2>
+          <dl class="facts">
+            <dt>Amount</dt>
+            <dd class="tl-num">{{ app.amount | inrMoney }}</dd>
+            <dt>Tenure</dt>
+            <dd class="tl-num">{{ app.tenure_months }} months</dd>
+            <dt>Declared monthly income</dt>
+            <dd class="tl-num">{{ app.declared_monthly_income | inrMoney }}</dd>
+            <dt>Submitted</dt>
+            <dd class="tl-num">{{ app.submitted_at | date: 'd MMM y' }}</dd>
+            <dt>PAN</dt>
+            <dd class="mono">{{ app.pan_masked | maskPan }}</dd>
+            <dt>Aadhaar</dt>
+            <dd class="mono">{{ app.aadhaar_masked | maskAadhaar }}</dd>
+          </dl>
+        </section>
+
+        <section class="panel" aria-labelledby="assessment-heading">
+          <h2 id="assessment-heading" class="panel-title">Assessment</h2>
+          <dl class="facts">
+            <dt>Score</dt>
+            <dd class="tl-num score">{{ app.score ?? '-' }}</dd>
+            <dt>Decided under</dt>
+            <dd class="tl-num">Policy v{{ app.policy_version }}</dd>
+          </dl>
+          @if (app.bureau_flags; as flags) {
+            <dl class="facts flags">
+              <dt>Prior default</dt>
+              <dd>{{ flags.prior_default ? 'Yes' : 'No' }}</dd>
+              <dt>Recent delinquency</dt>
+              <dd>{{ flags.recent_delinquency ? 'Yes' : 'No' }}</dd>
+              <dt>High existing EMI</dt>
+              <dd>{{ flags.high_existing_emi ? 'Yes' : 'No' }}</dd>
+            </dl>
+          } @else {
+            <p class="muted">Bureau flags are not available for this application.</p>
+          }
+        </section>
+      </div>
+
+      <section class="reasons" aria-labelledby="reasons-heading">
+        <h2 id="reasons-heading" class="panel-title">Reason codes</h2>
+        @if (app.decision.reason_codes.length === 0) {
+          <p class="muted">The decision recorded no reason codes.</p>
+        } @else {
+          <ul>
+            @for (reason of app.decision.reason_codes; track reason.code) {
+              <li>
+                <span class="mono code">{{ reason.code }}</span>
+                <span>{{ reason.internal_description ?? reason.customer_message }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+
+      <section class="documents" aria-labelledby="documents-heading">
+        <h2 id="documents-heading" class="panel-title">Documents</h2>
+        <tl-document-review-table
+          [documents]="app.documents"
+          [busy]="busy()"
+          (verify)="verify($event)"
+          (reject)="rejectDocument($event)"
+        />
+      </section>
+
+      <section class="decision" aria-labelledby="decision-heading">
+        <h2 id="decision-heading" class="panel-title">Decision</h2>
+        <div class="actions">
+          <button mat-flat-button type="button" aria-describedby="approve-hint" [disabled]="!canApprove() || busy()" (click)="approve()">
+            Approve
+          </button>
+          <button mat-stroked-button type="button" aria-describedby="reupload-hint" [disabled]="!canRequestReupload() || busy()" (click)="requestReupload()">
+            Request re-upload
+          </button>
+          <button mat-stroked-button type="button" class="danger" [disabled]="!isDecisionOpen() || busy()" (click)="rejectApplication(app)">
+            Reject application
+          </button>
+        </div>
+        @if (!isDecisionOpen()) {
+          <p class="hint closed" role="status">
+            No decision can be recorded while the application is {{ app.state | stateLabel }}.
+          </p>
+        }
+        <p id="approve-hint" class="hint">Approve unlocks when every document is verified.</p>
+        <p id="reupload-hint" class="hint">Request re-upload unlocks when at least one document is rejected.</p>
+      </section>
+    }
+  }
+}

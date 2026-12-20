@@ -35,7 +35,7 @@
     }
   </header>
 
-  <tl-policy-tabs current="products" />
+  <tl-policy-tabs [current]="tab()" />
 
   @switch (store.loadState()) {
     @case ('loading') {
@@ -54,15 +54,31 @@
         />
       }
 
-      <mat-accordion multi class="panels">
-        @for (entry of store.products(); track entry.code) {
-          <tl-product-panel
-            [entry]="entry"
-            [documentTypes]="store.documentTypes()"
-            [expanded]="$first || store.openCodes().includes(entry.code)"
-          />
-        }
-      </mat-accordion>
+      @if (tab() === 'reason-codes') {
+        <tl-reason-codes-table
+          [entries]="store.reasonCodes()"
+          (added)="store.addReasonCode($event)"
+          (removed)="store.removeReasonCode($event)"
+        />
+      } @else {
+        <div class="products-bar">
+          <p class="products-note">
+            Adding a product that uses existing rule types is configuration only: no code change or deployment.
+          </p>
+          <button mat-stroked-button type="button" class="add-product" (click)="addProduct()">
+            <mat-icon aria-hidden="true">add</mat-icon>Add product
+          </button>
+        </div>
+        <mat-accordion multi class="panels">
+          @for (entry of store.products(); track entry.codeControl ?? entry.code) {
+            <tl-product-panel
+              [entry]="entry"
+              [documentTypes]="store.documentTypes()"
+              [expanded]="$first || entry === store.addedProduct() || store.openCodes().includes(entry.code)"
+            />
+          }
+        </mat-accordion>
+      }
 
       <div class="publish-bar">
         <p class="summary" role="status">

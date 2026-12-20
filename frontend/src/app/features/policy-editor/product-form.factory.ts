@@ -104,11 +104,29 @@ function control(value: string | number, validators: ValidatorFn[]): FormControl
   return new FormControl(String(value), { nonNullable: true, validators: [requiredText(), ...validators] });
 }
 
-function scoreControl(value: number, extra: ValidatorFn[] = []): FormControl<string> {
+function scoreControl(value: string | number, extra: ValidatorFn[] = []): FormControl<string> {
   return control(value, [wholeNumberWithin(SCORE_MIN, SCORE_MAX, POLICY_MESSAGES.scoreRange), ...extra]);
 }
 
-function buildControls(product: PolicyProduct): ProductControls {
+/** Every value a product form is seeded with: a loaded product, or blanks for a new one. */
+export type ProductValues = Record<ProductField, string | number> & Pick<PolicyProduct, 'required_documents'>;
+
+const BLANK_PRODUCT: ProductValues = {
+  name: '',
+  min_monthly_income: '',
+  min_age: '',
+  max_age: '',
+  min_amount: '',
+  max_amount: '',
+  min_tenure_months: '',
+  max_tenure_months: '',
+  annual_rate: '',
+  auto_approve_score: '',
+  auto_reject_score: '',
+  required_documents: [],
+};
+
+function buildControls(product: ProductValues): ProductControls {
   const age = (): ValidatorFn => wholeNumberWithin(18, 100, POLICY_MESSAGES.ageRange);
   const tenure = (): ValidatorFn => wholeNumberWithin(1, 600, POLICY_MESSAGES.tenureRange);
   return {
@@ -139,14 +157,19 @@ function buildControls(product: PolicyProduct): ProductControls {
   };
 }
 
-/** Builds the validated form for one product of the active policy document. */
-export function createProductForm(product: PolicyProduct): ProductForm {
+/** Builds the validated form for one product of the active policy document (or a blank one). */
+export function createProductForm(product: ProductValues): ProductForm {
   const form = new FormGroup(buildControls(product));
   for (const [source, dependent] of DEPENDENCIES) {
     form.controls[source].valueChanges.subscribe(() => form.controls[dependent].updateValueAndValidity());
     form.controls[dependent].updateValueAndValidity();
   }
   return form;
+}
+
+/** The empty form behind 'Add product': every field is required, so it blocks Publish until filled. */
+export function createBlankProductForm(): ProductForm {
+  return createProductForm(BLANK_PRODUCT);
 }
 
 /** Number of fields (including the documents list) currently showing an error. */

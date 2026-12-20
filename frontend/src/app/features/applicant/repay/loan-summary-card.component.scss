@@ -1,0 +1,63 @@
+:host {
+  display: block;
+}
+
+.card {
+  min-width: 0;
+  padding: 24px;
+  border-top: var(--tl-rule) solid var(--tl-accent);
+  border-radius: var(--tl-radius-lg);
+  background: var(--mat-sys-surface);
+  box-shadow: var(--tl-shadow-1);
+}
+
+.title {
+  margin: 0 0 16px;
+  overflow-wrap: anywhere;
+  color: var(--tl-ink);
+  font: var(--tl-font-section);
+  font-size: 1.3rem;
+  letter-spacing: var(--tl-tracking-tight);
+}
+
+.loan-id {
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px 20px;
+  margin: 0;
+}
+
+.fact {
+  min-width: 0;
+}
+
+dt {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-medium);
+}
+
+dd {
+  margin: 2px 0 0;
+  color: var(--tl-ink);
+  font-size: 1.125rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.terms {
+  margin: 16px 0 0;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.875rem;
+}
+
+@media (max-width: 560px) {
+  .card {
+    padding: 16px;
+  }
+}

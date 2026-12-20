@@ -187,4 +187,207 @@ describe('PolicyEditorStore', () => {
     http.expectNone('/api/v1/policies');
     expect(store.publishState()).toBe('idle');
   });
+
+  describe('reason codes (E4-S3)', () => {
+    const WITH_CODES: PolicyVersionDetail = {
+      ...ACTIVE,
+      document: {
+        ...ACTIVE.document,
+        reason_codes: [
+          { code: 'A-OK-01', internal_description: 'All rules passed', customer_message: 'Good news' },
+          { code: 'R-DOC-01', internal_description: 'Document failed', customer_message: 'We could not verify' },
+        ],
+      },
+    };
+    const NEW_CODE = { code: 'R-CUS-01', internal_description: 'Custom internal', customer_message: 'Custom message' };
+
+    it('AC1: lists every code with its texts and marks the engine-required ones', () => {
+      flushLoad(WITH_CODES);
+      expect(store.reasonCodes().map((entry) => [entry.code, entry.required])).toEqual([
+        ['A-OK-01', true],
+        ['R-DOC-01', false],
+      ]);
+      expect(store.reasonCodes()[1]?.form.getRawValue()).toEqual({
+        internal_description: 'Document failed',
+        customer_message: 'We could not verify',
+      });
+    });
+
+    it('AC1: an empty description or message is a Required error that blocks Publish', () => {
+      flushLoad(WITH_CODES);
+      const form = store.reasonCodes()[1]?.form;
+      form?.controls.customer_message.setValue('  ');
+      expect(form?.controls.customer_message.errors).toEqual({ required: 'Required' });
+      expect(store.errorCount()).toBe(1);
+      expect(store.canPublish()).toBe(false);
+      form?.controls.customer_message.setValue('Fixed');
+      expect(store.canPublish()).toBe(true);
+    });
+
+    it('AC1: texts are limited to the 300 characters the backend accepts', () => {
+      flushLoad(WITH_CODES);
+      const control = store.reasonCodes()[1]?.form.controls.internal_description;
+      control?.setValue('x'.repeat(301));
+      expect(store.errorCount()).toBe(1);
+      control?.setValue('x'.repeat(300));
+      expect(store.errorCount()).toBe(0);
+    });
+
+    it('AC2: adds a new, deletable reason code at the end of the list', () => {
+      flushLoad(WITH_CODES);
+      expect(store.addReasonCode(NEW_CODE)).toBe(true);
+      const added = store.reasonCodes().at(-1);
+      expect(added?.code).toBe('R-CUS-01');
+      expect(added?.required).toBe(false);
+      expect(store.errorCount()).toBe(0);
+    });
+
+    it('AC2: a duplicate code is refused and the list is unchanged', () => {
+      flushLoad(WITH_CODES);
+      expect(store.addReasonCode({ ...NEW_CODE, code: 'a-ok-01' })).toBe(false);
+      expect(store.reasonCodes()).toHaveLength(2);
+    });
+
+    it('AC2: deletes an optional code but never an engine-required one', () => {
+      flushLoad(WITH_CODES);
+      expect(store.removeReasonCode('A-OK-01')).toBe(false);
+      expect(store.removeReasonCode('R-DOC-01')).toBe(true);
+      expect(store.removeReasonCode('R-UNKNOWN-01')).toBe(false);
+      expect(store.reasonCodes().map((entry) => entry.code)).toEqual(['A-OK-01']);
+    });
+
+    it('publishes the edited, added and removed reason codes', () => {
+      flushLoad(WITH_CODES);
+      store.reasonCodes()[0]?.form.controls.customer_message.setValue('  Edited  ');
+      store.addReasonCode(NEW_CODE);
+      store.removeReasonCode('R-DOC-01');
+      store.publish('Reason codes').subscribe();
+      const body = http.expectOne({ method: 'POST', url: '/api/v1/policies' }).request.body as PolicyPublishRequest;
+      expect(body.document.reason_codes).toEqual([
+        { code: 'A-OK-01', internal_description: 'All rules passed', customer_message: 'Edited' },
+        NEW_CODE,
+      ]);
+    });
+  });
+
+  describe('add product (E4-S3)', () => {
+    it('AC3: opens an empty product that blocks Publish until it is complete', () => {
+      flushLoad();
+      store.addProduct();
+      const entry = store.products().at(-1);
+      expect(store.products()).toHaveLength(3);
+      expect(store.addedProduct()).toBe(entry);
+      expect(entry?.code).toBe('');
+      expect(entry?.codeControl?.value).toBe('');
+      expect(entry?.form.controls.name.value).toBe('');
+      expect(entry?.form.controls.required_documents.value).toEqual([]);
+      expect(store.errorCount()).toBeGreaterThan(0);
+      expect(store.canPublish()).toBe(false);
+    });
+
+    it('AC3: a product code that duplicates an existing one must be unique', () => {
+      flushLoad();
+      store.addProduct();
+      const code = store.products().at(-1)?.codeControl;
+      code?.setValue('PERSONAL');
+      expect(code?.errors).toEqual({ unique: 'Product code must be unique' });
+      code?.setValue('GOLD');
+      expect(code?.errors).toBeNull();
+    });
+
+    it('AC3: two new products cannot share a code, and fixing one clears the other', () => {
+      flushLoad();
+      store.addProduct();
+      store.addProduct();
+      const [first, second] = store.products().slice(-2);
+      first?.codeControl?.setValue('GOLD');
+      second?.codeControl?.setValue('GOLD');
+      expect(first?.codeControl?.errors).toEqual({ unique: 'Product code must be unique' });
+      expect(second?.codeControl?.errors).toEqual({ unique: 'Product code must be unique' });
+      second?.codeControl?.setValue('SILVER');
+      expect(first?.codeControl?.errors).toBeNull();
+    });
+
+    it('AC3: a code outside the backend pattern is an error', () => {
+      flushLoad();
+      store.addProduct();
+      const code = store.products().at(-1)?.codeControl;
+      code?.setValue('gold');
+      expect(code?.errors).toEqual({ codeFormat: 'Use 2-20 capital letters, digits or _' });
+      code?.setValue('');
+      expect(code?.errors).toEqual({ required: 'Enter a value' });
+    });
+
+    it('AC4: publishes a valid GOLD product with its code and decimal strings', () => {
+      flushLoad();
+      store.addProduct();
+      const entry = store.products().at(-1);
+      entry?.codeControl?.setValue(' GOLD ');
+      entry?.form.setValue({
+        name: 'Gold Loan',
+        min_monthly_income: '10000.00',
+        min_age: '21',
+        max_age: '70',
+        min_amount: '25000.00',
+        max_amount: '1000000.00',
+        min_tenure_months: '6',
+        max_tenure_months: '36',
+        annual_rate: '9.00',
+        auto_approve_score: '680',
+        auto_reject_score: '540',
+        required_documents: [{ document_type: 'ID_PROOF', label: 'ID proof' }],
+      });
+      expect(store.errorCount()).toBe(0);
+      expect(entry?.code).toBe('GOLD');
+      store.publish('Add GOLD').subscribe();
+      const body = http.expectOne({ method: 'POST', url: '/api/v1/policies' }).request.body as PolicyPublishRequest;
+      expect(body.document.products.at(-1)).toEqual({
+        code: 'GOLD',
+        name: 'Gold Loan',
+        min_monthly_income: '10000.00',
+        min_age: 21,
+        max_age: 70,
+        min_amount: '25000.00',
+        max_amount: '1000000.00',
+        min_tenure_months: 6,
+        max_tenure_months: 36,
+        annual_rate: '9.00',
+        auto_approve_score: 680,
+        auto_reject_score: 540,
+        required_documents: [{ document_type: 'ID_PROOF', label: 'ID proof' }],
+      });
+    });
+
+    it('a server error for a new product lands on its form and opens it', () => {
+      flushLoad();
+      store.addProduct();
+      const entry = store.products().at(-1);
+      entry?.codeControl?.setValue('GOLD');
+      entry?.form.patchValue({ name: 'Gold Loan' });
+      entry?.form.controls.required_documents.setValue([{ document_type: 'ID_PROOF', label: 'ID proof' }]);
+      for (const key of ['min_monthly_income', 'min_amount', 'max_amount', 'annual_rate'] as const) {
+        entry?.form.controls[key].setValue('10.00');
+      }
+      entry?.form.controls.max_amount.setValue('20.00');
+      entry?.form.patchValue({
+        min_age: '21',
+        max_age: '60',
+        min_tenure_months: '6',
+        max_tenure_months: '12',
+        auto_approve_score: '700',
+        auto_reject_score: '500',
+      });
+      store.publish('Add GOLD').subscribe();
+      http.expectOne('/api/v1/policies').flush(
+        {
+          code: 'VALIDATION_ERROR',
+          message: 'Invalid',
+          details: { errors: [{ product_code: 'GOLD', field: 'name', message: 'Product name taken' }] },
+        },
+        { status: 422, statusText: 'Unprocessable' },
+      );
+      expect(entry?.form.controls.name.errors).toEqual({ server: 'Product name taken' });
+      expect(store.openCodes()).toEqual(['GOLD']);
+    });
+  });
 });

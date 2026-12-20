@@ -2,8 +2,8 @@
   <mat-expansion-panel-header class="product-header">
     <span class="head">
       <span class="identity">
-        <span class="code">{{ entry().code }}</span>
-        <span class="name">{{ entry().form.controls.name.value || entry().code }}</span>
+        <span class="code">{{ entry().code || 'New' }}</span>
+        <span class="name">{{ entry().form.controls.name.value || entry().code || 'New product' }}</span>
       </span>
       @let terms = entry().form.controls;
       <span class="terms tl-num">
@@ -31,6 +31,28 @@
   </mat-expansion-panel-header>
 
   <div class="body" [formGroup]="entry().form">
+    @if (entry().codeControl; as codeControl) {
+      <fieldset class="section">
+        <legend class="tl-eyebrow">Identity</legend>
+        <div class="fields">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="kind-text new-product-code">
+            <mat-label>Product code</mat-label>
+            <input
+              matInput
+              [id]="fieldId('code')"
+              [formControl]="codeControl"
+              autocomplete="off"
+              maxlength="20"
+            />
+            @if (codeMessage(); as error) {
+              <mat-error>{{ error }}</mat-error>
+            } @else {
+              <mat-hint>Unique, e.g. GOLD</mat-hint>
+            }
+          </mat-form-field>
+        </div>
+      </fieldset>
+    }
     @for (section of sections; track section.title) {
       <fieldset class="section">
         <legend class="tl-eyebrow">{{ section.title }}</legend>

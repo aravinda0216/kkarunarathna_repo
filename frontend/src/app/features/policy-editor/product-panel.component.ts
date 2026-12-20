@@ -7,14 +7,13 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import type { RequiredDocument } from '../../core/models/policy.models';
 import { InrMoneyPipe } from '../../shared/pipes/inr-money.pipe';
-import type { ProductEntry } from './policy-editor.store';
+import { type ProductEntry, entryErrorCount } from './policy-editor.store';
 import { SCORE_MAX, SCORE_MIN, ShowOnInvalidErrorStateMatcher, firstErrorMessage } from './policy-validators';
 import {
   FIELD_SECTIONS,
   type FieldKind,
   type FieldSpec,
   type ProductField,
-  productErrorCount,
   scoreBand,
 } from './product-form.factory';
 import { RequiredDocumentsChipsComponent } from './required-documents-chips.component';
@@ -55,8 +54,17 @@ export class ProductPanelComponent {
   protected readonly scoreMax = SCORE_MAX;
   private readonly money = new InrMoneyPipe();
 
+  private static nextId = 0;
+  /** Ids of a new product cannot use its (still editable, maybe empty) code. */
+  private readonly uid = ProductPanelComponent.nextId++;
+
   protected fieldId(key: string): string {
-    return `${this.entry().code.toLowerCase()}-${key}`;
+    const entry = this.entry();
+    return entry.codeControl === undefined ? `${entry.code.toLowerCase()}-${key}` : `new-product-${this.uid}-${key}`;
+  }
+
+  protected codeMessage(): string | null {
+    return firstErrorMessage(this.entry().codeControl?.errors ?? null);
   }
 
   protected inputMode(kind: FieldKind): string {
@@ -77,7 +85,7 @@ export class ProductPanelComponent {
   }
 
   protected errorCount(): number {
-    return productErrorCount(this.entry().form);
+    return entryErrorCount(this.entry());
   }
 
   /** Valid, ordered cut-offs, or null while either is in error. */

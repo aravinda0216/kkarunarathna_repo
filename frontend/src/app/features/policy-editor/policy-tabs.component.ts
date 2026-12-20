@@ -1,9 +1,9 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
-export type PolicyTab = 'products' | 'history';
+export type PolicyTab = 'products' | 'reason-codes' | 'history';
 
-/** Section links of the Policy Editor: the editable Products and the read-only History. */
+/** Section links of the Policy Editor: the editable Products and Reason codes, and the read-only History. */
 @Component({
   selector: 'tl-policy-tabs',
   imports: [RouterLink],
@@ -12,6 +12,13 @@ export type PolicyTab = 'products' | 'history';
     <nav class="tabs" aria-label="Policy editor sections">
       <a class="tab" routerLink="/policy" [attr.aria-current]="current() === 'products' ? 'page' : null"
         >Products</a
+      >
+      <a
+        class="tab"
+        routerLink="/policy"
+        [queryParams]="{ tab: 'reason-codes' }"
+        [attr.aria-current]="current() === 'reason-codes' ? 'page' : null"
+        >Reason codes</a
       >
       <a
         class="tab"

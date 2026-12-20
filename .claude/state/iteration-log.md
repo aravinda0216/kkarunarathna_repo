@@ -189,3 +189,12 @@ Stories: E4-S2, E5-S5, E6-S2, E7-S3, E8-S4, E10-S3
   Ownership decisions (carried from group F): routers define service providers locally (src/api/dependencies.py untouched); no edits to existing tests/factories/*.py, tests/conftest.py or tests/api/conftest.py; new helpers go in the story's own test files or new tests/factories/<area>.py.
   Open spec questions touched: DOCS_PENDING resume_state rule (E6-S2 reject-from-DOCS_PENDING and re-upload restore delegate to existing E6-S1 service behaviour, no new guard); payment_status derivation (not needed by any group G AC).
   Resume (session 9): contract reconciled with the interrupted evaluator's probe drafts (prelude/api_g0N/t_g07/s_g01/validator; float-free numbers, fullmatch patterns, redacted safe() bodies, byte-offset log segment), finalised by evaluator (R1-R8; 28 checks + 21 files) and pushed as a6f1874. Batch 1 spawned: E5-S5, E6-S2, E7-S3, E8-S4, E10-S3 (5 teammates). E4-S2 waits for batch 2.
+
+## Group I — micro-DAG
+Stories: E4-S3, E7-S5, E9-S2, E9-S3, E11-S2, E11-S3
+  No same-group Produces/Consumes edges. Shared surfaces: frontend app routes (each feature owns its *.routes.ts, already wired), e2e fixtures (additive only), .github/workflows/ci.yml (E11-S3 sole editor).
+  Phase 1 batch 1 (4 parallel UI teammates, shared dev servers :8000 SEED_DEMO_DATA=true / :4200 started by lead): E4-S3 || E7-S5 || E9-S2 || E9-S3
+  Phase 1 batch 2 (2 parallel teammates, dev servers stopped by lead so ports are free): E11-S2 (init.sh, env-overridable ports) || E11-S3 (architecture/PII/perf tests, quality_gate.py, ci.yml)
+  Phase 3: lead integration - full suite, ruff, mypy, frontend test/lint/tsc, coverage ratchet; checkpoint commits (no push); sprint contract proposed; no features.json updates.
+  Carried nits from group H, fixed only where group I touches the same files: staff pages overflow at 360 px; table caption size.
+  Open spec question: DOCS_PENDING resume_state rule remains undecided; no guard added (report if a story needs it).

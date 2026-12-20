@@ -14,14 +14,21 @@ describe('PolicyTabsComponent', () => {
     return Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('a'));
   }
 
-  it('links Products and History and marks the current section', () => {
+  it('links Products, Reason codes and History and marks the current section', () => {
     fixture.componentRef.setInput('current', 'history');
     fixture.detectChanges();
-    expect(links().map((a) => a.textContent?.trim())).toEqual(['Products', 'History']);
-    expect(links().map((a) => a.getAttribute('href'))).toEqual(['/policy', '/policy/history']);
-    expect(links().map((a) => a.getAttribute('aria-current'))).toEqual([null, 'page']);
+    expect(links().map((a) => a.textContent?.trim())).toEqual(['Products', 'Reason codes', 'History']);
+    expect(links().map((a) => a.getAttribute('href'))).toEqual([
+      '/policy',
+      '/policy?tab=reason-codes',
+      '/policy/history',
+    ]);
+    expect(links().map((a) => a.getAttribute('aria-current'))).toEqual([null, null, 'page']);
     fixture.componentRef.setInput('current', 'products');
     fixture.detectChanges();
-    expect(links().map((a) => a.getAttribute('aria-current'))).toEqual(['page', null]);
+    expect(links().map((a) => a.getAttribute('aria-current'))).toEqual(['page', null, null]);
+    fixture.componentRef.setInput('current', 'reason-codes');
+    fixture.detectChanges();
+    expect(links().map((a) => a.getAttribute('aria-current'))).toEqual([null, 'page', null]);
   });
 });

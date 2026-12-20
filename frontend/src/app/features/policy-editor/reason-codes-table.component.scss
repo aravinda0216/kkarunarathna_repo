@@ -1,0 +1,113 @@
+@use '../../shared/styles/ledger-table' as ledger;
+
+// Ledger reason-code table: the shared ledger table (same caption, header and cell styling as the
+// admin and operations tables) with editable text areas, plus a ruled form below to add a code.
+// Theme tokens only.
+
+@include ledger.ledger-table;
+
+:host {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+
+.note {
+  max-width: 72ch;
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-medium);
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+table {
+  min-width: 760px;
+}
+
+tbody td,
+tbody th {
+  vertical-align: top;
+}
+
+.col-code {
+  width: 150px;
+}
+
+.col-actions {
+  width: 72px;
+  text-align: center;
+}
+
+// The row header repeats the ledger cell look; the code stays one unbroken token.
+.code-cell {
+  padding: 22px 12px 10px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  background: transparent;
+  color: var(--tl-ink);
+  font: inherit;
+  letter-spacing: normal;
+  text-align: left;
+  text-transform: none;
+  white-space: nowrap;
+}
+
+tbody tr:last-child .code-cell {
+  border-bottom: 0;
+}
+
+.code {
+  display: block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-weight: 600;
+}
+
+.lock {
+  display: block;
+  margin-top: 2px;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
+.actions {
+  padding-top: 18px;
+  text-align: center;
+}
+
+mat-form-field {
+  width: 100%;
+  min-width: 0;
+}
+
+.add {
+  display: grid;
+  gap: 8px;
+  padding: 16px 20px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--tl-radius-md);
+  background: var(--mat-sys-surface);
+
+  h2 {
+    margin: 0;
+    font: var(--mat-sys-title-medium);
+  }
+}
+
+.add-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 2fr);
+  gap: 4px 16px;
+}
+
+.add-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+@media (max-width: 719px) {
+  .add-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,41 @@
+<section class="card" aria-labelledby="pay-heading">
+  <h2 id="pay-heading" class="title">Make a payment</h2>
+  <p class="hint">
+    Payments go to interest due first, then principal due. Your next EMI is
+    <strong class="tl-num">{{ loan().emi | inrMoney }}</strong>.
+  </p>
+  <form class="form" (submit)="onSubmit($event)" novalidate>
+    <mat-form-field appearance="outline" class="field">
+      <mat-label>Amount to pay (INR)</mat-label>
+      <input matInput inputmode="decimal" autocomplete="off" [formControl]="amount" />
+      <span matTextPrefix aria-hidden="true">₹&nbsp;</span>
+      @if (amount.invalid && amount.touched) {
+        <mat-error>{{ amountMessage() }}</mat-error>
+      }
+    </mat-form-field>
+    <button mat-flat-button type="submit" class="pay" [disabled]="busy()">
+      {{ busy() ? 'Posting...' : 'Pay now' }}
+    </button>
+  </form>
+  <tl-error-alert title="Payment not posted" [message]="error()" />
+
+  @if (result(); as posted) {
+    <div #allocation class="allocation" role="status" tabindex="-1">
+      <h3 class="allocation-title">Payment received</h3>
+      <dl class="rows">
+        <div><dt>Amount</dt><dd class="tl-num">{{ posted.repayment.amount | inrMoney }}</dd></div>
+        <div><dt>To interest</dt><dd class="tl-num">{{ posted.repayment.interest_allocated | inrMoney }}</dd></div>
+        <div><dt>To principal</dt><dd class="tl-num">{{ posted.repayment.principal_allocated | inrMoney }}</dd></div>
+        <div>
+          <dt>Extra to principal</dt>
+          <dd class="tl-num">{{ posted.repayment.excess_to_principal | inrMoney }}</dd>
+        </div>
+        <div>
+          <dt>Outstanding principal now</dt>
+          <dd class="tl-num">{{ posted.outstanding_principal | inrMoney }}</dd>
+        </div>
+        <div><dt>Bucket now</dt><dd>{{ posted.bucket | bucketLabel }}</dd></div>
+      </dl>
+    </div>
+  }
+</section>

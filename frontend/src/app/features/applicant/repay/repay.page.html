@@ -1,0 +1,75 @@
+<section class="repay" aria-labelledby="repay-heading">
+  <tl-applicant-masthead
+    eyebrow="Repay"
+    headingId="repay-heading"
+    title="My loans"
+    subtitle="See what you owe, check every instalment and pay from your phone."
+  />
+
+  @switch (store.listState()) {
+    @case ('loading') {
+      <p class="loading" role="status">Loading your loans...</p>
+    }
+    @case ('failed') {
+      <tl-error-alert title="Could not load your loans" message="Please check your connection and try again." />
+      <button mat-stroked-button type="button" class="retry" (click)="store.loadLoans()">Retry</button>
+    }
+    @default {
+      @if (store.loans().length === 0) {
+        <tl-empty-state title="You have no loans to repay yet" message="Loans appear here once they are approved and disbursed." icon="account_balance_wallet" />
+      } @else {
+        <nav aria-label="Your loans">
+          <ul class="loan-list">
+            @for (loan of store.loans(); track loan.id) {
+              <li>
+                <button
+                  type="button"
+                  class="loan-button"
+                  [attr.aria-current]="store.selectedId() === loan.id ? 'true' : null"
+                  (click)="store.select(loan.id)"
+                >
+                  <span class="product">{{ loan.product_name }}</span>
+                  <span class="outstanding tl-num">{{ loan.outstanding_principal | inrMoney }}</span>
+                  <span class="meta tl-num">{{ loan.id }} - {{ loan.bucket | bucketLabel }}</span>
+                </button>
+              </li>
+            }
+          </ul>
+        </nav>
+
+        @if (store.selected(); as loan) {
+          <div class="grid">
+            <tl-loan-summary-card [loan]="loan" />
+            @if (loan.state === 'CLOSED') {
+              <p class="closed" role="status">This loan is fully repaid. Nothing more is due.</p>
+            } @else {
+              <tl-payment-panel
+                [loan]="loan"
+                [busy]="store.paying()"
+                [error]="store.payError()"
+                [result]="store.result()"
+                (submitted)="store.pay($event)"
+              />
+            }
+          </div>
+
+          <section class="card" aria-labelledby="schedule-heading">
+            <h2 id="schedule-heading" class="section">Repayment schedule</h2>
+            @switch (store.scheduleState()) {
+              @case ('failed') {
+                <tl-error-alert title="Could not load the schedule" message="Please try again in a moment." />
+              }
+              @default {
+                @if (store.schedule(); as schedule) {
+                  <tl-schedule-table [instalments]="schedule.instalments" />
+                } @else {
+                  <p class="loading" role="status">Loading the schedule...</p>
+                }
+              }
+            }
+          </section>
+        }
+      }
+    }
+  }
+</section>

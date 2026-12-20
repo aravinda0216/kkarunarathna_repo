@@ -1,0 +1,76 @@
+<section class="panel" aria-labelledby="eod-heading">
+  <h2 id="eod-heading" class="panel-title">End of day</h2>
+  <p class="muted">Recalculates days past due and delinquency buckets for every ACTIVE loan.</p>
+  <button mat-flat-button type="button" [disabled]="running()" (click)="run()">
+    {{ running() ? 'Running end-of-day' : 'Run end-of-day' }}
+  </button>
+
+  <tl-error-alert title="End-of-day not completed" [message]="errorMessage()" />
+
+  @if (result(); as summary) {
+    <div class="result" role="status" aria-live="polite">
+      <dl class="facts">
+        <dt>Business date</dt>
+        <dd class="tl-num">{{ formatDate(summary.business_date) }}</dd>
+        <dt>Loans processed</dt>
+        <dd class="tl-num">{{ summary.loans_processed }}</dd>
+        <dt>Bucket changes</dt>
+        <dd class="tl-num">{{ summary.bucket_changes }}</dd>
+      </dl>
+    </div>
+
+    <div class="table-card">
+      <div class="table-scroll">
+        <table>
+          <caption>Loans per bucket after end-of-day</caption>
+          <thead>
+            <tr>
+              @for (bucket of buckets; track bucket) {
+                <th scope="col" class="num">{{ bucket | bucketLabel }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              @for (bucket of buckets; track bucket) {
+                <td class="num tl-num">{{ summary.counts_by_bucket[bucket] }}</td>
+              }
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    @if (summary.changes.length > 0) {
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <caption>Bucket changes</caption>
+            <thead>
+              <tr>
+                <th scope="col">Loan</th>
+                <th scope="col">From</th>
+                <th scope="col">To</th>
+                <th scope="col" class="num">DPD</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (change of summary.changes; track change.loan_id) {
+                <tr>
+                  <th scope="row" class="mono id">{{ change.loan_id }}</th>
+                  <td>{{ change.from_bucket | bucketLabel }}</td>
+                  <td>{{ change.to_bucket | bucketLabel }}</td>
+                  <td class="num tl-num">{{ change.dpd }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    } @else {
+      <p class="note">No loan changed bucket in this run.</p>
+    }
+  } @else {
+    <p class="note">No end-of-day run in this session yet.</p>
+  }
+</section>
