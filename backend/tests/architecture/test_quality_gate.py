@@ -258,11 +258,6 @@ def test_real_tree_workflow_and_config_satisfy_the_strict_checks() -> None:
     assert gate.check_tsconfig_strict(REPO / "frontend") == []
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="NFR-13 debt reported to the lead: disbursement_service.disburse is 58 lines (> 50); "
-    "remove this marker once it is split (strict xfail fails when it starts passing)",
-)
 def test_real_tree_has_no_oversized_file_or_function() -> None:
     found = gate.check_lengths(REPO / "backend/src", ".py", 50, 300, label="backend")
     found += gate.check_lengths(REPO / "frontend/src", ".ts", 50, 300, label="frontend")

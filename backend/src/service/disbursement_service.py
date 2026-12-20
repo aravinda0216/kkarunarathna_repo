@@ -61,6 +61,12 @@ class DisbursementService:
         _check_amount(amount, loan)
 
         acknowledgement = self._rail.send(loan.id, Money(loan.approved_amount), source.value)
+        return self._record_release(loan, source, operator, acknowledgement)
+
+    def _record_release(
+        self, loan: Loan, source: FundingSource, operator: Actor, acknowledgement: object
+    ) -> Disbursement:
+        """Activate the loan and persist the disbursement and its audit entry."""
         disbursement_id = self._ids.next_id(_DISBURSEMENT_PREFIX)
         sequence = disbursement_id.removeprefix(f"{_DISBURSEMENT_PREFIX}-")
         # loans.application_id is a foreign key, so the application always exists.
