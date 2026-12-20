@@ -345,7 +345,7 @@
   },
   {
     "group": "I",
-    "evaluation": 12,
+    "evaluation": 13,
     "timestamp": "2026-12-20T00:00:00Z",
     "stories": [
       "E4-S3",
@@ -355,8 +355,8 @@
       "E11-S2",
       "E11-S3"
     ],
-    "verdict": "PASS_PENDING_DESIGN",
-    "design_status": "pending (D-I01..04 run separately by design-critic)",
+    "verdict": "PASS",
+    "design_status": "PASS (design critic specs/reviews/design/group-I/design-critic.md, all criteria >= 7, D-I01 re-scored after 0c732d0)",
     "checks": {
       "T-I01": "PASS",
       "T-I02": "PASS",
@@ -365,8 +365,14 @@
       "T-I05": "PASS",
       "T-I06": "PASS",
       "P-I01": "PASS",
-      "D-I01..04": "PENDING",
-      "architecture": "PASS"
-    }
+      "architecture": "PASS",
+      "D-I01": "PASS",
+      "D-I02": "PASS",
+      "D-I03": "PASS",
+      "D-I04": "PASS",
+      "regression E4-S2": "PASS",
+      "regression E4-S4": "PASS"
+    },
+    "head": "5adea49"
   }
 ]
