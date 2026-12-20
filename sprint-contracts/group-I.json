@@ -37,15 +37,15 @@
   "F233",
   "F234"
  ],
- "status": "proposed",
+ "status": "final",
  "proposed_by": "generator",
  "proposed_at": "2026-12-20",
  "notes": [
   "UI specs: e2e/tests/stories/E4-S3,E7-S5,E9-S2,E9-S3 (backend :8000 SEED_DEMO_DATA=true, frontend :4200; restart backend between runs).",
   "E11-S2: bash scripts/ci/test_init_sh.sh (spare ports) with ports free; E11-S3 tests under backend/tests/architecture, security, performance, integration.",
   "Generator-run (not a verdict): backend 2234 passed 1 xfailed 100% cov, ruff/mypy clean; frontend 577 passed, lint+tsc clean; 28 Playwright passed (18 skipped by design).",
-  "Known debt: strict xfail test_real_tree_has_no_oversized_file_or_function: disbursement_service.disburse is 58 lines (>50, NFR-13).",
-  "Design critic still to run for E4-S3, E7-S5, E9-S2, E9-S3 (>=7 each criterion)."
+  "Design critic still to run for E4-S3, E7-S5, E9-S2, E9-S3 (>=7 each criterion).",
+  "Debt cleared in be58601: disburse split below 50 lines; test_real_tree_has_no_oversized_file_or_function is no longer xfail and must PASS on the real tree."
  ],
  "test_checks": [
   {
@@ -62,6 +62,21 @@
    "id": "T-I03",
    "command": "bash scripts/ci/test_init_sh.sh",
    "expect": "all PASS, ports 8000/4200 free beforehand"
+  },
+  {
+   "id": "T-I04",
+   "command": "cd backend && uv run --frozen pytest tests/architecture tests/security tests/performance tests/integration -q -p no:cacheprovider -rx",
+   "expect": "all pass, zero xfail/xpass (layering, float-money, schema parity, PII, append-only, p95, NFR-13 length gate on real tree)"
+  },
+  {
+   "id": "T-I05",
+   "command": "cd backend && uv run --frozen python ../scripts/ci/quality_gate.py (or as documented in the script)",
+   "expect": "exit 0 on the real tree"
+  },
+  {
+   "id": "T-I06",
+   "command": "stop nothing on 8000/4200; bash init.sh in background; curl /health on :8000 and GET :4200; SIGTERM; verify ports freed; also run with 8000/4200 occupied to see non-zero exit with clear message",
+   "expect": "E11-S2 AC: single command starts both, health 200, clean shutdown, port-in-use message"
   }
  ],
  "playwright_checks": [
@@ -75,7 +90,10 @@
   {
    "id": "D-I01..04",
    "criterion": "E4-S3, E7-S5, E9-S2, E9-S3 honour their mockups and the Ledger language",
-   "expect": "every criterion >= 7"
+   "expect": "every criterion >= 7",
+   "status": "pending (design critic not run in this evaluation)"
   }
- ]
+ ],
+ "finalized_by": "evaluator",
+ "finalized_at": "2026-12-20"
 }
