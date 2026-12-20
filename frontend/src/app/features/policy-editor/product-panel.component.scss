@@ -175,6 +175,17 @@ input {
   font-variant-numeric: tabular-nums;
 }
 
+// Published versions: the values sit on a tinted ground so they read as fixed, not editable.
+.read-only {
+  ::ng-deep .mat-mdc-text-field-wrapper {
+    background: var(--mat-sys-surface-container-low);
+  }
+
+  input {
+    cursor: default;
+  }
+}
+
 // ---- Score band -----------------------------------------------------------------------
 
 .band {

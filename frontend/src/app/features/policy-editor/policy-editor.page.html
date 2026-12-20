@@ -35,6 +35,8 @@
     }
   </header>
 
+  <tl-policy-tabs current="products" />
+
   @switch (store.loadState()) {
     @case ('loading') {
       <p class="loading" role="status">Loading the active policy…</p>
@@ -44,35 +46,23 @@
       <button mat-stroked-button type="button" class="retry" (click)="store.load()">Retry</button>
     }
     @default {
+      @if (store.publishProblem(); as problem) {
+        <tl-error-alert
+          [title]="problemTitle(problem)"
+          [message]="problemMessage(problem)"
+          [details]="problem.details"
+        />
+      }
+
       <mat-accordion multi class="panels">
         @for (entry of store.products(); track entry.code) {
-          <tl-product-panel [entry]="entry" [documentTypes]="store.documentTypes()" [expanded]="$first" />
+          <tl-product-panel
+            [entry]="entry"
+            [documentTypes]="store.documentTypes()"
+            [expanded]="$first || store.openCodes().includes(entry.code)"
+          />
         }
       </mat-accordion>
-
-      <div class="server-check">
-        @switch (store.serverCheck().state) {
-          @case ('checking') {
-            <p class="check-note" role="status">Checking the policy with the server…</p>
-          }
-          @case ('valid') {
-            <p class="check-note check-ok" role="status">
-              <mat-icon aria-hidden="true">verified</mat-icon>
-              The server confirms this policy is valid and ready to publish.
-            </p>
-          }
-          @case ('invalid') {
-            <tl-error-alert
-              title="The server found problems"
-              message="Fix these before publishing:"
-              [details]="serverErrors()"
-            />
-          }
-          @case ('failed') {
-            <tl-error-alert title="Could not check the policy" [message]="checkFailedMessage" />
-          }
-        }
-      </div>
 
       <div class="publish-bar">
         <p class="summary" role="status">
@@ -84,10 +74,10 @@
             </span>
           } @else {
             <mat-icon class="summary-icon summary-ok" aria-hidden="true">check_circle</mat-icon>
-            <span><strong>All products pass validation.</strong> Publish checks the policy with the server.</span>
+            <span><strong>All products pass validation.</strong> Publish asks for a change note.</span>
           }
         </p>
-        <button mat-flat-button type="button" class="publish" [disabled]="!store.canPublish()" (click)="store.checkWithServer()">
+        <button mat-flat-button type="button" class="publish" [disabled]="!store.canPublish()" (click)="openPublish()">
           Publish
         </button>
       </div>

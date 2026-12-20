@@ -1,0 +1,78 @@
+<section class="version-view" aria-labelledby="version-heading">
+  <header class="masthead">
+    <div class="intro">
+      <p class="tl-eyebrow eyebrow">Lending policy</p>
+      <h1 id="version-heading">Policy version {{ version() }}</h1>
+      <p class="lede">
+        A read-only snapshot of the values this version applied. Published versions are immutable.
+      </p>
+    </div>
+    @if (detail(); as policy) {
+      <dl class="ledger">
+        <div class="version">
+          <dt>Version</dt>
+          <dd class="tl-num">v{{ policy.version }}</dd>
+        </div>
+        <div>
+          <dt>Published</dt>
+          <dd>
+            <time class="tl-num" [attr.datetime]="policy.published_at"
+              >{{ policy.published_at | date: 'd MMM y, HH:mm' : 'UTC' }} UTC</time
+            >
+          </dd>
+        </div>
+        <div>
+          <dt>By</dt>
+          <dd>{{ publisher(policy) }}</dd>
+        </div>
+        <div>
+          <dt>Products</dt>
+          <dd class="tl-num">{{ entries().length }}</dd>
+        </div>
+      </dl>
+    }
+  </header>
+
+  <tl-policy-tabs current="history" />
+
+  <a mat-button class="back" routerLink="/policy/history">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>Back to history
+  </a>
+
+  @switch (state()) {
+    @case ('loading') {
+      <p class="loading" role="status">Loading version {{ version() }}…</p>
+    }
+    @case ('missing') {
+      <tl-error-alert title="Version not found" [message]="missingMessage" />
+    }
+    @case ('failed') {
+      <tl-error-alert title="Could not load the version" [message]="failedMessage" />
+      <button mat-stroked-button type="button" class="retry" (click)="load()">Retry</button>
+    }
+    @default {
+      @if (detail(); as policy) {
+        <div class="banner" role="status">
+          <mat-icon aria-hidden="true">lock</mat-icon>
+          <div>
+            <h2>Version {{ policy.version }} ({{ label(policy) }}): read-only</h2>
+            <p>
+              Published by {{ publisher(policy) }} on
+              <time class="tl-num" [attr.datetime]="policy.published_at"
+                >{{ policy.published_at | date: 'd MMM y, HH:mm' : 'UTC' }} UTC</time
+              >. Change note: <span class="change-note">{{ policy.change_note }}</span>
+            </p>
+            @if (policy.status === 'ACTIVE') {
+              <p>This is the active version. <a routerLink="/policy">Open the editor</a> to publish a new one.</p>
+            }
+          </div>
+        </div>
+        <mat-accordion multi class="panels">
+          @for (entry of entries(); track entry.code) {
+            <tl-product-panel [entry]="entry" [readOnly]="true" [expanded]="$first" />
+          }
+        </mat-accordion>
+      }
+    }
+  }
+</section>

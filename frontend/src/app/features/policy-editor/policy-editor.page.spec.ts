@@ -1,9 +1,14 @@
-import { provideHttpClient } from '@angular/common/http';
-import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, type TestRequest, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
+import { provideRouter } from '@angular/router';
+import { errorInterceptor } from '../../core/http/error.interceptor';
 import type { PolicyProduct, PolicyVersionDetail } from '../../core/models/policy.models';
 import { POLICY_MESSAGES } from './policy-validators';
 import { PolicyEditorPage } from './policy-editor.page';
+import { PolicyHistoryPage } from './policy-history.page';
+import { PolicyVersionViewPage } from './policy-version-view.page';
 import { routes } from './policy.routes';
 
 const PERSONAL: PolicyProduct = {
@@ -40,7 +45,7 @@ describe('PolicyEditorPage', () => {
   let root: HTMLElement;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({ providers: [provideHttpClient(withInterceptors([errorInterceptor])), provideHttpClientTesting(), provideRouter([])] });
     http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(PolicyEditorPage);
     root = fixture.nativeElement as HTMLElement;
@@ -70,6 +75,15 @@ describe('PolicyEditorPage', () => {
 
   it('is the default route of the policy feature', () => {
     expect(routes[0]?.component).toBe(PolicyEditorPage);
+    load();
+  });
+
+  it('E4-S4: the policy feature also routes the history and a read-only version', () => {
+    expect(routes.map((route) => [route.path, route.component])).toEqual([
+      ['', PolicyEditorPage],
+      ['history', PolicyHistoryPage],
+      ['versions/:version', PolicyVersionViewPage],
+    ]);
     load();
   });
 
@@ -110,38 +124,91 @@ describe('PolicyEditorPage', () => {
     expect(publishButton().disabled).toBe(false);
   });
 
-  it('Publish checks the edited policy with the server and shows a valid result', () => {
-    load();
+  function openDialog(): HTMLElement {
     publishButton().click();
     fixture.detectChanges();
-    expect(root.querySelector('.server-check')?.textContent).toContain('Checking');
-    http.expectOne('/api/v1/policies/validate').flush({ valid: true, errors: [] });
+    return document.querySelector('tl-publish-dialog') as HTMLElement;
+  }
+
+  /** Confirms the dialog and returns the publish request once the dialog has closed. */
+  async function confirmWith(note: string): Promise<TestRequest> {
+    const dialog = openDialog();
+    const textarea = dialog.querySelector('textarea') as HTMLTextAreaElement;
+    textarea.value = note;
+    textarea.dispatchEvent(new Event('input'));
     fixture.detectChanges();
-    expect(root.querySelector('.server-check')?.textContent).toContain('ready to publish');
+    dialog.querySelector('form')?.dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+    return vi.waitFor(() => http.expectOne({ method: 'POST', url: '/api/v1/policies' }));
+  }
+
+  afterEach(() => TestBed.inject(MatDialog).closeAll());
+
+  it('AC1: Publish opens a dialog for the next version and posts nothing until a note is confirmed', () => {
+    load();
+    const dialog = openDialog();
+    expect(dialog.textContent).toContain('Publish new policy version');
+    expect(dialog.textContent).toContain('version 2');
+    dialog.querySelector('form')?.dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+    http.expectNone('/api/v1/policies');
+    expect(document.querySelector('tl-publish-dialog')).not.toBeNull();
   });
 
-  it('lists server validation errors', () => {
+  it('AC1: cancelling the dialog publishes nothing', () => {
     load();
-    publishButton().click();
-    http.expectOne('/api/v1/policies/validate').flush({
-      valid: false,
-      errors: [
-        { product_code: 'PERSONAL', field: 'min_age', message: POLICY_MESSAGES.age },
-        { product_code: null, field: 'reason_codes', message: 'Required reason code missing: R-SCR-02' },
-      ],
-    });
+    (openDialog().querySelector('button.cancel') as HTMLButtonElement).click();
     fixture.detectChanges();
-    const alert = root.querySelector('[role="alert"]')?.textContent ?? '';
-    expect(alert).toContain(`PERSONAL · min_age: ${POLICY_MESSAGES.age}`);
-    expect(alert).toContain('Policy · reason_codes: Required reason code missing: R-SCR-02');
+    http.expectNone('/api/v1/policies');
   });
 
-  it('reports an unreachable validation service', () => {
+  it('AC1: confirming posts the change note and shows Published version N in a snackbar', async () => {
     load();
-    publishButton().click();
-    http.expectOne('/api/v1/policies/validate').flush({}, { status: 503, statusText: 'Unavailable' });
+    const request = await confirmWith('Raise PERSONAL minimum income');
+    expect((request.request.body as { change_note: string }).change_note).toBe('Raise PERSONAL minimum income');
+    request.flush({ ...ACTIVE, version: 2, status: 'ACTIVE', source: 'EDITOR' });
+    load({ ...ACTIVE, version: 2, source: 'EDITOR', published_by: 'u-policy-manager', published_by_name: 'Priya Nair' });
+    expect(document.querySelector('simple-snack-bar, .mat-mdc-snack-bar-label')?.textContent).toContain('Published version 2');
+    expect(root.querySelector('.version dd')?.textContent?.trim()).toBe('v2');
+  });
+
+  it('AC2: a 422 highlights the field on its product, opens it and lists the rest', async () => {
+    load();
+    (await confirmWith('Rename')).flush(
+      {
+        code: 'VALIDATION_ERROR',
+        message: 'Invalid',
+        details: {
+          errors: [
+            { product_code: 'VEHICLE', field: 'name', message: 'Product name must be 1 to 60 characters' },
+            { product_code: null, field: 'change_note', message: 'Change note is required' },
+          ],
+        },
+      },
+      { status: 422, statusText: 'Unprocessable' },
+    );
     fixture.detectChanges();
-    expect(root.querySelector('[role="alert"]')?.textContent).toContain('Could not check the policy');
+    const alert = root.querySelector('tl-error-alert')?.textContent ?? '';
+    expect(alert).toContain('Publish failed: the server found 2 validation errors');
+    expect(alert).toContain('Policy · change_note: Change note is required');
+    const vehicle = root.querySelectorAll('tl-product-panel')[1] as HTMLElement;
+    expect(vehicle.querySelector('mat-expansion-panel.mat-expanded')).not.toBeNull();
+    expect(vehicle.querySelector('mat-error')?.textContent).toContain('Product name must be 1 to 60 characters');
+    expect(publishButton().disabled).toBe(true);
+  });
+
+  it('reports a failed publish without a field error', async () => {
+    load();
+    (await confirmWith('Note')).flush({}, { status: 503, statusText: 'Unavailable' });
+    fixture.detectChanges();
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('Nothing was published');
+    expect(publishButton().disabled).toBe(false);
+  });
+
+  it('links to the version history', () => {
+    load();
+    const link = Array.from(root.querySelectorAll('a')).find((a) => a.textContent?.trim() === 'History');
+    expect(link?.getAttribute('href')).toBe('/policy/history');
   });
 
   it('offers a retry when the policy cannot be loaded', () => {

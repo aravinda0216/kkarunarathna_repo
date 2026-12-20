@@ -30,6 +30,8 @@ export class RequiredDocumentsChipsComponent {
   readonly control = input.required<FormControl<RequiredDocument[]>>();
   readonly documentTypes = input<readonly RequiredDocument[]>([]);
   readonly inputId = input.required<string>();
+  /** Hides the add input and the remove buttons. */
+  readonly readOnly = input(false);
 
   private readonly queryInput = viewChild.required<ElementRef<HTMLInputElement>>('queryInput');
   protected readonly query = new FormControl('', { nonNullable: true });

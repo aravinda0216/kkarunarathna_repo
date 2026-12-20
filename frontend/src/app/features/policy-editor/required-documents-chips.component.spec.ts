@@ -12,7 +12,7 @@ const SLIPS: RequiredDocument = { document_type: 'SALARY_SLIPS_3M', label: 'Sala
 @Component({
   imports: [RequiredDocumentsChipsComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<tl-required-documents-chips [control]="control" [documentTypes]="types" inputId="docs-1" />`,
+  template: `<tl-required-documents-chips [control]="control" [documentTypes]="types" inputId="docs-1" [readOnly]="readOnly" />`,
 })
 class HostComponent {
   readonly control = new FormControl<RequiredDocument[]>([ID, ADDRESS], {
@@ -20,6 +20,7 @@ class HostComponent {
     validators: [nonEmptyList(POLICY_MESSAGES.documents)],
   });
   readonly types: readonly RequiredDocument[] = [ADDRESS, ID, SLIPS];
+  readOnly = false;
 }
 
 describe('RequiredDocumentsChipsComponent', () => {
@@ -139,5 +140,16 @@ describe('RequiredDocumentsChipsComponent', () => {
     pressEnter();
     expect(host.control.value).toEqual([ID, ADDRESS]);
     expect(input().value).toBe('ID_PROOF');
+  });
+
+  it('E4-S4: read-only keeps the chips but has no input, remove button or hint', () => {
+    fixture = TestBed.createComponent(HostComponent);
+    fixture.componentInstance.readOnly = true;
+    root = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    expect(chipLabels()).toEqual(['ID proof', 'Address proof']);
+    expect(root.querySelector('input')).toBeNull();
+    expect(root.querySelector('button[matchipremove]')).toBeNull();
+    expect(root.querySelector('mat-hint')).toBeNull();
   });
 });

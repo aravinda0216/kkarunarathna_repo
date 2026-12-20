@@ -26,11 +26,12 @@ const TYPES: readonly RequiredDocument[] = [{ document_type: 'ID_PROOF', label: 
 @Component({
   imports: [ProductPanelComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  template: `<tl-product-panel [entry]="entry" [documentTypes]="types" [expanded]="true" />`,
+  template: `<tl-product-panel [entry]="entry" [documentTypes]="types" [expanded]="true" [readOnly]="readOnly" />`,
 })
 class HostComponent {
   readonly entry: ProductEntry = { code: PERSONAL.code, form: createProductForm(PERSONAL) };
   readonly types = TYPES;
+  readOnly = false;
 }
 
 describe('ProductPanelComponent', () => {
@@ -120,5 +121,19 @@ describe('ProductPanelComponent', () => {
     fixture.detectChanges();
     expect(root.textContent).toContain(POLICY_MESSAGES.documents);
     expect(header()).toContain('1 error');
+  });
+
+  it('E4-S4: read-only mode shows every value in readonly inputs without add or remove controls', () => {
+    fixture = TestBed.createComponent(HostComponent);
+    fixture.componentInstance.readOnly = true;
+    root = fixture.nativeElement as HTMLElement;
+    fixture.detectChanges();
+    expect(field('min_age').readOnly).toBe(true);
+    expect(field('min_age').value).toBe('21');
+    expect(root.querySelectorAll('input[readonly]').length).toBe(FIELD_SECTIONS.flatMap((s) => s.fields).length);
+    expect(root.querySelector('.read-only')).not.toBeNull();
+    expect(root.querySelector('[placeholder="Add a document type"]')).toBeNull();
+    expect(root.querySelector('button[matchipremove]')).toBeNull();
+    expect(root.textContent).toContain('ID proof');
   });
 });

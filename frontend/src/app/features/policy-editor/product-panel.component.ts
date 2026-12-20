@@ -47,6 +47,8 @@ export class ProductPanelComponent {
   readonly entry = input.required<ProductEntry>();
   readonly documentTypes = input<readonly RequiredDocument[]>([]);
   readonly expanded = input(false);
+  /** Shows the values without letting them be edited (a published version, E4-S4). */
+  readonly readOnly = input(false);
 
   protected readonly sections = FIELD_SECTIONS;
   protected readonly scoreMin = SCORE_MIN;

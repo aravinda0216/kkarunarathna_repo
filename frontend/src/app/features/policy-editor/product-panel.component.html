@@ -40,6 +40,7 @@
               appearance="outline"
               subscriptSizing="dynamic"
               [class]="'kind-' + field.kind"
+              [class.read-only]="readOnly()"
             >
               <mat-label>{{ field.label }}</mat-label>
               @if (field.kind === 'money') {
@@ -51,6 +52,7 @@
                 [formControlName]="field.key"
                 [attr.inputmode]="inputMode(field.kind)"
                 autocomplete="off"
+                [readonly]="readOnly()"
               />
               @if (field.suffix) {
                 <span matTextSuffix class="affix">{{ field.suffix }}</span>
@@ -92,6 +94,7 @@
         [control]="entry().form.controls.required_documents"
         [documentTypes]="documentTypes()"
         [inputId]="fieldId('required_documents')"
+        [readOnly]="readOnly()"
       />
     </fieldset>
   </div>

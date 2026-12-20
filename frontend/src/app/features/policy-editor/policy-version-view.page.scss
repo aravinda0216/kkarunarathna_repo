@@ -1,0 +1,65 @@
+@use './policy-masthead';
+
+// Ledger read-only version: shared masthead, a lock banner and the product panels without
+// editing controls.
+
+.version-view {
+  display: grid;
+  gap: 16px;
+}
+
+.loading {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.retry,
+.back {
+  justify-self: start;
+}
+
+.banner {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 14px 18px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-left: 4px solid var(--tl-navy);
+  border-radius: var(--tl-radius-sm);
+  background: var(--mat-sys-surface);
+  color: var(--tl-ink);
+
+  mat-icon {
+    flex: none;
+    color: var(--tl-navy);
+  }
+
+  h2 {
+    margin: 0 0 4px;
+    font: var(--mat-sys-title-medium);
+  }
+
+  p {
+    margin: 0;
+    color: var(--mat-sys-on-surface-variant);
+    overflow-wrap: anywhere;
+
+    + p {
+      margin-top: 4px;
+    }
+  }
+
+  a {
+    color: var(--tl-navy);
+    font-weight: 500;
+  }
+}
+
+.change-note {
+  color: var(--tl-ink);
+}
+
+.panels {
+  display: grid;
+  gap: 12px;
+}
