@@ -1,31 +1,34 @@
-# Evaluator Report: Group G (evaluation 011)
+# Evaluator Report: Group H (evaluation 011)
 
 Date: 2026-12-20
-VERDICT: PASS (28 of 28 checks passed; 21 of 21 files present)
+VERDICT: PASS for all executed checks (design checks D-H01..D-H06 PENDING, run separately by the design critic)
 
-Contract: sprint-contracts/group-G.json (status final). verification.mode: local. HEAD 9688a30.
-Backend started with SEED_DEMO_DATA=false (log .claude/state/process-backend.log), restarted before P-G01. Both servers stopped afterwards.
+Contract: sprint-contracts/group-H.json, finalised (commit 98a88bc, API-H01 authored). HEAD 98a88bc. Mode: local.
+Backend started with SEED_DEMO_DATA=true and restarted before API-H01 and before each Playwright spec; frontend via ng serve on :4200.
 
-## API (live, contract order)
-- [PASS] API-G01 (E5-S5), API-G02 (E6-S2), API-G04 (E10-S3), S-G01 schema validation (38 live bodies), API-G03 (E8-S4)
-- [PASS] Backend log: no 5xx, ERROR or traceback; no PAN/Aadhaar-shaped value.
+## API
+- [PASS] API-H01 (E7-S4, EP-24..27): approve 200 and 403/401/404/409 with no state change on refusal, one loan per application, cross-applicant 404 on detail and schedule, 403 UNDERWRITER/POLICY_MANAGER, own-only applicant list, filters, 2-dp money strings, sum(principal) == approved_amount, schedule unchanged by disbursement, AMD-003 UNPAID/PARTIALLY_PAID/PAID and overdue (due today not overdue, due yesterday overdue) recomputed independently for every instalment of 8 loans, 58 live bodies valid against api-contracts.schema.json. Ran 3 times on fresh backends, all exit 0.
 
 ## Tests
-- [PASS] T-G01..T-G05, T-G07, T-G09, T-G12 (backend, incl. in-process approve/disburse/repay)
-- [PASS] T-G08 backend gate: 2020 passed, coverage 100.00%, no file < 80%
-- [PASS] T-G09 ruff + format + mypy
-- [PASS] T-G10 frontend coverage stmts 99.68 / lines 100.0 (>= 99.40), lint, tsc
-- [PASS] T-G06 frontend policy-editor specs (37 files, 273 tests)
-- [PASS] T-G11 regression E1-S5/E2-S5 (52 passed)
+- [PASS] T-H01: 53 passed
+- [PASS] T-H02: 25 passed
+- [PASS] T-H03: 2128 passed, coverage 100%, ruff clean, mypy clean (130 files)
+- [PASS] T-H04: 419 frontend tests (60 files), lint clean, tsc clean
 
 ## Playwright
-- [PASS] P-G01 E4-S2: 5 passed at 1280 (5 skipped by design at 360, per contract), axe clean.
+- [PASS] P-H01 E4-S4: 5 passed, 5 skipped by design
+- [PASS] P-H02 E6-S3: 10 passed
+- [PASS] P-H03 E6-S4: 10 passed
+- [PASS] P-H04 E9-S1: 4 passed, 4 skipped by design
+- [PASS] P-H05 E10-S4: 6 passed, 6 skipped by design
+- [PASS] P-H06 E10-S5: 5 passed, 5 skipped by design
 
 ## Design
-- [PASS] D-G01: critic 8/8/8/8 (all >= 7). Independent re-measure at HEAD: every threshold-field wrapper 56 px at 1280 and 360, no horizontal overflow. Craft defect from eval 010 is resolved.
-- [PASS] D-G02 no hex literals in policy-editor.
+- [PENDING] D-H01..D-H06 (not run by this evaluator, per instruction)
 
-## Architecture
-- [PASS] A-G01..A-G08, files_must_exist (21/21)
+## Architecture (contract has no architecture_checks block; run by the evaluator)
+- [PASS] service never imports src.api; routers never import src.repository; no float in loan_service / loans schemas / loans router; no wall-clock reads outside clock_service; no product-code literal comparisons in backend/src.
+- [PASS] Backend log: no 5xx, Traceback or ERROR.
 
-features.json not modified (per instruction); all 31 group G features meet their checks.
+## Notes
+- features.json and source untouched. Group H features are not marked passing until design checks complete.

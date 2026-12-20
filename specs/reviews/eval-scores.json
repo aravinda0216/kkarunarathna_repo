@@ -310,5 +310,37 @@
     "critique": [
       "Design-critic re-score (specs/reviews/design/group-G/design-critic.md) accepted. Evaluator re-measured at HEAD: all 10 threshold-field wrappers 56 px at 1280 and 360, no horizontal overflow."
     ]
+  },
+  {
+    "group": "H",
+    "evaluation": 11,
+    "timestamp": "2026-12-20T00:00:00Z",
+    "stories": [
+      "E4-S4",
+      "E6-S3",
+      "E6-S4",
+      "E7-S4",
+      "E9-S1",
+      "E10-S4",
+      "E10-S5",
+      "E11-S1"
+    ],
+    "verdict": "PASS_PENDING_DESIGN",
+    "design_status": "pending (D-H01..D-H06 run separately by design-critic)",
+    "checks": {
+      "API-H01": "PASS",
+      "T-H01": "PASS",
+      "T-H02": "PASS",
+      "T-H03": "PASS",
+      "T-H04": "PASS",
+      "P-H01": "PASS",
+      "P-H02": "PASS",
+      "P-H03": "PASS",
+      "P-H04": "PASS",
+      "P-H05": "PASS",
+      "P-H06": "PASS",
+      "D-H01..D-H06": "PENDING",
+      "architecture": "PASS"
+    }
   }
 ]
