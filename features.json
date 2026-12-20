@@ -1272,8 +1272,8 @@
       "Open the Reason codes tab and assert R-SCR-01 and A-OK-01 rows are listed",
       "Clear the customer message for R-SCR-01 and assert 'Required' is shown"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T21:45:53Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1288,8 +1288,8 @@
       "Try adding R-SCR-01 again and assert 'Code already exists'",
       "Assert the delete control for R-AGE-01 is disabled"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T21:45:53Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1303,8 +1303,8 @@
       "Click 'Add product' and assert a new empty panel opens",
       "Enter code PERSONAL and assert the uniqueness error"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T21:45:53Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1318,8 +1318,8 @@
       "As Policy Manager add product GOLD with valid fields and publish with a change note",
       "Sign in as an applicant, open /apply and assert a GOLD product card is visible"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T21:45:53Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2461,8 +2461,8 @@
       "Sign in as Underwriter and open /workbench",
       "Assert the table columns and that rows are ordered by submission date ascending"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T21:45:53Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2477,8 +2477,8 @@
       "Assert the score, three flags as Yes/No, reason code R-SCR-02 with its internal description and 'Policy v1' are shown",
       "Assert the PAN is shown in XXXXX####X form"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T21:45:53Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2492,8 +2492,8 @@
       "Click Verify on an uploaded document and assert status 'Verified'",
       "Click Reject on another and assert the dialog's confirm button is disabled until a reason is typed"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T21:45:53Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2507,8 +2507,8 @@
       "With one document Rejected assert Approve is disabled and Request re-upload is enabled",
       "With all documents Verified assert Approve is enabled; click it and assert the state shows APPROVED"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T21:45:53Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2522,8 +2522,8 @@
       "Tab from the queue to the document actions and trigger Verify with Enter",
       "Run axe-core at 1280 px and assert zero serious or critical violations"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T21:45:53Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2886,8 +2886,8 @@
       "Assert the displayed business date is 30 days later",
       "Enter 0 and assert an inline error and a disabled button"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T21:45:53Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2901,8 +2901,8 @@
       "Click 'Run end-of-day'",
       "Assert loans processed, bucket changes and five bucket counts are displayed"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T21:45:53Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2916,8 +2916,8 @@
       "Select an ACTIVE loan and post 8884.88",
       "Assert interest allocated, principal allocated, new outstanding principal and bucket are shown"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T21:45:53Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2931,8 +2931,8 @@
       "Enter 0, -5 and 10.001 in turn",
       "Assert an inline error for each and the Post button disabled"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T21:45:53Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2946,8 +2946,8 @@
       "Sign in as an applicant with an ACTIVE loan and open /repay",
       "Assert EMI, outstanding principal, next due date, total overdue and a bucket text label are visible"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T21:45:53Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2961,8 +2961,8 @@
       "Open the schedule for a 12-month loan",
       "Assert 12 rows, money like '\u20b98,884.88', and a status column"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T21:45:53Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2977,8 +2977,8 @@
       "Assert the allocation is shown and outstanding principal decreases",
       "Enter 0 and assert an inline error"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T21:45:53Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2992,8 +2992,8 @@
       "Open /repay at 360 px width",
       "Assert no page-level horizontal scroll and zero serious or critical axe violations"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T21:45:53Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3416,8 +3416,8 @@
       "Run ./init.sh on a clean checkout",
       "Assert GET http://localhost:8000/health returns 200 and http://localhost:4200 returns 200"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T21:45:53Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3431,8 +3431,8 @@
       "Occupy port 8000 with another process and run ./init.sh",
       "Assert a non-zero exit code and a message naming port 8000"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T21:45:53Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3446,8 +3446,8 @@
       "Start the backend via init.sh and record the startup-complete log timestamp",
       "Assert the first successful /health response is within 1 second of it"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T21:45:53Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3461,8 +3461,8 @@
       "Start ./init.sh, then send SIGINT",
       "Assert ports 8000 and 4200 are free within 5 seconds"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T21:45:53Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3476,8 +3476,8 @@
       "Run the layering test on the codebase and assert it passes",
       "Add a temporary fixture module in repositories that imports from services and assert the test reports it"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T21:45:53Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3491,8 +3491,8 @@
       "Run the scan and assert it passes",
       "Run it against a fixture schema with 'amount: float' and assert it fails naming that field"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T21:45:53Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3506,8 +3506,8 @@
       "Run the lifecycle via the API with PAN 'PQRSX6789Z', Aadhaar '987654321098' and document content 'PAYSLIP-RAW-XYZ' while capturing logs",
       "Assert none of the three raw values appears in the captured log output"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T21:45:53Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3521,8 +3521,8 @@
       "For each of policy_versions, decisions, instalments and audit_log, attempt an ORM update and delete",
       "Assert each attempt raises and the stored rows are unchanged"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T21:45:53Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3536,8 +3536,8 @@
       "Send 200 requests spread over the five endpoints against the seeded app",
       "Compute the p95 latency and assert it is < 500 ms"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T21:45:53Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3552,8 +3552,8 @@
       "Add a temporary 51-line function in a backend module and assert the size-limit check fails naming that function",
       "Set the backend coverage fail-under to a value above the measured coverage and assert the job exits non-zero"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-20T21:45:53Z",
     "failure_reason": null,
     "failure_layer": null
   },

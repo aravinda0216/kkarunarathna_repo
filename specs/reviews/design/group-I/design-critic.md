@@ -11,12 +11,12 @@
 
 | Story | Design quality | Originality | Craft | Functionality | Verdict |
 |---|---|---|---|---|---|
-| D-I01 E4-S3 Reason codes + add product | 8 | 7 | **6** | 7 | **FAIL (Craft)** |
+| D-I01 E4-S3 Reason codes + add product | 8 | 7 | 7 (was 6) | 7 | PASS (re-scored after 0c732d0) |
 | D-I02 E7-S5 Underwriter workbench | 8 | 7 | 7 | 7 | PASS |
 | D-I03 E9-S2 Operations repayments / EOD | 8 | 7 | 7 | 7 | PASS |
 | D-I04 E9-S3 Applicant Repay | 8 | 8 | 7 | 8 | PASS |
 
-All four honour the Ledger language (navy gradient hero or copper-ruled sheets, copper eyebrow on dialogs, tabular rupee figures in Indian grouping, icon+text status pills, text buckets not colour-only). Layouts match or exceed the mockups. Only D-I01 is below threshold.
+All four honour the Ledger language (navy gradient hero or copper-ruled sheets, copper eyebrow on dialogs, tabular rupee figures in Indian grouping, icon+text status pills, text buckets not colour-only). Layouts match or exceed the mockups. D-I01 failed Craft (6) in the first pass and passes after commit 0c732d0 (see re-score).
 
 ## Blocking defect: D-I01 E4-S3 (Craft 6)
 
@@ -28,10 +28,19 @@ All four honour the Ledger language (navy gradient hero or copper-ruled sheets, 
 6. The sticky Publish bar is 78 px tall and, in full-page captures, floats over rows; on 360 the bar wraps to two lines and takes ~100 px of the viewport. Acceptable but heavy.
 Functionality 7: empty message shows "Required" inline under a red outline and disables Publish with "1 field needs attention"; delete is disabled and labelled "Required by engine" on the 7 engine codes; Add reason code and Add product present. Customer-message textareas show only 2 lines and clip longer text (A-OK-01 "...so we can" cut off) with no autosize.
 
+## Re-score of D-I01 after 0c732d0 (2026-12-20): PASS, Craft 7 (all four stories now pass)
+
+Measured at 1280 and 360 (`E4-S3-newproduct-v2-{1280,360}.png`, `E4-S3-reasoncodes-v2-{1280,360}.png`):
+- Label/suffix collision fixed: labels always float; label-vs-suffix overlap check returns none at both widths (Annual interest rate label now sits on the top border, `% p.a.` inside the box). Empty product fields now show a floated label with the `₹` prefix and `years`/`months` suffix cleanly.
+- Caption is now 14px / 700, `--tl-ink` colour on E4-S3, E7-S5, E9-S2 and E9-S3, left-aligned with its table (offset 0-1 px); the Operations "ACTIVE loans" caption (`caption-operations-1280.png`) reads as a card title. No regression in the other group I tables.
+- E4-S2 spot-check (`E4-S3-newproduct-v2-1280.png`, Personal Loan panel): form-field boxes remain 56 px high (the only other heights are the 96/216 px chips and textarea regions), labels float cleanly, hints and "Shown as" text unchanged, no overlap with suffixes. Page overflow 0 at 1280 and 360.
+- Playwright `E4-S2.spec.ts` and `E4-S3.spec.ts` against a freshly restarted SEED_DEMO_DATA=true backend: 9 passed, 9 skipped by design (staff-only specs skip the 360 project).
+- Still open from the first pass (not blocking, Craft stays 7): stray 1px rule at table bottom-left, first-column row-tint gap, 360 inner-table clipping, inconsistent staff H1 sizes. The caption nit is now fixed.
+
 ## Carried group H nits (status)
 | Nit | Status |
 |---|---|
-| Table caption 12px on `_ledger-table.scss` | NOT fixed (12px/400 measured on E4-S3, E7-S5, E9-S2, E9-S3) |
+| Table caption 12px on `_ledger-table.scss` | Fixed in 0c732d0 (14px/700 measured on all four stories) |
 | Stray 1px rule at table bottom-left | NOT fixed |
 | First-column row tint gap | NOT fixed |
 | Two nav items underlined (Operations) | Fixed: only "Repayments & EOD" carries the copper underline in `E9-S2-ops-1280.png` |
