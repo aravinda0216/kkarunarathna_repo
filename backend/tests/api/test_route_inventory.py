@@ -56,4 +56,9 @@ def test_every_api_route_is_listed_with_its_path_and_method(app: FastAPI) -> Non
         ("POST", "/api/v1/admin/applications/{application_id}/override"),
         ("GET", "/api/v1/admin/portfolio"),
         ("GET", "/api/v1/admin/audit-log"),
+        # Group H: EP-24 approve, EP-25..EP-27 loans, loan detail, schedule (E7-S4)
+        ("POST", "/api/v1/applications/{application_id}/approve"),
+        ("GET", "/api/v1/loans"),
+        ("GET", "/api/v1/loans/{loan_id}"),
+        ("GET", "/api/v1/loans/{loan_id}/schedule"),
     }

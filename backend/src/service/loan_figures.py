@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
+from src.types.enums import PaymentStatus
+
 _ZERO = Decimal("0.00")
 
 
@@ -58,3 +60,33 @@ def oldest_overdue_due_date(instalments: Iterable[InstalmentProgress], as_of: da
         (i.due_date for i in instalments if i.due_date < as_of and not is_settled(i)),
         default=None,
     )
+
+
+def payment_status(instalment: InstalmentProgress) -> PaymentStatus:
+    """PAID when settled, else PARTIALLY_PAID once anything was paid, else UNPAID (AMD-003)."""
+    if is_settled(instalment):
+        return PaymentStatus.PAID
+    if instalment.interest_paid > _ZERO or instalment.principal_paid > _ZERO:
+        return PaymentStatus.PARTIALLY_PAID
+    return PaymentStatus.UNPAID
+
+
+def is_overdue(instalment: InstalmentProgress, as_of: date) -> bool:
+    """Unsettled and due strictly before the business date (an instalment due today is not)."""
+    return not is_settled(instalment) and instalment.due_date < as_of
+
+
+def payoff_amount(
+    outstanding_principal: Decimal,
+    outstanding_interest: Decimal,
+    instalments: Iterable[InstalmentProgress],
+    as_of: date,
+) -> Decimal:
+    """Balances plus the unpaid interest of the next not-yet-due instalment (data-models 6)."""
+    upcoming = min(
+        (i for i in instalments if i.due_date > as_of and not is_settled(i)),
+        key=lambda i: i.due_date,
+        default=None,
+    )
+    next_interest = _ZERO if upcoming is None else upcoming.interest - upcoming.interest_paid
+    return outstanding_principal + outstanding_interest + next_interest

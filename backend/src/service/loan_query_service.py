@@ -1,6 +1,6 @@
 """Read access to loans, their repayment progress and their list rows (LoanSummary)."""
 
-from collections.abc import Sequence
+from collections.abc import Collection, Sequence
 from datetime import date
 from decimal import Decimal
 from typing import cast
@@ -8,6 +8,7 @@ from typing import cast
 from sqlalchemy.orm import Session
 
 from src.repository.application_repository import ApplicationRepository
+from src.repository.disbursement_repository import DisbursementRepository
 from src.repository.loan_repository import LoanRepository
 from src.repository.models.application import Application
 from src.repository.models.loan import Loan
@@ -20,7 +21,13 @@ from src.types.enums import ApplicationState, Bucket, LoanState, Role
 from src.types.errors import NotFoundError
 from src.types.identity import Actor
 from src.types.pagination import Page
-from src.types.views.loan_views import LoanSummary
+from src.types.views.loan_views import (
+    DisbursementView,
+    InstalmentView,
+    LoanDetail,
+    LoanSummary,
+    ScheduleView,
+)
 
 _NOTHING_PAID = (Decimal("0.00"), Decimal("0.00"))
 _LOAN_NOT_FOUND = "Loan not found"
@@ -32,6 +39,7 @@ class LoanQueryService:
         self._schedules = ScheduleRepository(session)
         self._users = UserRepository(session)
         self._applications = ApplicationRepository(session)
+        self._disbursements = DisbursementRepository(session)
         self._clock = ClockService(session)
 
     def active_loans(self) -> list[Loan]:
@@ -66,6 +74,96 @@ class LoanQueryService:
         )
         window = approved[offset : offset + limit]
         return Page(items=self._summaries(window), total=len(approved), limit=limit, offset=offset)
+
+    def list_visible(
+        self,
+        actor: Actor,
+        limit: int,
+        offset: int,
+        states: Collection[LoanState] | None = None,
+        buckets: Collection[Bucket] | None = None,
+        product_code: str | None = None,
+        q: str | None = None,
+    ) -> Page[LoanSummary]:
+        """EP-25: loans the actor may see (an APPLICANT only their own), newest approval first."""
+        loans = self._loans.list(states=states, buckets=buckets, product_code=product_code)
+        if actor.role is Role.APPLICANT:
+            loans = [loan for loan in loans if loan.applicant_id == actor.user_id]
+        if q:
+            loans = self._matching(loans, q.strip().casefold())
+        loans.sort(key=lambda loan: (loan.approved_on, loan.id), reverse=True)
+        window = loans[offset : offset + limit]
+        return Page(items=self._summaries(window), total=len(loans), limit=limit, offset=offset)
+
+    def detail(self, loan: Loan) -> LoanDetail:
+        """EP-26: the summary plus policy version, totals, payoff and the disbursement."""
+        summary = self.summarise(loan)
+        today = self._clock.today()
+        progress = [] if loan.state == LoanState.CLOSED.value else self.progress(loan.id)
+        payoff = loan_figures.payoff_amount(
+            loan.outstanding_principal, loan.outstanding_interest, progress, today
+        )
+        disbursement = self._disbursements.get_for_loan(loan.id)
+        return LoanDetail(
+            **summary.model_dump(),
+            policy_version=loan.policy_version,
+            total_interest=loan.total_interest,
+            total_payable=loan.total_payable,
+            payoff_amount=payoff,
+            closed_on=loan.closed_on,
+            disbursement=None
+            if disbursement is None
+            else DisbursementView.model_validate(disbursement),
+        )
+
+    def schedule(self, loan: Loan) -> ScheduleView:
+        """EP-27: every instalment with its paid amounts, status and overdue flag."""
+        today = self._clock.today()
+        paid = self._schedules.paid_totals(loan.id)
+        instalments = self._schedules.list_instalments(loan.id)
+        views: list[InstalmentView] = []
+        for row in instalments:
+            interest_paid, principal_paid = paid.get(row.id, _NOTHING_PAID)
+            progress = InstalmentProgress(
+                row.due_date, row.interest, row.principal, interest_paid, principal_paid
+            )
+            views.append(
+                InstalmentView(
+                    instalment_no=row.instalment_no,
+                    due_date=row.due_date,
+                    opening_balance=row.opening_balance,
+                    emi=row.emi,
+                    principal=row.principal,
+                    interest=row.interest,
+                    closing_balance=row.closing_balance,
+                    interest_paid=interest_paid,
+                    principal_paid=principal_paid,
+                    payment_status=loan_figures.payment_status(progress),
+                    overdue=loan_figures.is_overdue(progress, today),
+                )
+            )
+        return ScheduleView(
+            loan_id=loan.id,
+            approved_amount=loan.approved_amount,
+            annual_rate=loan.annual_rate,
+            tenure_months=loan.tenure_months,
+            emi=loan.emi,
+            total_principal=sum((row.principal for row in instalments), Decimal("0.00")),
+            total_interest=loan.total_interest,
+            total_payable=loan.total_payable,
+            instalments=views,
+        )
+
+    def _matching(self, loans: list[Loan], needle: str) -> list[Loan]:
+        """Loans whose id, application id or applicant name contains `needle` (casefolded)."""
+        names = self._users.display_names({loan.applicant_id for loan in loans})
+        return [
+            loan
+            for loan in loans
+            if needle in loan.id.casefold()
+            or needle in loan.application_id.casefold()
+            or needle in names[loan.applicant_id].casefold()
+        ]
 
     def progress(self, loan_id: str) -> list[InstalmentProgress]:
         """The loan's instalments with what has been paid against each, in instalment order."""

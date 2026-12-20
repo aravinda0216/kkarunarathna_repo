@@ -17,6 +17,12 @@ from src.api.app import create_app
 from src.repository.database import create_shared_engine, init_database
 
 
+@pytest.fixture(autouse=True)
+def _demo_seed_off(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests start without the demo seed (deployment.md); integration tests turn it on."""
+    monkeypatch.setenv("SEED_DEMO_DATA", "false")
+
+
 @pytest.fixture
 def engine() -> Iterator[Engine]:
     """Fresh shared-connection engine migrated to head through init_database."""

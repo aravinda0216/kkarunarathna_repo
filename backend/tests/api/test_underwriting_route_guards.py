@@ -24,6 +24,7 @@ ALLOWED: dict[tuple[str, str], frozenset[Role]] = {
         {Role.UNDERWRITER}
     ),
     ("POST", "/api/v1/applications/{application_id}/reject"): frozenset({Role.UNDERWRITER}),
+    ("POST", "/api/v1/applications/{application_id}/approve"): frozenset({Role.UNDERWRITER}),
 }
 
 
