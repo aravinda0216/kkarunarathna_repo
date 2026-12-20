@@ -8,7 +8,7 @@ from typing import Any
 
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
-from sqlalchemy import Column, Engine, Integer, MetaData, Table, Text
+from sqlalchemy import Column, Engine, Integer, MetaData, Table, Text, inspect
 
 import src.repository.models  # noqa: F401  (registers every ORM model on Base.metadata)
 from src.repository.base import Base
@@ -65,3 +65,27 @@ def test_unmapped_tables_are_ignored(engine: Engine) -> None:
         Column("next_value", Integer, nullable=False),
     )
     assert schema_drift(engine, only_sequences) == []
+
+
+def unmodelled_tables(engine: Engine, metadata: MetaData) -> list[str]:
+    """Migrated tables (alembic and sqlite bookkeeping excluded) with no ORM model."""
+    migrated = set(inspect(engine).get_table_names())
+    return sorted(name for name in migrated - set(metadata.tables) if name != "alembic_version")
+
+
+def test_every_migrated_table_has_an_orm_model(engine: Engine) -> None:
+    """E11-S3 AC6 / component map: strict, no unmapped table may hide from the drift check."""
+    assert migrated_table_count(engine) > 10
+    assert unmodelled_tables(engine, Base.metadata) == []
+
+
+def migrated_table_count(engine: Engine) -> int:
+    return len(inspect(engine).get_table_names())
+
+
+def test_a_migrated_table_without_a_model_is_detected(engine: Engine) -> None:
+    only_sequences = MetaData()
+    Table("id_sequences", only_sequences, Column("prefix", Text, primary_key=True))
+    missing = unmodelled_tables(engine, only_sequences)
+    assert "loans" in missing
+    assert "id_sequences" not in missing
