@@ -80,6 +80,11 @@ async function applicationWithRejectedDocument(request: APIRequestContext): Prom
       { headers, data: { reason: REJECTION_REASON } },
     );
     expect(reject.ok()).toBe(true);
+    const reupload = await request.post(`/api/v1/applications/${created.id}/request-reupload`, {
+      headers,
+      data: {},
+    });
+    expect(reupload.ok()).toBe(true);
   });
   return withApiSession(request, 'applicant', async (headers) => {
     const response = await request.get(`/api/v1/applications/${created.id}`, { headers });

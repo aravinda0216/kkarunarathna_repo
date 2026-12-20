@@ -102,19 +102,21 @@ test.describe('E10-S5 Admin portfolio dashboard and audit log', () => {
     expect(actionCells.every((cell) => cell.trim() === action)).toBe(true);
   });
 
-  test('F218: audit entries never show a raw PAN or Aadhaar', async ({ page }) => {
+  test('F218: audit entries never show a raw PAN or Aadhaar', async ({ page, request }) => {
+    test.setTimeout(120_000);
+    const first = await adminGet<AuditPage>(request, '/api/v1/admin/audit-log?limit=50&offset=0');
+    const pages = Math.min(Math.ceil(first.total / 50), 20);
     await openTab(page, 'Audit log');
-    const next = page.getByRole('button', { name: 'Next page' });
-    await expect(page.locator('tbody tr').first()).toBeVisible();
-    for (let pageNumber = 0; pageNumber < 20; pageNumber += 1) {
+    const range = page.getByRole('navigation', { name: 'Audit log pages' }).getByRole('status');
+    for (let index = 0; index < pages; index += 1) {
+      // Wait for this page to render before reading it (the range text follows the loaded offset).
+      await expect(range).toHaveText(new RegExp(`^${index * 50 + 1}–`));
       const text = await page.locator('table').innerText();
       expect(text).not.toMatch(RAW_PAN);
       expect(text).not.toMatch(RAW_AADHAAR);
-      if (await next.isDisabled()) {
-        break;
+      if (index < pages - 1) {
+        await page.getByRole('button', { name: 'Next page' }).click();
       }
-      await next.click();
-      await expect(page.locator('tbody tr').first()).toBeVisible();
     }
   });
 

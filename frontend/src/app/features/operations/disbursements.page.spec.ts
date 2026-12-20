@@ -129,4 +129,12 @@ describe('DisbursementsPage', () => {
     fixture.detectChanges();
     expect(rows()).toHaveLength(2);
   });
+
+  it('treats the empty-string result of a bare mat-dialog-close (Cancel) as a cancel', () => {
+    flushList();
+    vi.spyOn(TestBed.inject(MatDialog), 'open').mockReturnValue({ afterClosed: () => of('') } as never);
+    (rows()[0]?.querySelector('button') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    expect(rows()).toHaveLength(2);
+  });
 });

@@ -77,14 +77,15 @@ export class DisbursementsPage {
       .open<DisburseDialogComponent, DisburseDialogData, DisburseOutcome>(DisburseDialogComponent, {
         data,
         width: '480px',
-        autoFocus: 'first-tabbable',
+        autoFocus: 'select',
       })
       .afterClosed()
       .subscribe((outcome) => this.onClosed(loan, outcome));
   }
 
-  private onClosed(loan: LoanSummary, outcome: DisburseOutcome | undefined): void {
-    if (outcome === undefined) {
+  private onClosed(loan: LoanSummary, outcome: DisburseOutcome | '' | undefined): void {
+    // A bare mat-dialog-close (the Cancel button) closes with '' rather than undefined.
+    if (outcome === undefined || outcome === '') {
       return;
     }
     if (outcome.kind === 'conflict') {
