@@ -128,6 +128,7 @@ LoanDetail          { ...LoanSummary, policy_version, total_interest, total_paya
                       closed_on | null, disbursement: DisbursementView | null }
 InstalmentView      { instalment_no, due_date, opening_balance, emi, principal, interest,
                       closing_balance, interest_paid, principal_paid, payment_status, overdue }
+                      (payment_status / overdue derivation: see AMD-003 and data-models section 6)
 ScheduleView        { loan_id, approved_amount, annual_rate, tenure_months, emi, total_principal,
                       total_interest, total_payable, instalments: InstalmentView[] }
 RepaymentView       { id, loan_id, amount, interest_allocated, principal_allocated,

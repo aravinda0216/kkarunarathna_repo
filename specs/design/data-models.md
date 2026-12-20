@@ -692,5 +692,7 @@ Queue/document scenarios happen in the last 8 days: AUTO_REJECTED apps submitted
 | `outstanding_interest` | sum of `interest - interest_paid` over instalments with `due_date <= d` | `service/repayment_service.py` |
 | `total_overdue` | sum of unpaid principal + interest over instalments with `due_date < d` | `service/loan_query_service.py`, portfolio |
 | `next_due_date` | due date of the oldest unpaid instalment | loan query |
+| `payment_status` (per instalment) | `PAID` if unpaid interest <= 0 and unpaid principal <= 0 (settled, 3.16); else `PARTIALLY_PAID` if `interest_paid > 0` or `principal_paid > 0`; else `UNPAID` (AMD-003) | loan query (schedule view) |
+| `overdue` (per instalment) | `payment_status != PAID` and `due_date < business date` (AMD-003) | loan query (schedule view) |
 | `payoff_amount` | `outstanding_principal + outstanding_interest + unpaid interest of the next not-yet-due instalment` (that instalment's interest is charged on payoff) | loan query |
 | Repayment allocation | (1) unpaid interest of due instalments (`due_date <= d`), oldest first; (2) unpaid principal of due instalments, oldest first; (3) the next not-yet-due instalment: interest then principal (pay an EMI early); (4) remainder -> `excess_to_principal`, applied as `principal_paid` to later instalments in order. Closure when `outstanding_principal == 0` and `outstanding_interest == 0` (BR-12, BR-17) | `service/repayment_service.py` |
