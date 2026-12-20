@@ -1,34 +1,29 @@
-# Evaluator Report: Group H (evaluation 011)
+# Evaluator Report: Group I (evaluation 012)
 
 Date: 2026-12-20
-VERDICT: PASS for all executed checks (design checks D-H01..D-H06 PENDING, run separately by the design critic)
+VERDICT: PASS for all executed checks (design checks D-I01..04 PENDING, run separately by the design critic)
 
-Contract: sprint-contracts/group-H.json, finalised (commit 98a88bc, API-H01 authored). HEAD 98a88bc. Mode: local.
-Backend started with SEED_DEMO_DATA=true and restarted before API-H01 and before each Playwright spec; frontend via ng serve on :4200.
-
-## API
-- [PASS] API-H01 (E7-S4, EP-24..27): approve 200 and 403/401/404/409 with no state change on refusal, one loan per application, cross-applicant 404 on detail and schedule, 403 UNDERWRITER/POLICY_MANAGER, own-only applicant list, filters, 2-dp money strings, sum(principal) == approved_amount, schedule unchanged by disbursement, AMD-003 UNPAID/PARTIALLY_PAID/PAID and overdue (due today not overdue, due yesterday overdue) recomputed independently for every instalment of 8 loans, 58 live bodies valid against api-contracts.schema.json. Ran 3 times on fresh backends, all exit 0.
+Contract: sprint-contracts/group-I.json finalised (commit 0e75fa2; added T-I04..T-I06, removed the xfail debt note). HEAD at evaluation: be58601 plus the contract commit. Mode: local. Backend with SEED_DEMO_DATA=true restarted before each Playwright spec; frontend via ng serve on :4200.
 
 ## Tests
-- [PASS] T-H01: 53 passed
-- [PASS] T-H02: 25 passed
-- [PASS] T-H03: 2128 passed, coverage 100%, ruff clean, mypy clean (130 files)
-- [PASS] T-H04: 419 frontend tests (60 files), lint clean, tsc clean
+- [PASS] T-I01: backend 2235 passed (0 xfail), coverage 100%, ruff clean, mypy clean (130 files)
+- [PASS] T-I02: frontend 577 passed, lint clean, tsc clean
+- [PASS] T-I03: scripts/ci/test_init_sh.sh all PASS on spare ports 18000/14200 (port-in-use messages, SIGINT/SIGTERM shutdown)
+- [PASS] T-I04: architecture + security + performance + integration: 155 passed, zero xfail/xpass. Layering, float-money, schema parity, PII logs, append-only, p95 all pass on the real tree. NFR-13 test_real_tree_has_no_oversized_file_or_function PASSED (no longer xfail).
+- [PASS] T-I05: scripts/ci/quality_gate.py run against the real tree with fresh backend coverage.xml and frontend coverage-summary.json (written to the scratchpad): "quality gate passed", exit 0
+- [PASS] T-I06: ./init.sh on default ports 8000/4200: backend /health 200, frontend 200; second ./init.sh refused with "port 8000 is already in use" and non-zero exit; SIGTERM freed both ports
 
-## Playwright
-- [PASS] P-H01 E4-S4: 5 passed, 5 skipped by design
-- [PASS] P-H02 E6-S3: 10 passed
-- [PASS] P-H03 E6-S4: 10 passed
-- [PASS] P-H04 E9-S1: 4 passed, 4 skipped by design
-- [PASS] P-H05 E10-S4: 6 passed, 6 skipped by design
-- [PASS] P-H06 E10-S5: 5 passed, 5 skipped by design
+## Playwright (P-I01, run per spec on a fresh backend)
+- [PASS] E4-S3: 4 passed, 4 skipped by design
+- [PASS] E7-S5: 9 passed, 9 skipped by design
+- [PASS] E9-S2: 5 passed, 5 skipped by design
+- [PASS] E9-S3: 10 passed
+Total 28 passed, 18 skipped.
 
 ## Design
-- [PENDING] D-H01..D-H06 (not run by this evaluator, per instruction)
+- [PENDING] D-I01..04
 
-## Architecture (contract has no architecture_checks block; run by the evaluator)
-- [PASS] service never imports src.api; routers never import src.repository; no float in loan_service / loans schemas / loans router; no wall-clock reads outside clock_service; no product-code literal comparisons in backend/src.
-- [PASS] Backend log: no 5xx, Traceback or ERROR.
+## Architecture
+- [PASS] covered by T-I04 (layering, float-money, schema parity, append-only, PII)
 
-## Notes
-- features.json and source untouched. Group H features are not marked passing until design checks complete.
+No failures; no eval-failures file written. features.json not modified. Processes started by the evaluator were stopped; ports 8000/4200 confirmed free.

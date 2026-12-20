@@ -342,5 +342,31 @@
       "D-H01..D-H06": "PENDING",
       "architecture": "PASS"
     }
+  },
+  {
+    "group": "I",
+    "evaluation": 12,
+    "timestamp": "2026-12-20T00:00:00Z",
+    "stories": [
+      "E4-S3",
+      "E7-S5",
+      "E9-S2",
+      "E9-S3",
+      "E11-S2",
+      "E11-S3"
+    ],
+    "verdict": "PASS_PENDING_DESIGN",
+    "design_status": "pending (D-I01..04 run separately by design-critic)",
+    "checks": {
+      "T-I01": "PASS",
+      "T-I02": "PASS",
+      "T-I03": "PASS",
+      "T-I04": "PASS",
+      "T-I05": "PASS",
+      "T-I06": "PASS",
+      "P-I01": "PASS",
+      "D-I01..04": "PENDING",
+      "architecture": "PASS"
+    }
   }
 ]

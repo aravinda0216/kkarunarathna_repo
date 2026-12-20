@@ -60,6 +60,7 @@
           @for (field of section.fields; track field.key) {
             <mat-form-field
               appearance="outline"
+              floatLabel="always"
               subscriptSizing="dynamic"
               [class]="'kind-' + field.kind"
               [class.read-only]="readOnly()"
