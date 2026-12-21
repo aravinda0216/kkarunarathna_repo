@@ -28,8 +28,9 @@ python scripts/ac_traceability_audit.py [--only AC-04] [--model <id>] [--budget 
 Safety (`ac_audit_guard.py`, `ac_audit_report.py`; tests in `scripts/tests/`; ruff,
 `mypy --strict` and the tests run in the `backend:lint` CI job):
 
-- Allowlist sandbox. The agent gets only Read, Grep and Glob, and a PreToolUse hook lets a
-  call through only if: Read targets a git-tracked regular file (mode 100644/100755, so no
+- Allowlist sandbox. The agent gets only Read, Grep and Glob (plus the CLI's built-in
+  `StructuredOutput`, which carries the JSON answer and touches no files), and a PreToolUse
+  hook lets a call through only if: Read targets a git-tracked regular file (mode 100644/100755, so no
   symlinks or submodules; path fully resolved); Grep/Glob name an explicit path that is a tracked file, or a folder
   holding tracked files, inside `backend/src`, `backend/tests`, `e2e/tests` or `specs`, with a
   plain relative pattern (no `..`, absolute paths, braces, brackets, `~` or dot-segments).

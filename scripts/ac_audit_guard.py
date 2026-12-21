@@ -6,6 +6,7 @@ git tracks holds nothing that is not already public. The agent may:
 - Grep or Glob with an explicit path that is a tracked file or a directory holding tracked
   files under SEARCH_ROOTS, and a plain relative pattern (no `..`, absolute paths, braces,
   brackets, `~`, backslashes or dot-segments).
+- call StructuredOutput, the CLI's built-in tool that returns the --json-schema answer.
 `Sandbox.load` refuses to start when tracked files have uncommitted changes or hidden-change
 index flags, or when a search root holds a symlink, an untracked file, or an ignored file
 other than build noise (`is_build_noise`).
@@ -21,6 +22,9 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 READ_ONLY_TOOLS = ("Read", "Grep", "Glob")
+# The CLI returns --json-schema output by calling this built-in tool. It touches no files:
+# its input is the answer itself, which Verdict.from_output validates.
+OUTPUT_TOOL = "StructuredOutput"
 SEARCH_ROOTS = ("backend/src", "backend/tests", "e2e/tests", "specs")
 VISUAL_TESTS = PurePosixPath("e2e/tests/visual")
 _UNSAFE_PATTERN_CHARS = frozenset("{}[]~\\")
@@ -168,4 +172,6 @@ class Sandbox:
             return self.search_refusal(tool_input.get("path"), tool_input.get("glob"))
         if tool == "Glob":
             return self.search_refusal(tool_input.get("path"), tool_input.get("pattern"))
+        if tool == OUTPUT_TOOL:
+            return None
         return f"{tool} is not one of the read-only tools {', '.join(READ_ONLY_TOOLS)}"

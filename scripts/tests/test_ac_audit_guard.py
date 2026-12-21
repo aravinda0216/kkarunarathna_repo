@@ -129,6 +129,11 @@ def test_unsafe_tool_calls_are_refused(
     assert sandbox.refusal(tool, tool_input) is not None
 
 
+def test_the_structured_output_tool_is_allowed(sandbox: Sandbox) -> None:
+    """The CLI delivers --json-schema answers through this tool; blocking it loses them."""
+    assert sandbox.refusal("StructuredOutput", {"verdict": "COVERED"}) is None
+
+
 def test_tracked_symlinks_are_not_readable(repo: Path) -> None:
     (repo / "README.link").symlink_to(repo / "server.key")
     git(repo, "add", "-f", "README.link")

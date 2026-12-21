@@ -174,6 +174,9 @@ async def judge(criterion: Criterion, options: ClaudeAgentOptions) -> Verdict:
             if message.is_error:
                 detail = message.errors or message.result or message.subtype
                 return Verdict.failed(detail, message.total_cost_usd)
+            if message.structured_output is None:
+                detail = f"no structured output (result subtype {message.subtype})"
+                return Verdict.failed(detail, message.total_cost_usd)
             return Verdict.from_output(message.structured_output, message.total_cost_usd)
     return Verdict.failed("no result message")
 
