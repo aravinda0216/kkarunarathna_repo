@@ -1,8 +1,16 @@
 {
  "group": "J",
- "stories": ["E11-S4"],
- "features": ["F235", "F236", "F237", "F238", "F239"],
- "status": "proposed",
+ "stories": [
+  "E11-S4"
+ ],
+ "features": [
+  "F235",
+  "F236",
+  "F237",
+  "F238",
+  "F239"
+ ],
+ "status": "final",
  "proposed_by": "generator",
  "proposed_at": "2026-12-20",
  "notes": [
@@ -12,20 +20,40 @@
   "F238: the NPA count shown on the admin portfolio is asserted to rise by exactly the number of loans the EOD run reports as moved to NPA, and the new unpaid loan must be among them (seeded delinquent loans may cross 90 DPD in the same run, so a literal +1 is not guaranteed).",
   "F235: the resubmission is pinned to the version just published (v2 on a fresh backend), derived from the active policy rather than hard-coded.",
   "Generator-run (not a verdict): 4 journeys passed on two consecutive fresh backends; e2e tsc clean.",
-  "Observed outside this group: running the whole screen suite fully parallel on one backend gave 4 failures from cross-spec shared state (E10-S5 F217, E4-S3 F087, E4-S4 F092, E6-S3 F134); each passes in the per-group runs. Not caused by E11-S4."
+  "Observed outside this group: running the whole screen suite fully parallel on one backend gave 4 failures from cross-spec shared state (E10-S5 F217, E4-S3 F087, E4-S4 F092, E6-S3 F134); each passes in the per-group runs. Not caused by E11-S4.",
+  "Evaluator review: F236 asserts allocation only via 'Payment received' + Current bucket and ACTIVE via API at end; F235 asserts decision region visible, not its outcome; F238 asserts delta == EOD-reported NPA moves (>=1), not literal +1. Accepted as documented deviations.",
+  "Regression: screen projects (npm test) run per group on a restarted backend each; journeys run last on a fresh backend, twice."
  ],
- "test_checks": [],
+ "test_checks": [
+  {
+   "id": "T-J01",
+   "command": "cd backend && uv run --frozen pytest -q --cov=src -p no:cacheprovider && uv run ruff check . && uv run mypy src/",
+   "expect": "all pass (no production change; regression confirmation)"
+  },
+  {
+   "id": "T-J02",
+   "command": "cd frontend && npx ng test --watch=false && npm run lint && npx tsc --noEmit -p tsconfig.app.json",
+   "expect": "all pass"
+  }
+ ],
  "playwright_checks": [
   {
    "id": "P-J01",
-   "command": "restart backend with SEED_DEMO_DATA=true; cd e2e && npx --no-install playwright test --project=journeys --reporter=line",
-   "expect": "4 passed"
+   "command": "restart backend SEED_DEMO_DATA=true; cd e2e && npx --no-install playwright test --project=journeys --reporter=line",
+   "expect": "4 passed; run twice, each on a freshly restarted backend"
   },
   {
    "id": "P-J02",
-   "command": "cd e2e && npx tsc --noEmit -p .",
+   "command": "cd e2e && npx --no-install tsc --noEmit -p .",
    "expect": "no errors"
+  },
+  {
+   "id": "P-J03",
+   "command": "per group, restarting backend between: A tests/stories/E1-S5; F E2-S5; G E4-S2; H E4-S4 E6-S3 E6-S4 E9-S1 E10-S4 E10-S5; I E4-S3 E7-S5 E9-S2 E9-S3 (npx --no-install playwright test <specs> --project=applicant-360px --project=staff-1280px --reporter=line)",
+   "expect": "all pass; skipped-by-design only; confirms the journeys project does not displace screen projects"
   }
  ],
- "design_checks": []
+ "design_checks": [],
+ "finalized_by": "evaluator",
+ "finalized_at": "2026-12-20"
 }
