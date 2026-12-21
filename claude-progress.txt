@@ -187,11 +187,13 @@ Baseline presubmit (branch fix/loan-list-hardening): 26 pass, 24 fail, 1 review.
       policy-immutability-check hooks registered in settings.json with node tests (10 pass) and a
       hooks:test CI job, .mcp.json + evaluator on mcp__playwright__*, plugin.json (+ .claude-plugin
       copy, validates), 8 folder CLAUDE.md files, root CLAUDE.md links, AGENTS.md, presubmit script.
-- [~] Phase 2: named specs (docs/feature-specs) - app_spec + 6 feature specs written from BRD
-      §11, stories and AMD-001..003; every cited path verified. features.json left unchanged:
-      Harness /auto and /evaluate read it as the F001-F240 pass tracker and the specs add no new
-      behaviour, so the specs cite its feature IDs instead of regenerating it.
-- [ ] Phase 3: named docs (docs/architecture-tdd-evidence)
+- [x] Phase 2: named specs (docs/feature-specs) - PR #5 merged as fce40cf, CI green. features.json
+      left unchanged (Harness pass tracker; specs cite its feature IDs).
+- [~] Phase 3: named docs (docs/architecture-tdd-evidence) - architecture, tdd, PM-001 (REPLACE /
+      append-only, group C), PM-002 (dependency overrides, group E), FL-001 (group G re-eval loop),
+      knowledge-deposits, README. Evidence: failures.md #3/#4, eval-failures-005/008/012, iteration
+      log, git hashes (all verified to exist). AC-04 red/green is not separable in history (group
+      commit 89f02ab); tdd.md says so and records a mutation red-check run 2026-12-20.
 - [ ] Phase 4: domain layer and gates (feat/domain-layer-and-gates)
 - [ ] Phase 5: Claude in CI (ci/claude-code-action)
 - [ ] Phase 6: harness sprint + final verify

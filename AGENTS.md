@@ -119,7 +119,14 @@ Table of contents for agents and humans. Rules live in the linked files, not her
 
 ## Docs
 
-- [docs/business-case.md](docs/business-case.md): TrueLend — Business Requirements Document (BRD)
+- [README.md](README.md): what TrueLend is, quick start, tests, repository map
+- [docs/architecture.md](docs/architecture.md): C4 context, underwriting sequence, layered structure
+- [docs/tdd.md](docs/tdd.md): red-green-refactor approach, AC tags, AC-04 worked example
+- [docs/post-mortems/PM-001-replace-bypassed-append-only.md](docs/post-mortems/PM-001-replace-bypassed-append-only.md): REPLACE bypassed append-only tables
+- [docs/post-mortems/PM-002-dependency-overrides-ignored.md](docs/post-mortems/PM-002-dependency-overrides-ignored.md): dependency overrides ignored on every route
+- [docs/fix-loops/FL-001-group-g-reevaluation.md](docs/fix-loops/FL-001-group-g-reevaluation.md): group G re-evaluation fix loop
+- [docs/knowledge-deposits.md](docs/knowledge-deposits.md): recurring mistakes and where each was encoded
+- [docs/business-case.md](docs/business-case.md): business case
 
 ## State and scripts
 
