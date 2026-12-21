@@ -1335,7 +1335,7 @@
       "Confirm and assert the snackbar 'Published version 2' and the header shows Version 2"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1350,7 +1350,7 @@
       "Assert the error message appears on the VEHICLE tenure field"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1365,7 +1365,7 @@
       "Assert the first row is version 2 ACTIVE with the change note and the second is version 1 SUPERSEDED"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1380,7 +1380,7 @@
       "Assert all inputs are read-only or disabled and no Publish button is present"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -1396,7 +1396,7 @@
       "Assert a 422 POLICY_VIOLATION response referencing R-INC-01"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2037,7 +2037,7 @@
       "Assert 3 product cards and the PERSONAL card shows '13.50%' and '\u20b950,000.00 - \u20b915,00,000.00'"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2053,7 +2053,7 @@
       "Submit and assert the decision is AUTO_REJECT with reason R-AMT-01"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2068,7 +2068,7 @@
       "Assert an element with role='alert' shows the R-INC-01 customer message and the amount field keeps its value"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2084,7 +2084,7 @@
       "Upload a file for the ID proof document and assert the row shows 'Uploaded'"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2099,7 +2099,7 @@
       "Assert document.scrollWidth <= 360 and axe-core shows zero serious or critical violations"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2114,7 +2114,7 @@
       "Assert 2 rows; select one and assert a timeline including SUBMITTED and SCORED"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2129,7 +2129,7 @@
       "Assert the R-SCR-01 customer message is shown and its internal description text is absent"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2145,7 +2145,7 @@
       "Assert every status is conveyed as text, not colour only"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2160,7 +2160,7 @@
       "Assert the row shows 'Uploaded' and the state label is no longer DOCS_PENDING"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2175,7 +2175,7 @@
       "Assert no horizontal scroll and zero serious or critical axe violations"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2387,7 +2387,7 @@
       "Assert 200, state APPROVED and a loan_id"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2402,7 +2402,7 @@
       "POST approve as Admin and as Applicant and assert 403"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2417,7 +2417,7 @@
       "GET /api/v1/loans/{id} and assert all listed fields are present"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2432,7 +2432,7 @@
       "Assert every money field matches ^\\d+\\.\\d{2}$ and the Decimal sum of principal == 100000.00"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2447,7 +2447,7 @@
       "Assert 404 for both"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2826,7 +2826,7 @@
       "Assert each row shows applicant, product, an amount like '\u20b91,00,000.00' and the approval date"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2841,7 +2841,7 @@
       "Assert three funding-source options, the confirm button disabled until one is chosen, and the amount read-only"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2856,7 +2856,7 @@
       "Assert a snackbar containing 'IMPS-STUB-' and the row is no longer listed"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -2871,7 +2871,7 @@
       "Assert zero serious or critical violations"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3206,7 +3206,7 @@
       "Assert every row shows AUTO_REJECTED and VEHICLE and the URL contains status=AUTO_REJECTED&product=VEHICLE"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3221,7 +3221,7 @@
       "Assert Override buttons exist on AUTO_REJECTED rows and not on MANUAL_REVIEW or AUTO_APPROVED rows"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3237,7 +3237,7 @@
       "Type a comment of 10+ characters and assert Confirm is enabled"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3252,7 +3252,7 @@
       "Assert the row shows OVERRIDDEN and a snackbar confirms the override"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3267,7 +3267,7 @@
       "Assert one row per product, five bucket rows including NPA, and a total overdue value in \u20b9 format"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3282,7 +3282,7 @@
       "Assert every bucket value shown in a chart is also present as labelled text in a table"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3297,7 +3297,7 @@
       "Assert only matching rows with the listed columns and a paginator set to 50 per page"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3312,7 +3312,7 @@
       "Assert the page text has no unmasked match for the PAN pattern [A-Z]{5}[0-9]{4}[A-Z] and no run of 12 consecutive digits"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3327,7 +3327,7 @@
       "Assert zero serious or critical violations"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3342,7 +3342,7 @@
       "Assert 18 <= count <= 22 and every application has policy_version 1 and a SYSTEM decision"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3357,7 +3357,7 @@
       "Assert (AUTO_APPROVE + AUTO_REJECT) / total >= 0.60"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3372,7 +3372,7 @@
       "Assert all 9 product/outcome combinations have count >= 1"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3387,7 +3387,7 @@
       "Assert by_bucket count >= 1 for CURRENT, DPD_30, DPD_60, DPD_90 and NPA"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3402,7 +3402,7 @@
       "Assert both exports are equal"
     ],
     "passes": true,
-    "last_evaluated": "2026-12-20T20:52:26Z",
+    "last_evaluated": "2026-12-21T03:34:48Z",
     "failure_reason": null,
     "failure_layer": null
   },

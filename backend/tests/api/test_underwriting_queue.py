@@ -157,3 +157,14 @@ def test_ac2_queue_without_a_token_is_401(client: TestClient) -> None:
     response = client.get(QUEUE)
     assert response.status_code == 401
     assert response.json()["code"] == "UNAUTHENTICATED"
+
+
+def test_h03_oversized_status_list_is_422(client: TestClient, sign_in_as: SignIn) -> None:
+    states = [s.value for s in ApplicationState]
+    response = client.get(
+        QUEUE,
+        params={"status": [*states, states[0]]},
+        headers=sign_in_as(USER_BY_ROLE[Role.UNDERWRITER]),
+    )
+    assert response.status_code == 422
+    assert response.json()["code"] == "VALIDATION_ERROR"
