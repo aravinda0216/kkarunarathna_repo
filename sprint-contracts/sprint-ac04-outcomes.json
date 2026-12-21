@@ -40,7 +40,7 @@
   {
    "id": "C-AC04-05",
    "description": "HTTP API: POST /api/v1/applications returns 201 and GET /api/v1/applications/{id} (as the applicant and as an underwriter) shows state MANUAL_REVIEW / AUTO_REJECTED, latest_outcome, one decision with decided_by SYSTEM, the expected reason codes, customer_messages equal to the pinned policy's customer_message for those codes, and decision.policy_version equal to the active policy version from GET /api/v1/policies/active.",
-   "test": "backend/tests/acceptance/test_ac04_decision.py::test_api_shows_non_approve_outcomes_with_pinned_reason_codes"
+   "test": "backend/tests/acceptance/test_ac04_decision.py::test_api_shows_non_approve_outcomes_with_pinned_reason_codes[manual_review, auto_reject_score, auto_reject_hard_rule]"
   }
  ],
  "test_checks": [
