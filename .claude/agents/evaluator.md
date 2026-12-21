@@ -7,15 +7,16 @@ tools:
   - Glob
   - Grep
   - Bash
-  - mcp__plugin_playwright_playwright__browser_navigate
-  - mcp__plugin_playwright_playwright__browser_click
-  - mcp__plugin_playwright_playwright__browser_fill_form
-  - mcp__plugin_playwright_playwright__browser_snapshot
-  - mcp__plugin_playwright_playwright__browser_take_screenshot
-  - mcp__plugin_playwright_playwright__browser_press_key
-  - mcp__plugin_playwright_playwright__browser_wait_for
-  - mcp__plugin_playwright_playwright__browser_tabs
-  - mcp__plugin_playwright_playwright__browser_close
+  - mcp__playwright__browser_navigate
+  - mcp__playwright__browser_click
+  - mcp__playwright__browser_fill_form
+  - mcp__playwright__browser_snapshot
+  - mcp__playwright__browser_take_screenshot
+  - mcp__playwright__browser_press_key
+  - mcp__playwright__browser_wait_for
+  - mcp__playwright__browser_tabs
+  - mcp__playwright__browser_close
+  - mcp__playwright__browser_resize
 ---
 
 # Evaluator Agent
@@ -62,6 +63,22 @@ done
 ```
 
 If health check fails after all retries, return a FAIL verdict with `failure_layer: "infrastructure"` and `failure_reason: "App not reachable at {url} after {retries} attempts"`.
+
+## Playwright MCP UI validation
+
+The project registers the Playwright MCP server in `.mcp.json` (server `playwright`), so its
+tools are `mcp__playwright__*`. Use them for every UI check (Layer 2), not ad-hoc scripts:
+
+1. `mcp__playwright__browser_resize` to 360x800 for applicant screens and 1280x800 for staff
+   screens.
+2. `browser_navigate` to `http://localhost:4200/...`, sign in as the seeded user for the role,
+   then drive the flow with `browser_click` / `browser_fill_form` / `browser_press_key`.
+3. Assert on `browser_snapshot` (accessibility tree), not on pixels.
+4. Save evidence under `specs/reviews/`: screenshots via `browser_take_screenshot` as
+   `specs/reviews/screenshots/<group>-<check-id>-<viewport>.png`, and a notes file
+   `specs/reviews/<group>-playwright-notes.md` listing each check, the steps taken, the
+   snapshot text that proves the result and the screenshot path.
+5. Use synthetic seeded data only; never type real PAN, Aadhaar or customer details.
 
 ## Verification Workflow
 

@@ -1,0 +1,48 @@
+{
+  "name": "truelend-lending-substrate",
+  "version": "1.0.0",
+  "description": "TrueLend's lending-specific Claude Code substrate: underwriting, repayment-schedule, policy-validator and migration-coherence agents; policy, EMI and spec-to-test skills; product, EMI and presubmit commands; Decimal-precision and policy-immutability hooks; Playwright MCP.",
+  "author": {
+    "name": "Kasun Karunarathna"
+  },
+  "repository": "https://github.com/aravinda0216/kkarunarathna_repo",
+  "license": "SEE LICENSE IN LICENSE",
+  "keywords": ["lending", "loan-origination", "underwriting", "emi", "policy", "decimal"],
+  "agents": [
+    "./.claude/agents/underwriting-agent.md",
+    "./.claude/agents/repayment-schedule-agent.md",
+    "./.claude/agents/policy-validator-agent.md",
+    "./.claude/agents/migration-coherence-agent.md"
+  ],
+  "skills": [
+    "./.claude/skills/loan-policy-evaluator",
+    "./.claude/skills/repayment-schedule-builder",
+    "./.claude/skills/spec-to-test-generator"
+  ],
+  "commands": [
+    "./.claude/commands/new-product.md",
+    "./.claude/commands/check-emi-invariant.md",
+    "./.claude/commands/presubmit.md",
+    "./.claude/commands/close-capstone-gaps.md"
+  ],
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/interest-precision-check.js\"",
+            "timeout": 5000
+          },
+          {
+            "type": "command",
+            "command": "node \"${CLAUDE_PLUGIN_ROOT}/.claude/hooks/policy-immutability-check.js\"",
+            "timeout": 5000
+          }
+        ]
+      }
+    ]
+  },
+  "mcpServers": "./.mcp.json"
+}
