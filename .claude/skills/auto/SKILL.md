@@ -195,7 +195,7 @@ Both must pass with zero failures. The `-x` flag stops at first failure for fast
 
 ```bash
 # Backend
-uv run ruff check . && uv run mypy src/
+uv run ruff check . && uv run mypy --strict src tests
 # Frontend
 npm run lint && npm run typecheck
 ```

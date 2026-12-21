@@ -74,7 +74,7 @@ Open the app and use **Sign in as…** (stub identity, `APP_ENV=dev`, from
 # Backend: lint, types, unit + API + acceptance + architecture tests
 cd backend
 uv run ruff check . && uv run ruff format --check .
-uv run mypy --strict src/
+uv run mypy --strict src tests
 uv run pytest -q -m "not integration and not performance"
 
 # Frontend

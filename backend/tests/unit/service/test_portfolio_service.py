@@ -2,7 +2,7 @@
 
 from datetime import date
 from decimal import Decimal
-from typing import Any
+from typing import Any, TypedDict
 
 import pytest
 from sqlalchemy.orm import Session
@@ -19,9 +19,16 @@ from tests.factories.loans import make_scheduled_loan, pay_instalment
 ZERO = Decimal("0.00")
 BUCKETS = ["CURRENT", "DPD_30", "DPD_60", "DPD_90", "NPA"]
 TODAY = date(2027, 3, 1)
-PERSONAL = {"product_code": "PERSONAL", "product_name": "Personal Loan"}
-VEHICLE = {"product_code": "VEHICLE", "product_name": "Vehicle Loan"}
-EDUCATION = {"product_code": "EDUCATION", "product_name": "Education Loan"}
+
+
+class ProductRef(TypedDict):
+    product_code: str
+    product_name: str
+
+
+PERSONAL = ProductRef(product_code="PERSONAL", product_name="Personal Loan")
+VEHICLE = ProductRef(product_code="VEHICLE", product_name="Vehicle Loan")
+EDUCATION = ProductRef(product_code="EDUCATION", product_name="Education Loan")
 
 
 @pytest.fixture
@@ -35,7 +42,7 @@ def loan(
     session: Session,
     amount: str,
     outstanding: str,
-    product: dict[str, str],
+    product: ProductRef,
     bucket: str,
     dpd: int,
     **options: Any,

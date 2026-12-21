@@ -58,7 +58,7 @@ flowchart LR
     FL[frontend:lint<br/>eslint]
   end
   subgraph typecheck
-    BT[backend:typecheck<br/>mypy --strict src/]
+    BT[backend:typecheck<br/>mypy --strict src tests]
     FT[frontend:typecheck<br/>tsc --noEmit -p tsconfig.app.json]
   end
   subgraph test
@@ -89,7 +89,7 @@ flowchart LR
 |---|---|---|---|---|---|
 | lint | `backend:lint` | `ubuntu-latest` + `astral-sh/setup-uv` (Python 3.12) | `cd backend && uv sync --frozen && uv run ruff check . && uv run ruff format --check .` | any lint/format error | E1-S1 |
 | lint | `frontend:lint` | `ubuntu-latest` + `actions/setup-node` (Node 22) | `cd frontend && npm ci && npm run lint` | any eslint error (incl. `no-explicit-any`, no float parsing of money) | E1-S1 (job), E1-S5 (config) |
-| typecheck | `backend:typecheck` | uv setup | `uv run mypy --strict src/` | any type error | E1-S1 |
+| typecheck | `backend:typecheck` | uv setup | `uv run mypy --strict src tests` | any type error in source or tests | E1-S1 |
 | typecheck | `frontend:typecheck` | node setup | `npx tsc --noEmit -p tsconfig.app.json` | any TS error | E1-S1 |
 | test | `backend:test` | uv setup | `uv run pytest -q -m "not integration and not performance" --cov=src --cov-report=xml:coverage.xml --junitxml=report.xml` (`SEED_DEMO_DATA=false`) | any failure; includes AC-01..AC-10 tagged tests and `tests/architecture/*` (layering, no float money, append-only, migration manifest, schema parity, no wall clock, rules-engine literals, calculator floats) | all backend stories |
 | test | `backend:integration` | uv setup | `uv run pytest -q -m "integration or performance"` (`SEED_DEMO_DATA=true`) | seed outcome/bucket/determinism, startup health < 1 s, PII log scan (SM-08), p95 < 500 ms | E11-S1, E11-S2, E11-S3 |

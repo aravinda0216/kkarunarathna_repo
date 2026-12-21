@@ -87,7 +87,7 @@ def test_repayments_and_schedules_come_from_the_services(
     assert session.execute(text("SELECT COUNT(*) FROM repayments")).scalar() == posted
     tenure = sum(a.tenure_months for a in scenarios.applications if a.loan)
     assert session.execute(text("SELECT COUNT(*) FROM instalments")).scalar() == tenure
-    assert session.execute(text("SELECT COUNT(*) FROM instalment_payments")).scalar() >= posted
+    assert session.execute(text("SELECT COUNT(*) FROM instalment_payments")).scalar_one() >= posted
 
 
 def test_clock_ends_on_the_business_date_with_the_eod_stamped(seeded_db: SeededDb) -> None:

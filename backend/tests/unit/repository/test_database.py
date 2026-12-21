@@ -3,6 +3,8 @@
 import inspect as pyinspect
 import logging
 import threading
+from collections.abc import Generator
+from typing import cast
 
 import pytest
 from alembic.config import Config
@@ -14,6 +16,11 @@ from sqlalchemy.pool import StaticPool
 
 from src.repository import database
 from src.repository.database import create_shared_engine, get_session, init_database
+
+
+def _sessions() -> Generator[Session, None, None]:
+    """get_session() is declared as an Iterator (FastAPI dependency); it is a generator."""
+    return cast(Generator[Session, None, None], get_session())
 
 
 def test_module_engine_is_static_pool_in_memory_sqlite() -> None:
@@ -97,7 +104,7 @@ def test_get_session_is_a_plain_generator_function() -> None:
 
 def test_get_session_commits_on_success(engine: Engine, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(database, "SessionLocal", sessionmaker(bind=engine))
-    gen = get_session()
+    gen = _sessions()
     db_session = next(gen)
     assert isinstance(db_session, Session)
     db_session.execute(text("INSERT INTO id_sequences (prefix, next_value) VALUES ('OK', 1)"))
@@ -111,7 +118,7 @@ def test_get_session_rolls_back_and_reraises(
     engine: Engine, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(database, "SessionLocal", sessionmaker(bind=engine))
-    gen = get_session()
+    gen = _sessions()
     db_session = next(gen)
     db_session.execute(text("INSERT INTO id_sequences (prefix, next_value) VALUES ('NO', 1)"))
     with pytest.raises(RuntimeError, match="boom"):
@@ -124,7 +131,7 @@ def test_each_call_yields_a_distinct_session(
     engine: Engine, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(database, "SessionLocal", sessionmaker(bind=engine))
-    first, second = get_session(), get_session()
+    first, second = _sessions(), _sessions()
     assert next(first) is not next(second)
     first.close()
     second.close()

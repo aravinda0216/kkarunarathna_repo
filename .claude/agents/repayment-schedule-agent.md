@@ -58,4 +58,4 @@ anywhere on this path is a defect.
 - [ ] `uv run pytest -q tests/unit/domain tests/unit/service/test_repayment_service.py tests/unit/service/test_delinquency_service.py`
 - [ ] `uv run pytest -q tests/architecture/test_no_float_money.py tests/architecture/test_calculator_no_float.py`
 - [ ] New boundary (e.g. DPD 30 vs 31) has a test on both sides
-- [ ] `uv run ruff check . && uv run mypy --strict src/`
+- [ ] `uv run ruff check . && uv run mypy --strict src tests`

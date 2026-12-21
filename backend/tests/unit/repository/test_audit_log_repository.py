@@ -122,12 +122,15 @@ def test_query_and_count_filter_by_inclusive_business_date_range(
     for number, day in enumerate((date(2027, 1, 10), date(2027, 1, 15), date(2027, 1, 20)), 10):
         repository.add(_entry(number, business_date=day))
     repository.add(_entry(20, business_date=date(2027, 1, 15), entity="document"))
-    window = {"from_date": date(2027, 1, 15), "to_date": date(2027, 1, 15)}
-    assert [e.id for e in repository.query(**window)] == ["AUD-000020", "AUD-000011"]
-    assert counter.count(**window) == 2
+    day = date(2027, 1, 15)
+    assert [e.id for e in repository.query(from_date=day, to_date=day)] == [
+        "AUD-000020",
+        "AUD-000011",
+    ]
+    assert counter.count(from_date=day, to_date=day) == 2
     assert counter.count(from_date=date(2027, 1, 15)) == 3
     assert counter.count(to_date=date(2027, 1, 14)) == 2
-    assert counter.count(entity="document", **window) == 1
+    assert counter.count(entity="document", from_date=day, to_date=day) == 1
     assert counter.count(from_date=date(2027, 1, 21)) == 0
     assert counter.count() == 5
 

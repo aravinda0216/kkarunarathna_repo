@@ -36,7 +36,8 @@ def _upload(client: TestClient, sign_in_as: SignIn, name: str, data: bytes, ctyp
     )
     if response.status_code == 422:
         assert response.json()["code"] == "VALIDATION_ERROR"
-    return response.status_code
+    status: int = response.status_code
+    return status
 
 
 @pytest.mark.parametrize(("name", "data", "ctype"), ACCEPTED)

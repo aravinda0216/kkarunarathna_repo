@@ -52,7 +52,7 @@ def test_money_is_decimal_and_never_float() -> None:
     assert isinstance(rate, Numeric)
     assert (rate.precision, rate.scale) == (5, 2)
     for model in MODELS:
-        for column in model.__table__.columns:  # type: ignore[attr-defined]
+        for column in model.__table__.columns:
             assert "FLOAT" not in str(column.type).upper()
 
 

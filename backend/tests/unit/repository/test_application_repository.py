@@ -63,7 +63,7 @@ def test_money_columns_are_decimal_only(db: Session) -> None:
     assert isinstance(columns["amount"].type, MoneyColumn)
     assert isinstance(columns["declared_monthly_income"].type, MoneyColumn)
     for model in MODELS:
-        for column in model.__table__.columns:  # type: ignore[attr-defined]
+        for column in model.__table__.columns:
             assert "FLOAT" not in str(column.type).upper()
             assert "REAL" not in str(column.type).upper()
 

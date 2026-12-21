@@ -108,7 +108,8 @@ def test_stored_resume_state_decides_the_state_to_return_to(
     application, documents = make_docs_pending(db, ApplicationState.AUTO_APPROVED, [REJECTED])
     application.resume_state = ApplicationState.OVERRIDDEN.value
     _upload(service, application.id, documents[0].id)
-    assert (application.state, application.resume_state) == ("OVERRIDDEN", None)
+    assert application.state == "OVERRIDDEN"
+    assert application.resume_state is None
 
 
 def test_reupload_outside_docs_pending_keeps_the_state(
