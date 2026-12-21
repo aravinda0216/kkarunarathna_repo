@@ -97,12 +97,14 @@ def _overrides(case: str, product: Product) -> dict[str, Any]:
         return {"pan": REJECT_PAN}
     if case == "auto_reject_hard_rule_only":
         return {"pan": CLEAN_PAN, "tenure_months": product.max_tenure_months + 1}
-    age = product.min_age - 1  # birthday on 1 January has passed by the business date
-    return {
-        "pan": REJECT_PAN,
-        "date_of_birth": date(BUSINESS_DATE.year - age, 1, 1),
-        "amount": Money(product.max_amount + Decimal("0.01")),
-    }
+    if case == "auto_reject_hard_rules_and_score":
+        age = product.min_age - 1  # birthday on 1 January has passed by the business date
+        return {
+            "pan": REJECT_PAN,
+            "date_of_birth": date(BUSINESS_DATE.year - age, 1, 1),
+            "amount": Money(product.max_amount + Decimal("0.01")),
+        }
+    raise ValueError(f"unknown case: {case}")
 
 
 def _headers(client: TestClient, user_id: str) -> dict[str, str]:
@@ -226,7 +228,7 @@ def test_api_shows_non_approve_outcomes_with_pinned_reason_codes(
     codes: list[str],
 ) -> None:
     active = client.get(
-        "/api/v1/policies/active", headers=_headers(client, "u-policy-manager")
+        "/api/v1/policies/active", headers=_headers(client, POLICY_MANAGER.user_id)
     ).json()
     messages = {r["code"]: r["customer_message"] for r in active["document"]["reason_codes"]}
 
