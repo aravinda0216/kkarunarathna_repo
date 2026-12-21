@@ -6,6 +6,8 @@ name: CI
 
 on:
   pull_request:
+    # The defaults plus ready_for_review, so a draft PR is reviewed once it is marked ready.
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
 
@@ -236,7 +238,13 @@ jobs:
   # findings as PR comments. Fork PRs are skipped here: they get no secrets.
   claude-review:
     name: claude-review
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+    # Reviews once per PR (each run costs API credit): when a non-draft PR is opened, or when a
+    # draft is marked ready. Later pushes skip this job. Same-repo PRs only (forks get no secrets).
+    if: >-
+      github.event_name == 'pull_request'
+      && github.event.pull_request.head.repo.full_name == github.repository
+      && ((github.event.action == 'opened' && !github.event.pull_request.draft)
+      || github.event.action == 'ready_for_review')
     runs-on: ubuntu-latest
     permissions:
       contents: read

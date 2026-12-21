@@ -232,7 +232,8 @@ Baseline presubmit (branch fix/loan-list-hardening): 26 pass, 24 fail, 1 review.
       - Red-green-refactor in history: 4 red -> green pairs on main, red first each time
         (9c20397 -> 82a75d5, 3d67105 -> 780d725, 6f5967b -> 37e9e28, ba9b8c0 -> 98f0076). OK.
       Open items: claude-review
-      runs (and spends) on every push to a PR.
+      runs (and spends) on every push to a PR. Closed by ci/claude-review-on-open: it now runs
+      once, when a non-draft PR is opened or a draft is marked ready.
 - [x] Follow-up: mypy --strict on backend tests (test/mypy-strict-tests, PR #11 merged ca36648). CI backend:typecheck
       widened to src + tests (red 3c8d74d); 38 errors in 18 test files fixed, typing only (green).
 - [x] Follow-up: quality gate requires mypy over src and tests (PR #12,
