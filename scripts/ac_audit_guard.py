@@ -174,4 +174,4 @@ class Sandbox:
             return self.search_refusal(tool_input.get("path"), tool_input.get("pattern"))
         if tool == OUTPUT_TOOL:
             return None
-        return f"{tool} is not one of the read-only tools {', '.join(READ_ONLY_TOOLS)}"
+        return f"{tool} is not allowed (read-only tools: {', '.join(READ_ONLY_TOOLS)})"

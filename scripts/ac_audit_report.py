@@ -47,6 +47,9 @@ def md_text(value: object, limit: int = 300) -> str:
     return "".join(out) or "-"
 
 
+MAX_CITED_TESTS = 20  # bounds report length; each field is capped by md_text
+
+
 @dataclass(frozen=True)
 class CitedTest:
     location: str
@@ -80,7 +83,7 @@ class Verdict:
             CitedTest(str(item.get("location", "")), str(item.get("verifies", "")))
             for item in (raw_tests if isinstance(raw_tests, Sequence) else ())
             if isinstance(item, Mapping)
-        )
+        )[:MAX_CITED_TESTS]
         return cls(_narrow(output.get("verdict")), tests, str(output.get("gaps", "")), cost_usd)
 
     @staticmethod
@@ -99,7 +102,7 @@ class Verdict:
             "type": "object",
             "properties": {
                 "verdict": {"type": "string", "enum": list(MODEL_VERDICTS)},
-                "tests": {"type": "array", "items": test},
+                "tests": {"type": "array", "items": test, "maxItems": MAX_CITED_TESTS},
                 "gaps": {"type": "string", "description": "parts of the criterion no test checks"},
             },
             "required": ["verdict", "tests", "gaps"],

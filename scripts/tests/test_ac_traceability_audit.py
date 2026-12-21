@@ -2,9 +2,10 @@
 
 import argparse
 import asyncio
-from collections.abc import Mapping
+from collections.abc import AsyncIterator, Mapping
 from pathlib import Path
 
+import claude_agent_sdk
 import pytest
 from ac_audit_guard import Sandbox
 from ac_audit_report import ERROR, Verdict
@@ -13,7 +14,9 @@ from ac_traceability_audit import (
     RunOne,
     audit_all,
     bounded,
+    build_options,
     exit_code,
+    judge,
     load_criteria,
     main,
     make_guard,
@@ -131,6 +134,8 @@ def test_guard_allows_denies_and_fails_closed(tmp_path: Path) -> None:
     outside = {"tool_name": "Read", "tool_input": {"file_path": "/etc/hosts"}}
     assert _decision(sandbox, outside) == "deny"
     assert _decision(sandbox, {"tool_name": "Read", "tool_input": "x"}) == "deny"
+    answer = {"tool_name": "StructuredOutput", "tool_input": {"verdict": "COVERED"}}
+    assert _decision(sandbox, answer) is None
 
 
 def test_guard_denies_when_the_sandbox_raises(tmp_path: Path) -> None:
@@ -159,3 +164,45 @@ def test_only_run_writes_the_partial_report_and_keeps_the_full_one(
     assert full.read_text() == "previous full report\n"
     assert "| AC-01 | COVERED |" in partial.read_text()
     assert "AC-02" not in partial.read_text()
+
+
+def _result(structured: object, subtype: str = "success") -> claude_agent_sdk.ResultMessage:
+    return claude_agent_sdk.ResultMessage(
+        subtype=subtype,
+        duration_ms=1,
+        duration_api_ms=1,
+        is_error=False,
+        num_turns=1,
+        session_id="s",
+        total_cost_usd=0.25,
+        structured_output=structured,
+    )
+
+
+def _judge_with(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, message: claude_agent_sdk.ResultMessage
+) -> Verdict:
+    async def fake_query(**_: object) -> AsyncIterator[claude_agent_sdk.ResultMessage]:
+        yield message
+
+    monkeypatch.setattr(claude_agent_sdk, "query", fake_query)
+    options = build_options(Sandbox(tmp_path, frozenset(), frozenset()), None, 1.0)
+    return asyncio.run(judge(Criterion("AC-01", "t"), options))
+
+
+def test_judge_names_the_subtype_when_no_answer_came_back(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    verdict = _judge_with(monkeypatch, tmp_path, _result(None, "error_max_turns"))
+    assert verdict.verdict == ERROR
+    assert "error_max_turns" in verdict.gaps
+    assert verdict.cost_usd == 0.25
+
+
+def test_judge_parses_the_structured_answer(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    answer = {"verdict": "COVERED", "tests": [{"location": "a::t", "verifies": "x"}], "gaps": ""}
+    verdict = _judge_with(monkeypatch, tmp_path, _result(answer))
+    assert verdict.verdict == "COVERED"
+    assert verdict.tests[0].location == "a::t"

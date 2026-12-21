@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from datetime import date
 
 import pytest
-from ac_audit_report import ERROR, CitedTest, Verdict, md_text, render
+from ac_audit_report import ERROR, MAX_CITED_TESTS, CitedTest, Verdict, md_text, render
 
 UNESCAPED_MARKUP = re.compile(r"(?<!\\)[|`!#\[\]*_~@]")
 
@@ -95,3 +95,11 @@ def test_render_escapes_every_model_field_and_marks_not_run() -> None:
     assert "javascript:" not in out
     assert "a\\`\\|b: &lt;img src=x onerror=1&gt;" in out
     assert "Audit cost: $0.0100" in out
+
+
+def test_cited_tests_are_capped() -> None:
+    many = [{"location": f"t{n}", "verifies": "x"} for n in range(MAX_CITED_TESTS + 5)]
+    verdict = Verdict.from_output({"verdict": "COVERED", "tests": many, "gaps": ""}, None)
+    assert len(verdict.tests) == MAX_CITED_TESTS
+    tests_schema = Verdict.json_schema()["properties"]["tests"]  # type: ignore[index]
+    assert tests_schema["maxItems"] == MAX_CITED_TESTS

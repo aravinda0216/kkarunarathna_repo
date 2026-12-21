@@ -121,6 +121,10 @@ def test_searches_of_tracked_paths_in_the_roots_run(
         ("Bash", {"command": "env"}),
         ("Agent", {}),
         ("mcp__x__read", {"path": "backend/tests"}),
+        ("mcp__x__StructuredOutput", {}),
+        ("structuredoutput", {}),
+        ("StructuredOutput ", {}),
+        ("StructuredOutputX", {}),
     ],
 )
 def test_unsafe_tool_calls_are_refused(

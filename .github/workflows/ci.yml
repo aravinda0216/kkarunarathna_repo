@@ -36,7 +36,7 @@ jobs:
           uv run ruff check $AUDIT
           uv run ruff format --check $AUDIT
           uv run --with claude-agent-sdk==0.2.200 mypy --strict $AUDIT
-          uv run pytest -q -p no:cacheprovider ../scripts/tests
+          uv run --with claude-agent-sdk==0.2.200 pytest -q -p no:cacheprovider ../scripts/tests
 
   backend-typecheck:
     name: backend:typecheck

@@ -56,7 +56,7 @@ Safety (`ac_audit_guard.py`, `ac_audit_report.py`; tests in `scripts/tests/`; ru
 - `claude-agent-sdk` is pinned to an exact version in `requirements.txt`.
 
 ```bash
-cd backend && uv run pytest -q ../scripts/tests   # sandbox, escaping and CLI tests
+cd backend && uv run --with claude-agent-sdk==0.2.200 pytest -q ../scripts/tests   # sandbox, escaping, CLI tests
 ```
 
 The verdicts are a model's reading of the tests; check them before relying on them. The
