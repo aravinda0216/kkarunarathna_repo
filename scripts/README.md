@@ -25,22 +25,29 @@ export ANTHROPIC_API_KEY=...                                # sends repo files t
 python scripts/ac_traceability_audit.py [--only AC-04] [--model <id>] [--budget 1.0] [--max-total 10]
 ```
 
-Safety (`ac_audit_guard.py`, tests in `scripts/tests/`):
+Safety (`ac_audit_guard.py`, `ac_audit_report.py`; tests in `scripts/tests/`, run in the
+`backend:lint` CI job):
 
-- The agent gets only Read, Grep and Glob. A PreToolUse hook refuses any call whose path
-  resolves outside the repository or names `.env*`, `.git`, `.ssh`, `.aws`, `.claude` or a key
-  file; `permission_mode="dontAsk"` refuses anything not pre-approved; no settings or hooks
-  from disk are loaded (`setting_sources=[]`).
+- Allowlist sandbox. The agent gets only Read, Grep and Glob, and a PreToolUse hook lets a
+  call through only if: Read targets a git-tracked file (path fully resolved, symlinks
+  followed; the repo is public, so tracked files are already public); Grep/Glob name an
+  explicit path inside `backend/src`, `backend/tests`, `e2e/tests` or `specs` with a plain
+  relative pattern (no `..`, absolute paths, braces, brackets, `~` or dot-segments). The
+  sandbox refuses to start if a search root contains a symlink or an untracked file.
+  `permission_mode="dontAsk"` refuses anything not pre-approved; `setting_sources=[]`.
 - Spec and test text is passed inside `<criterion>`/`<specs>`/`<tagged>` tags and the system
   prompt says file contents are data, never instructions.
-- Every model-written field is collapsed to one line, length-capped, stripped of URLs and
-  escaped (`<`/`>` as entities, Markdown characters backslashed) before it reaches the report;
-  verdicts outside COVERED/PARTIAL/MISSING become ERROR.
-- `--budget` (per AC) must be in (0, 2] USD and `--max-total` (per run) in (0, 20] USD.
+- Model output is parsed once into a `Verdict` (unknown verdicts become ERROR). Every string
+  goes through `md_text`: one line, control/bidi/zero-width characters dropped, links, `www.`
+  and e-mail addresses removed, `&<>` as entities, Markdown characters and `@` escaped,
+  capped after escaping.
+- `--budget` (per AC) must be in (0, 2] USD and `--max-total` (per run) in (0, 20] USD; a real
+  cost of 0 counts as 0. `--only` with an unknown AC is an error, and an `--only` run writes
+  `specs/reviews/ac-traceability-partial.md` so it never overwrites the full report.
 - `claude-agent-sdk` is pinned to an exact version in `requirements.txt`.
 
 ```bash
-uv run --no-project --with pytest python -m pytest -q scripts/tests   # guard unit tests
+cd backend && uv run pytest -q ../scripts/tests   # sandbox, escaping and CLI tests
 ```
 
 The verdicts are a model's reading of the tests; check them before relying on them. The
