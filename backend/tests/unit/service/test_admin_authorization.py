@@ -64,7 +64,9 @@ def test_override_refuses_every_non_admin_role_without_writing(
         service.override(app.id, "O-OVR-01", COMMENT, _actor(role))
     assert raised.value.required_roles == ["ADMIN"]
     assert _counts(session) == before
-    assert session.get(Application, app.id).state == ApplicationState.AUTO_REJECTED.value
+    stored = session.get(Application, app.id)
+    assert stored is not None
+    assert stored.state == ApplicationState.AUTO_REJECTED.value
 
 
 @pytest.mark.parametrize("role", NON_ADMIN_ROLES)

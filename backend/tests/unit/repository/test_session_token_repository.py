@@ -5,7 +5,7 @@ import re
 from datetime import datetime, timedelta
 
 import pytest
-from sqlalchemy import text
+from sqlalchemy import Engine, text
 from sqlalchemy.orm import Session
 
 from src.config.settings import Settings
@@ -83,13 +83,13 @@ def test_revoked_token_does_not_resolve(tokens: SessionTokenRepository, session:
 
 
 def test_token_resolves_from_a_fresh_session(
-    tokens: SessionTokenRepository, session: Session, engine: object
+    tokens: SessionTokenRepository, session: Session, engine: Engine
 ) -> None:
     token = tokens.issue("u-underwriter")
     session.commit()
     from sqlalchemy.orm import sessionmaker
 
-    with sessionmaker(bind=engine)() as other:  # type: ignore[arg-type]
+    with sessionmaker(bind=engine)() as other:
         user = SessionTokenRepository(other).resolve(token)
         assert user is not None
         assert user.id == "u-underwriter"

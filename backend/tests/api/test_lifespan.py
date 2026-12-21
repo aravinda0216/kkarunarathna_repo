@@ -1,6 +1,7 @@
 """E1-S4 lifespan + group C carry-overs: no startup on import, engine disposed on shutdown."""
 
 import logging
+from collections.abc import Iterator
 from unittest import mock
 
 import pytest
@@ -22,7 +23,7 @@ def _pragmas() -> tuple[object, object]:
 
 
 @pytest.fixture
-def spy() -> list[Engine]:
+def spy() -> Iterator[list[Engine]]:
     disposed: list[Engine] = []
     original = Engine.dispose
 
@@ -35,10 +36,10 @@ def spy() -> list[Engine]:
 
 
 @pytest.fixture(autouse=True)
-def restored_logging() -> None:
+def restored_logging() -> Iterator[None]:
     root = logging.getLogger()
     handlers, level = list(root.handlers), root.level
-    yield  # type: ignore[misc]
+    yield
     root.handlers[:] = handlers
     root.setLevel(level)
 

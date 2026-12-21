@@ -77,7 +77,8 @@ def test_grid_of_5088_cases_equals_the_formula(scorer: ScoringService) -> None:
             for combo in itertools.product((False, True), repeat=3):
                 result = scorer.score(age, income, flags(*combo))
                 assert type(result.score) is int
-                assert result.score == oracle(age, income, combo)[0], (age, income, combo)
+                expected = oracle(age, income, (combo[0], combo[1], combo[2]))[0]
+                assert result.score == expected, (age, income, combo)
                 clamped += result.score == 300
                 seen.add(result.score)
                 count += 1

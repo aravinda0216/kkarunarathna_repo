@@ -1,9 +1,10 @@
 """data-models section 1 Money: NUMERIC(14,2) <-> Decimal, floats rejected on bind."""
 
 from decimal import Decimal
+from typing import cast
 
 import pytest
-from sqlalchemy import Engine, text
+from sqlalchemy import Engine, Table, text
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 from sqlalchemy.schema import CreateTable
 
@@ -22,7 +23,7 @@ class _Probe(_ProbeBase):
 
 @pytest.fixture
 def probe_table(engine: Engine) -> Engine:
-    _Probe.__table__.create(engine)
+    cast(Table, _Probe.__table__).create(engine)
     return engine
 
 
@@ -63,7 +64,7 @@ def test_null_round_trips(probe_table: Engine) -> None:
 @pytest.mark.parametrize("bad", [1.5, 0.1])
 def test_float_is_rejected_and_nothing_persists(probe_table: Engine, bad: float) -> None:
     with Session(probe_table) as db_session:
-        db_session.add(_Probe(id=2, amount=bad))  # type: ignore[arg-type]
+        db_session.add(_Probe(id=2, amount=bad))
         with pytest.raises(Exception, match="float"):
             db_session.commit()
     with Session(probe_table) as db_session:

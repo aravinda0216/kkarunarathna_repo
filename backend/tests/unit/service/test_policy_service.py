@@ -383,7 +383,7 @@ def test_history_lists_newest_first_without_documents(
 
 
 def gold_product() -> dict[str, Any]:
-    gold = copy.deepcopy(seed_policy_dict()["products"][0])
+    gold: dict[str, Any] = copy.deepcopy(seed_policy_dict()["products"][0])
     gold.update(
         code="GOLD",
         name="Gold Loan",

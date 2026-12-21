@@ -36,7 +36,7 @@ def _route_dependency_pairs() -> list[tuple[str, str, Callable[..., Any]]]:
     for route in create_app().routes:
         if not isinstance(route, APIRoute):
             continue
-        method = sorted(route.methods)[0]
+        method = sorted(route.methods or ())[0]
         for call in dict.fromkeys(_calls(route.dependant)):
             pairs.append((method, route.path, call))
     return pairs

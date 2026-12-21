@@ -113,7 +113,7 @@ E8_S4_ROUTES = sorted(
     for module in (disbursements, repayments, operations, business_date)
     for route in module.router.routes
     if isinstance(route, APIRoute)
-    for method in route.methods
+    for method in route.methods or ()
 )
 
 

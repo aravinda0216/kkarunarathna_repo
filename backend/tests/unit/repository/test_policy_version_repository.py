@@ -157,9 +157,9 @@ def test_a_failing_swap_leaves_exactly_one_active_version(
 def test_partial_unique_index_allows_one_active_row(
     repository: PolicyVersionRepository, session: Session
 ) -> None:
-    index_sql = session.execute(
+    index_sql: str = session.execute(
         text("SELECT sql FROM sqlite_master WHERE name = 'uq_policy_versions_one_active'")
-    ).scalar()
+    ).scalar_one()
     assert "UNIQUE" in index_sql.upper()
     assert "status = 'ACTIVE'" in index_sql
     with pytest.raises(IntegrityError):

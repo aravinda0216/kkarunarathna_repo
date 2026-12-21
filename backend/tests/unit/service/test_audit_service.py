@@ -104,7 +104,7 @@ def test_changes_are_masked_and_json_safe(audit: AuditService, session: Session)
             "after": {"note": "id 1234 5678 9012", "n": 1.5},
         },
     )
-    stored = session.execute(text("SELECT changes FROM audit_log")).scalar()
+    stored: str = session.execute(text("SELECT changes FROM audit_log")).scalar_one()
     assert json.loads(stored) == {
         "before": {"state": "A"},
         "after": {"note": "id XXXX XXXX 9012", "n": 1.5},
