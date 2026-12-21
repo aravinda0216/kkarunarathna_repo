@@ -211,6 +211,12 @@ test.describe('E4-S2 Policy Editor product forms', () => {
     await expect(chips).toHaveCount(count - 1);
     await scope.getByPlaceholder('Add a document type').focus();
     await page.keyboard.press('ArrowDown');
+    // ArrowDown opens the panel; Enter before the panel is open and an option is highlighted is lost.
+    await expect(page.getByRole('listbox')).toBeVisible();
+    const active = page.locator('.mat-mdc-option-active');
+    // If ArrowDown only opened the panel, a second one highlights the first option.
+    await expect(active).toBeVisible({ timeout: 1000 }).catch(() => page.keyboard.press('ArrowDown'));
+    await expect(active).toBeVisible();
     await page.keyboard.press('Enter');
     await expect(chips).toHaveCount(count);
 
