@@ -28,7 +28,7 @@ def repo(tmp_path: Path) -> Path:
     (root / "specs/app_spec.md").write_text("| AC-01 | text |\n")
     (root / "README.md").write_text("readme\n")
     (root / ".gitignore").write_text(
-        ".env\nserver.key\nlinks/\n__pycache__/\nbuild/\n"
+        ".env\nserver.key\nlinks/\n__pycache__/\nbuild/\n.DS_Store\n"
         "e2e/tests/visual/*-snapshots/*-darwin.png\n"
     )
     (root / ".env").write_text("TOKEN=synthetic\n")
