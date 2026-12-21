@@ -1,3 +1,39 @@
+# Evaluator Report: Group H at 96f708d (HEAD of main)
+
+Date: 2026-12-20. Mode: local. VERDICT: **PASS** (38 of 38 features set passes=true).
+
+## API checks
+- [PASS] API-H01 (EP-24..27 live probe, fresh backend SEED_DEMO_DATA=true): 58 live bodies valid against components.schemas, 8 loan schedules checked, AMD-003 payment_status/overdue derived independently. Loan LN-000008.
+
+## Test checks
+- [PASS] T-H01: 54 passed.
+- [PASS] T-H02: 27 passed in tests/integration (contract text says 25, see INFO).
+- [PASS] T-H03: 2287 passed, coverage 100%, ruff and mypy (130 files) clean.
+- [PASS] T-H04: frontend 613 tests / 81 files pass, lint clean, tsc clean.
+
+## Playwright checks (backend restarted with seed=true before each spec, --workers=1)
+- [PASS] P-H01 E4-S4: 5 passed, 5 skipped by design (staff at 360 px).
+- [PASS] P-H02 E6-S3: 10 passed.
+- [PASS] P-H03 E6-S4: 10 passed.
+- [PASS] P-H04 E9-S1: 4 passed, 4 skipped by design.
+- [PASS] P-H05 E10-S4: 6 passed, 6 skipped by design.
+- [PASS] P-H06 E10-S5: 5 passed, 5 skipped by design.
+
+## Design checks
+- [PASS, carried over] D-H01..D-H06: existing design-critic scores in specs/reviews/eval-scores.json (>= 7). Not re-run this pass.
+
+## Architecture checks
+- Contract has no architecture_checks. N/A.
+
+## Findings
+- BLOCK: none.
+- WARN: none.
+- INFO: T-H02 expects "25 tests" but 27 exist (stale count, not a defect). Design checks not re-scored. Untracked specs/reviews/security-review.md pre-existed.
+
+Cleanup: only my backend (:8000) and ng serve (:4200) were stopped; ports free. No eval-failures file. Source untouched; features.json updated for group H only.
+
+---
+
 # Evaluator Report: Group G re-evaluation at 1340f5f (supersedes the G rows below)
 
 Date: 2026-12-20. Mode: local. Verdict for group G: **PASS** (all non-design checks, D-G01 via existing critic evidence).
