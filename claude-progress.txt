@@ -217,10 +217,19 @@ Baseline presubmit (branch fix/loan-list-hardening): 26 pass, 24 fail, 1 review.
       PR #8 (no critical/important findings; fork-PR skip fixed 3bf4a3e; id-token: write kept
       per plan). presubmit job non-blocking. API key: first keys rejected "Invalid API key";
       a failure-only step now prints the API error (d4fd558).
-- [~] Phase 6: harness sprint + final verify (test/ac04-full-flow-outcomes)
+- [x] Phase 6: harness sprint + final verify (test/ac04-full-flow-outcomes, PR #9 merged f6945a3)
       Sprint closes the audit's AC-04 PARTIAL gap. Generator: contract 390567b, tests 6f8c9ce
       (8 new AC-04 tests: MANUAL_REVIEW, 3 AUTO_REJECT variants, v2 pinning, API; no src change;
       no red phase - pins existing behaviour). Evaluator (Playwright MCP): 868e895, all 5
       criteria PASS, report specs/reviews/sprint-ac04-evaluator-report.md, 3 screenshots.
       T-AC04-03 narrowed to CI's mypy scope after evaluation (38 existing mypy errors in
       untouched test files - open item).
+      Claude review on PR #9: no critical/important; 2 nits fixed 206b8a5; 1 nit left (pinning
+      test asserts version == 2 rather than the published version).
+      Final presubmit on main f6945a3: 52 pass, 0 fail, 2 review. Checked by hand:
+      - AGENTS.md is a table of contents only: 12 headings + 103 link bullets, one intro line
+        ("Rules live in the linked files, not here"). OK.
+      - Red-green-refactor in history: 4 red -> green pairs on main, red first each time
+        (9c20397 -> 82a75d5, 3d67105 -> 780d725, 6f5967b -> 37e9e28, ba9b8c0 -> 98f0076). OK.
+      Open items: 38 mypy --strict errors in 18 test files (CI checks src only); claude-review
+      runs (and spends) on every push to a PR.
