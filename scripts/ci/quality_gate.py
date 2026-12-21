@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """CI quality gate (E11-S3 AC6, NFR-13). Exits 1 and prints every violation found.
 
-Checks: backend and frontend line coverage >= 80%, mypy run with --strict (CI workflow and
-pyproject), tsconfig with "strict": true, no function over 50 lines, no source file over 300.
+Checks: backend and frontend line coverage >= 80%, mypy --strict over src and tests (workflow
+and pyproject), tsconfig with "strict": true, no function over 50 lines, no file over 300.
 All inputs are paths so tests can aim the gate at temporary fixture trees. The numeric limits
 can be tightened but never relaxed: a looser value is itself a violation.
 """
@@ -62,7 +62,7 @@ def check_coverage(
 
 # ------------------------------------------------------------------ strict
 def check_mypy_strict(pyproject: Path, workflow: Path | None) -> list[str]:
-    """pyproject sets mypy strict = true and every `mypy` call in the workflow passes --strict."""
+    """pyproject sets strict; every workflow mypy call passes --strict; one covers src + tests."""
     found: list[str] = []
     try:
         config = tomllib.loads(pyproject.read_text(encoding="utf-8"))
@@ -76,8 +76,8 @@ def check_mypy_strict(pyproject: Path, workflow: Path | None) -> list[str]:
             for line in workflow.read_text(encoding="utf-8").splitlines()
             if re.search(r"(^|[\s\"'])mypy\s", line + " ") and not line.lstrip().startswith("#")
         ]
-        if not calls:
-            found.append(f"{workflow}: no mypy invocation found")
+        if not any({"src", "tests"} <= {w.rstrip("/") for w in c.split()} for c in calls):
+            found.append(f"{workflow}: no mypy invocation type-checks both src and tests")
         found += [
             f"{workflow}: mypy is not run with --strict: {call}"
             for call in calls
