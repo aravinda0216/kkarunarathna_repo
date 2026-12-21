@@ -2,8 +2,8 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
-from src.domain.repayment_rules import add_months, build_schedule, emi
 
+from src.domain.repayment_rules import add_months, build_schedule, emi
 from src.types.lending import ScheduleLine
 
 D = Decimal

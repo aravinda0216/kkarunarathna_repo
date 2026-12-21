@@ -4,9 +4,9 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
+
 from src.domain.delinquency_rules import bucket_for, days_past_due
 from src.domain.repayment_rules import InstalmentProgress
-
 from src.types.enums import Bucket
 
 D = Decimal

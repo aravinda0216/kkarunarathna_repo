@@ -6,8 +6,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from src.domain.policy_validator import validate_policy
 
+from src.domain.policy_validator import validate_policy
 from src.types.policy_document import PolicyDocument
 from src.types.policy_validation import REQUIRED_REASON_CODES
 

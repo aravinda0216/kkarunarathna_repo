@@ -4,8 +4,8 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
-from src.domain.repayment_rules import is_overdue, payment_status, payoff_amount
 
+from src.domain.repayment_rules import is_overdue, payment_status, payoff_amount
 from src.types.enums import PaymentStatus
 from tests.unit.domain.test_loan_progress_rules import FEB, JAN, MAR, inst
 

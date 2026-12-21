@@ -4,8 +4,8 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
-from src.domain.repayment_rules import AllocationSlot, allocate, validate_repayment_amount
 
+from src.domain.repayment_rules import AllocationSlot, allocate, validate_repayment_amount
 from src.types.errors import ValidationError
 
 D = Decimal

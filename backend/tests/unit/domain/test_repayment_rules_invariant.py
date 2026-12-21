@@ -3,6 +3,7 @@ from decimal import Decimal
 
 from hypothesis import given, seed, settings
 from hypothesis import strategies as st
+
 from src.domain.repayment_rules import build_schedule
 
 principals = st.integers(min_value=5_000_000, max_value=250_000_000).map(
