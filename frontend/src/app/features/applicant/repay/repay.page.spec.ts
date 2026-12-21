@@ -175,4 +175,46 @@ describe('Repay screen', () => {
     expect(root.textContent).toContain('Could not load your loans');
     expect(root.querySelector('.retry')).not.toBeNull();
   });
+
+  it('retries loading the loans from the Retry button', async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([{ path: 'repay', children: routes }]),
+        provideHttpClient(withInterceptors([errorInterceptor])),
+        provideHttpClientTesting(),
+      ],
+    });
+    http = TestBed.inject(HttpTestingController);
+    harness = await RouterTestingHarness.create();
+    await harness.navigateByUrl('/repay');
+    const url = '/api/v1/loans?status=ACTIVE&status=CLOSED&limit=100';
+    http.expectOne(url).flush(null, { status: 500, statusText: 'Server Error' });
+    await settle();
+    root = harness.routeNativeElement as HTMLElement;
+    root.querySelector<HTMLButtonElement>('.retry')?.click();
+    await settle();
+    http.expectOne(url).flush({ items: [], total: 0, limit: 100, offset: 0 });
+    await settle();
+    expect(root.textContent).not.toContain('Could not load your loans');
+  });
+
+  it('shows an alert when the schedule of the selected loan cannot be loaded', async () => {
+    await open([loanSummary(), SECOND]);
+    root.querySelectorAll<HTMLButtonElement>('.loan-button')[1]?.click();
+    await settle();
+    http.expectOne('/api/v1/loans/LN-000001/schedule').flush(null, { status: 500, statusText: 'Server Error' });
+    await settle();
+    expect(root.textContent).toContain('Could not load the schedule');
+  });
+
+  it('sends a second payment submit only once while the first is in flight', async () => {
+    await open([loanSummary()]);
+    pay('1000');
+    pay('1000');
+    const requests = http.match(`/api/v1/loans/${LOAN_ID}/repayments`);
+    expect(requests).toHaveLength(1);
+    requests[0]?.flush(repaymentResult(), { status: 201, statusText: 'Created' });
+    await settle();
+    http.expectOne(`/api/v1/loans/${LOAN_ID}/schedule`).flush(scheduleOf());
+  });
 });

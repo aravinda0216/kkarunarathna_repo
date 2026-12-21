@@ -152,4 +152,11 @@ describe('AuditLogPage', () => {
     load([entry(1)]);
     expect(rows()).toHaveLength(1);
   });
+
+  it('does not navigate when the filter form is submitted', () => {
+    load([]);
+    const event = new Event('submit', { cancelable: true });
+    (root.querySelector('form.filters') as HTMLFormElement).dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+  });
 });

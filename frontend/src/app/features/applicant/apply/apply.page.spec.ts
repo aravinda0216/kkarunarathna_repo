@@ -2,6 +2,8 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { throwError } from 'rxjs';
+import { ApplicationsApiService } from '../../../core/api/applications-api.service';
 import { errorInterceptor } from '../../../core/http/error.interceptor';
 import type { Catalogue } from '../../../core/models/catalogue.models';
 import { ApplyPage } from './apply.page';
@@ -249,6 +251,72 @@ describe('ApplyPage', () => {
     load();
     pick('Vehicle Loan');
     must(root.querySelector<HTMLButtonElement>('button.back')).click();
+    fixture.detectChanges();
+    expect(root.querySelectorAll('article.product-card')).toHaveLength(2);
+  });
+
+  describe('submission failures', () => {
+    function submitFailing(body: object, status: number): void {
+      load();
+      pick('Personal Loan');
+      fillValid();
+      submit();
+      http
+        .expectOne({ method: 'POST', url: '/api/v1/applications' })
+        .flush(body, { status, statusText: 'Error' });
+      fixture.detectChanges();
+    }
+
+    it('falls back to a generic message when a policy violation carries no customer messages', () => {
+      submitFailing({ code: 'POLICY_VIOLATION', message: 'violates', details: {} }, 422);
+      const alert = must(root.querySelector('[data-violation]'));
+      expect(alert.textContent).toContain('No application was created');
+      expect(alert.querySelectorAll('li')).toHaveLength(1);
+    });
+
+    it('maps server field errors onto their controls and ignores unknown fields', () => {
+      submitFailing(
+        {
+          code: 'VALIDATION_ERROR',
+          message: 'invalid',
+          details: { errors: [{ field: 'pan', message: 'PAN is not valid' }, { field: 'nope', message: 'x' }] },
+        },
+        422,
+      );
+      expect(root.textContent).toContain('PAN is not valid');
+      expect(input('pan').classList).toContain('ng-invalid');
+      expect(root.querySelector('tl-error-alert')).toBeNull();
+    });
+
+    it('shows the error alert when no server field matches a control', () => {
+      submitFailing(
+        { code: 'VALIDATION_ERROR', message: 'Bad input', details: { errors: [{ field: 'nope', message: 'x' }] } },
+        422,
+      );
+      expect(root.querySelector('tl-error-alert')?.textContent).toContain('Bad input');
+    });
+
+    it('shows a generic message for a non-API failure and re-enables Submit', () => {
+      load();
+      pick('Personal Loan');
+      fillValid();
+      vi.spyOn(TestBed.inject(ApplicationsApiService), 'submit').mockReturnValue(throwError(() => new Error('boom')));
+      submit();
+      fixture.detectChanges();
+      expect(root.querySelector('tl-error-alert')?.textContent).toContain('Something went wrong. Please try again.');
+      expect(root.querySelector('tl-error-alert')).not.toBeNull();
+      expect(must(root.querySelector<HTMLButtonElement>('button[type="submit"]')).disabled).toBe(false);
+    });
+  });
+
+  it('starts another application from the result screen', () => {
+    load();
+    pick('Personal Loan');
+    fillValid();
+    submit();
+    http.expectOne({ method: 'POST', url: '/api/v1/applications' }).flush(detail(), { status: 201, statusText: 'Created' });
+    fixture.detectChanges();
+    must(Array.from(root.querySelectorAll<HTMLButtonElement>('button')).find((b) => b.textContent?.includes('Apply for another loan'))).click();
     fixture.detectChanges();
     expect(root.querySelectorAll('article.product-card')).toHaveLength(2);
   });

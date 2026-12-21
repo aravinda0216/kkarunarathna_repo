@@ -221,4 +221,31 @@ describe('ApplicationReviewPage', () => {
     harness.detectChanges();
     expect((harness.routeNativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent).toContain('could not be loaded');
   });
+
+  it('shows a load error when refreshing after an action fails', async () => {
+    await show(detail([UPLOADED, VERIFIED]));
+    (root.querySelector('button[aria-label="Verify PAN card"]') as HTMLButtonElement).click();
+    http
+      .expectOne('/api/v1/applications/APP-000011/documents/d1/verify')
+      .flush({ ...UPLOADED, status: 'VERIFIED', application_state: 'DOCS_VERIFIED' });
+    http.expectOne('/api/v1/applications/APP-000011').flush({}, { status: 500, statusText: 'Server Error' });
+    harness.detectChanges();
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('could not be loaded');
+  });
+
+  it('reloads the application from Try again after a failed load', async () => {
+    await harness.navigateByUrl('/workbench/APP-000011', ApplicationReviewPage);
+    http.expectOne('/api/v1/applications/APP-000011').flush({}, { status: 500, statusText: 'Server Error' });
+    harness.detectChanges();
+    root = harness.routeNativeElement as HTMLElement;
+    (root.querySelector('button.retry') as HTMLButtonElement).click();
+    reload(detail([UPLOADED]));
+    expect(root.textContent).toContain('Asha Verma');
+  });
+
+  it('says so when the decision recorded no reason codes', async () => {
+    const base = detail([UPLOADED]);
+    await show({ ...base, decision: { ...base.decision, reason_codes: [] } });
+    expect(root.textContent).toContain('The decision recorded no reason codes.');
+  });
 });

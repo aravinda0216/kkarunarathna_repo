@@ -2,6 +2,8 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { throwError } from 'rxjs';
+import { AdminApiService } from '../../core/api/admin-api.service';
 import { errorInterceptor } from '../../core/http/error.interceptor';
 import type { ApplicationSummary } from '../../core/models/application.models';
 import { OverrideDialogComponent, type OverrideDialogData } from './override-dialog.component';
@@ -134,6 +136,27 @@ describe('OverrideDialogComponent', () => {
       .flush({ code: 'INVALID_STATE', message: 'Application is not auto-rejected', details: {} }, { status: 409, statusText: 'Conflict' });
     fixture.detectChanges();
     expect(root.querySelector('[role="alert"]')?.textContent).toContain('Application is not auto-rejected');
+    expect(close).not.toHaveBeenCalled();
+  });
+
+  it('shows field errors and sends nothing when the invalid form is submitted', () => {
+    loadPolicy();
+    (root.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+    const text = root.textContent ?? '';
+    expect(text).toContain('Choose a reason code');
+    expect(text).toContain('Enter at least 10 characters');
+    http.expectNone('/api/v1/admin/applications/APP-000005/override');
+    expect(close).not.toHaveBeenCalled();
+  });
+
+  it('shows a generic message when the override fails without an API error', () => {
+    loadPolicy();
+    fill('O-OVR-01', 'Salary credit history verified');
+    vi.spyOn(TestBed.inject(AdminApiService), 'override').mockReturnValue(throwError(() => new Error('boom')));
+    confirm().click();
+    fixture.detectChanges();
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('The override could not be recorded. Try again.');
     expect(close).not.toHaveBeenCalled();
   });
 });

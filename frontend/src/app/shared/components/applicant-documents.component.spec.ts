@@ -64,4 +64,12 @@ describe('ApplicantDocumentsComponent', () => {
     const { root } = render([]);
     expect(root.textContent).toContain('No documents are needed');
   });
+
+  it('opens the file picker when the Upload button is clicked', () => {
+    const { root } = render([doc('D1', 'ID proof', 'PENDING')]);
+    const input = must(root.querySelector<HTMLInputElement>('input[type="file"]'));
+    const open = vi.spyOn(input, 'click').mockImplementation(() => undefined);
+    must(root.querySelector<HTMLButtonElement>('button')).click();
+    expect(open).toHaveBeenCalledTimes(1);
+  });
 });

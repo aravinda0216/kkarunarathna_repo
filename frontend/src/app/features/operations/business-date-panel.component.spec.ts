@@ -93,4 +93,22 @@ describe('BusinessDatePanelComponent', () => {
     fixture.detectChanges();
     expect(root.textContent).toContain('Last end-of-day business date');
   });
+
+  it('shows an alert when the business date cannot be loaded', () => {
+    fixture = TestBed.createComponent(BusinessDatePanelComponent);
+    fixture.detectChanges();
+    http.expectOne(URL).flush({}, { status: 500, statusText: 'Server Error' });
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('[role="alert"]')?.textContent).toContain(
+      'The business date could not be loaded',
+    );
+  });
+
+  it('does not advance and marks the field touched when the form is submitted invalid', () => {
+    type('0');
+    (root.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+    http.expectNone(`${URL}/advance`);
+    expect(root.querySelector('mat-error')).not.toBeNull();
+  });
 });

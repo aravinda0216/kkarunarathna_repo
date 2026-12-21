@@ -1,6 +1,8 @@
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { throwError } from 'rxjs';
+import { LoansApiService } from '../../core/api/loans-api.service';
 import { errorInterceptor } from '../../core/http/error.interceptor';
 import type { LoanSummary, RepaymentResult } from '../../core/models/loan.models';
 import { LoanRepaymentPanelComponent } from './loan-repayment-panel.component';
@@ -201,5 +203,41 @@ describe('LoanRepaymentPanelComponent', () => {
     fixture.componentInstance.reload();
     flushList([LOANS[0] as LoanSummary]);
     expect(rows()).toHaveLength(1);
+  });
+
+  it('reloads the list from Try again after a failure', () => {
+    http.expectOne(isList).flush({}, { status: 500, statusText: 'x' });
+    fixture.detectChanges();
+    const retry = Array.from(root.querySelectorAll('button')).find((b) => b.textContent?.includes('Try again')) as HTMLButtonElement;
+    retry.click();
+    flushList();
+    expect(rows()).toHaveLength(2);
+  });
+
+  it('posts nothing and marks the amount touched when an empty form is submitted', () => {
+    flushList();
+    select(0);
+    (root.querySelector('form.pay') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+    http.expectNone('/api/v1/loans/LN-000002/repayments');
+    expect(root.querySelector('mat-error')?.textContent).toContain('Enter an amount');
+  });
+
+  it('shows a generic message when posting fails without an API error', () => {
+    flushList();
+    select(0);
+    type('50');
+    vi.spyOn(TestBed.inject(LoansApiService), 'postRepayment').mockReturnValue(throwError(() => new Error('boom')));
+    post().click();
+    fixture.detectChanges();
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('The repayment could not be posted. Try again.');
+  });
+
+  it('keeps the selected loan when the list is reloaded and it is still there', () => {
+    flushList();
+    select(0);
+    fixture.componentInstance.reload();
+    flushList();
+    expect(root.textContent).toContain('Repayment for LN-000002');
   });
 });

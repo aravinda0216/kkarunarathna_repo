@@ -96,4 +96,14 @@ describe('RejectApplicationDialogComponent', () => {
     expect(root.querySelector('[role="alert"]')?.textContent).toContain('could not be loaded');
     expect(confirm().disabled).toBe(true);
   });
+
+  it('shows field errors and closes nothing when the invalid form is submitted', () => {
+    loadPolicy();
+    (root.querySelector('form') as HTMLFormElement).dispatchEvent(new Event('submit'));
+    fixture.detectChanges();
+    const text = root.textContent ?? '';
+    expect(text).toContain('Choose a reason code');
+    expect(text).toContain('Enter a comment explaining the rejection');
+    expect(close).not.toHaveBeenCalled();
+  });
 });

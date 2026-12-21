@@ -2,6 +2,8 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { throwError } from 'rxjs';
+import { LoansApiService } from '../../core/api/loans-api.service';
 import { errorInterceptor } from '../../core/http/error.interceptor';
 import type { LoanSummary } from '../../core/models/loan.models';
 import { DisburseDialogComponent, type DisburseDialogData } from './disburse-dialog.component';
@@ -102,5 +104,13 @@ describe('DisburseDialogComponent', () => {
       .expectOne('/api/v1/loans/LN-000006/disburse')
       .flush({ code: 'INVALID_STATE', message: 'Loan already disbursed', details: {} }, { status: 409, statusText: 'Conflict' });
     expect(close).toHaveBeenCalledWith({ kind: 'conflict', message: 'Loan already disbursed' });
+  });
+
+  it('shows a generic message and stays open when the failure is not an API error', () => {
+    select('NEFT-STUB');
+    vi.spyOn(TestBed.inject(LoansApiService), 'disburse').mockReturnValue(throwError(() => new Error('boom')));
+    confirm();
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('The disbursement could not be recorded. Try again.');
+    expect(close).not.toHaveBeenCalled();
   });
 });

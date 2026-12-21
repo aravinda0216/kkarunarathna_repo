@@ -192,4 +192,45 @@ describe('ApplicationsListPage', () => {
     harness.detectChanges();
     expect(rows()[0]?.textContent).toContain('Auto rejected');
   });
+
+  it('falls back to an empty product filter when the catalogue cannot be loaded', async () => {
+    await harness.navigateByUrl('/admin');
+    root = harness.routeNativeElement as HTMLElement;
+    http.expectOne('/api/v1/catalogue').flush({}, { status: 500, statusText: 'Server Error' });
+    flushList(ALL);
+    const product = Array.from(root.querySelectorAll('#product option')).map((o) => (o as HTMLOptionElement).value);
+    expect(product).toEqual(['']);
+  });
+
+  it('retries the list when Try again is pressed', async () => {
+    await harness.navigateByUrl('/admin');
+    root = harness.routeNativeElement as HTMLElement;
+    http.expectOne('/api/v1/catalogue').flush(CATALOGUE);
+    listRequests()[0]?.flush({}, { status: 500, statusText: 'Server Error' });
+    harness.detectChanges();
+    (root.querySelector('button.retry') as HTMLButtonElement).click();
+    flushList(ALL);
+    expect(rows()).toHaveLength(3);
+  });
+
+  it('requests the next page from the pager when there are more rows than one page', async () => {
+    await harness.navigateByUrl('/admin');
+    root = harness.routeNativeElement as HTMLElement;
+    http.expectOne('/api/v1/catalogue').flush(CATALOGUE);
+    listRequests()[0]?.flush({ items: ALL, total: 120, limit: 50, offset: 0 });
+    harness.detectChanges();
+    const next = Array.from(root.querySelectorAll<HTMLButtonElement>('tl-pager button')).find((b) => /next/i.test(b.textContent + (b.getAttribute('aria-label') ?? '')));
+    expect(next).toBeDefined();
+    next?.click();
+    expect(listRequests()[0]?.request.params.get('offset')).toBe('50');
+    listRequests()[0]?.flush({ items: [], total: 120, limit: 50, offset: 50 });
+  });
+
+  it('does not navigate when the filter form is submitted', async () => {
+    await open();
+    const form = root.querySelector('form.filters') as HTMLFormElement;
+    const event = new Event('submit', { cancelable: true });
+    form.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+  });
 });
