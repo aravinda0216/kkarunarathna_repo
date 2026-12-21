@@ -110,3 +110,7 @@ def test_the_gate_cli_runs_the_way_ci_calls_it() -> None:
         [sys.executable, str(GATE), "--help"], cwd=REPO, capture_output=True, text=True, check=False
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_malformed_overrides_do_not_crash_the_gate(tmp_path: Path) -> None:
+    assert _violations(tmp_path, WORKFLOW_OK, STRICT + "overrides = [1, 'x']\n") == ""

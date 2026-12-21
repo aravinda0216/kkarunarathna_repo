@@ -17,7 +17,7 @@ import xml.etree.ElementTree as ET
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
-from workflow_mypy import checked_paths, mypy_calls  # sibling module (scripts/ci/)
+from mypy_gate import config_problems, workflow_problem  # sibling module (scripts/ci/)
 
 MIN_COVERAGE = 80.0
 MAX_FUNCTION_LINES = 50
@@ -64,22 +64,24 @@ def check_coverage(
 
 # ------------------------------------------------------------------ strict
 def check_mypy_strict(pyproject: Path, workflow: Path | None) -> list[str]:
-    """pyproject sets strict; every workflow mypy call passes --strict; one covers src + tests."""
-    found: list[str] = []
+    """pyproject is strict and narrows nothing; CI runs the exact backend mypy command."""
     try:
         config = tomllib.loads(pyproject.read_text(encoding="utf-8"))
-    except (OSError, tomllib.TOMLDecodeError) as error:
-        return [f"cannot read {pyproject}: {error!r}"]
+        text = workflow.read_text(encoding="utf-8") if workflow is not None else None
+    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
+        return [f"cannot read {pyproject} or {workflow}: {error!r}"]
+    found = [f"{pyproject}: {problem}" for problem in config_problems(config)]
     if config.get("tool", {}).get("mypy", {}).get("strict") is not True:
         found.append(f"{pyproject}: [tool.mypy] strict is not true")
-    if workflow is not None:
-        calls = mypy_calls(workflow.read_text(encoding="utf-8"))
-        if not any({"src", "tests"} <= checked_paths(args) for args in calls):
-            found.append(f"{workflow}: no mypy invocation type-checks both src and tests")
+    if text is not None:
+        problem = workflow_problem(text)
+        found += [f"{workflow}: {problem}"] if problem else []
         found += [
-            f"{workflow}: mypy is not run with --strict: mypy {' '.join(args)}"
-            for args in calls
-            if "--strict" not in args
+            f"{workflow}: mypy is not run with --strict: {line.strip()}"
+            for line in text.splitlines()
+            if re.search(r"(^|[\s\"'])mypy\s", line + " ")
+            and not line.lstrip().startswith("#")
+            and "--strict" not in line
         ]
     return found
 
