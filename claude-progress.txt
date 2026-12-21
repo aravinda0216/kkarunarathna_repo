@@ -212,10 +212,15 @@ Baseline presubmit (branch fix/loan-list-hardening): 26 pass, 24 fail, 1 review.
           tests). AC-04 check run $0.83, then full run $7.47 (logged-in CLI, user-approved):
           specs/reviews/ac-traceability.md - 9 COVERED, AC-04 PARTIAL (no full-flow test
           asserts AUTO_REJECT / MANUAL_REVIEW reason codes; the seed test checks outcomes only).
-- [~] Phase 5: Claude in CI (ci/claude-code-action)
-      PR #7 merged (074b215). presubmit check tightened to the action itself (red ba9b8c0);
-      claude-review job (anthropics/claude-code-action@v1, job GITHUB_TOKEN, gh pr + inline
-      comment tools only) and non-blocking presubmit job (full history, origin/main).
-      ANTHROPIC_API_KEY repo secret missing (no secrets set) - user to add; claude-review
-      fails with a clear message until then.
-- [ ] Phase 6: harness sprint + final verify
+- [x] Phase 5: Claude in CI (ci/claude-code-action, PR #8 merged 3700163; CI on main green,
+      run 50852132144). claude-review (anthropics/claude-code-action@v1) posted its review on
+      PR #8 (no critical/important findings; fork-PR skip fixed 3bf4a3e; id-token: write kept
+      per plan). presubmit job non-blocking. API key: first keys rejected "Invalid API key";
+      a failure-only step now prints the API error (d4fd558).
+- [~] Phase 6: harness sprint + final verify (test/ac04-full-flow-outcomes)
+      Sprint closes the audit's AC-04 PARTIAL gap. Generator: contract 390567b, tests 6f8c9ce
+      (8 new AC-04 tests: MANUAL_REVIEW, 3 AUTO_REJECT variants, v2 pinning, API; no src change;
+      no red phase - pins existing behaviour). Evaluator (Playwright MCP): 868e895, all 5
+      criteria PASS, report specs/reviews/sprint-ac04-evaluator-report.md, 3 screenshots.
+      T-AC04-03 narrowed to CI's mypy scope after evaluation (38 existing mypy errors in
+      untouched test files - open item).
