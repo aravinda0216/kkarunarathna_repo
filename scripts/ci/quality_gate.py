@@ -12,12 +12,11 @@ import ast
 import json
 import re
 import sys
-import tomllib
 import xml.etree.ElementTree as ET
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
-from mypy_gate import config_problems, workflow_problem  # sibling module (scripts/ci/)
+from mypy_gate import check_mypy_strict  # sibling module (scripts/ci/): NFR-13 mypy rules
 
 MIN_COVERAGE = 80.0
 MAX_FUNCTION_LINES = 50
@@ -63,29 +62,6 @@ def check_coverage(
 
 
 # ------------------------------------------------------------------ strict
-def check_mypy_strict(pyproject: Path, workflow: Path | None) -> list[str]:
-    """pyproject is strict and narrows nothing; CI runs the exact backend mypy command."""
-    try:
-        config = tomllib.loads(pyproject.read_text(encoding="utf-8"))
-        text = workflow.read_text(encoding="utf-8") if workflow is not None else None
-    except (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError) as error:
-        return [f"cannot read {pyproject} or {workflow}: {error!r}"]
-    found = [f"{pyproject}: {problem}" for problem in config_problems(config)]
-    if config.get("tool", {}).get("mypy", {}).get("strict") is not True:
-        found.append(f"{pyproject}: [tool.mypy] strict is not true")
-    if text is not None:
-        problem = workflow_problem(text)
-        found += [f"{workflow}: {problem}"] if problem else []
-        found += [
-            f"{workflow}: mypy is not run with --strict: {line.strip()}"
-            for line in text.splitlines()
-            if re.search(r"(^|[\s\"'])mypy\s", line + " ")
-            and not line.lstrip().startswith("#")
-            and "--strict" not in line
-        ]
-    return found
-
-
 def _strip_jsonc(text: str) -> str:
     text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
     text = re.sub(r"(?m)^\s*//.*$", "", text)
