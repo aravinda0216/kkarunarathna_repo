@@ -1,5 +1,6 @@
 """AC-02 / BR-16 (E5-S4 AC3, AC4): the checklist and version pin of an application."""
 
+import pytest
 from sqlalchemy.orm import Session
 
 from src.service.application_service import ApplicationService
@@ -8,6 +9,8 @@ from src.types.enums import DocumentStatus
 from src.types.policy_document import PolicyDocument
 from tests.factories.intake import APPLICANT, POLICY_MANAGER, command, seed_intake
 from tests.factories.policy import edited_policy, seed_policy_dict
+
+pytestmark = pytest.mark.ac("AC-02")
 
 PERSONAL_V2_DOCUMENTS = [
     {"document_type": "ID_PROOF", "label": "ID proof"},

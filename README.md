@@ -97,6 +97,7 @@ npm ci && npx playwright install chromium
 npm test                   # every story spec at 360 px (applicant) and 1280 px (staff)
 npm run test:journeys      # cross-role lifecycle journeys; run alone on a fresh backend
 npx playwright test tests/stories/E9-S3.spec.ts --workers=1   # one story
+npx playwright test --grep @AC-09 --workers=1                 # every UI test for one AC
 ```
 
 Screen specs share backend state; use `--workers=1` if a run flakes.

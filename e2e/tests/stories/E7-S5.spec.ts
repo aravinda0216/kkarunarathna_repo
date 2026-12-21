@@ -56,7 +56,7 @@ test.describe('E7-S5 Underwriter workbench', () => {
     await expect(firstRow).toContainText(first.score === null ? '-' : String(first.score));
   });
 
-  test('F163: the detail shows score, Yes/No bureau flags, reason codes, policy version and masked PAN', async ({ page, request }) => {
+  test('F163: the detail shows score, Yes/No bureau flags, reason codes, policy version and masked PAN @AC-04', async ({ page, request }) => {
     const application = await underwriterView(request, await manualReviewApplication(request));
     await signInAs(page, 'underwriter');
     await page.goto(`/workbench/${application.id}`);
@@ -88,7 +88,7 @@ test.describe('E7-S5 Underwriter workbench', () => {
     await expect(main).not.toContainText('800000000000');
   });
 
-  test('F164: Verify marks a document Verified; the Reject dialog needs a reason', async ({ page, request }) => {
+  test('F164: Verify marks a document Verified; the Reject dialog needs a reason @AC-06', async ({ page, request }) => {
     const application = await manualReviewApplication(request);
     const [first, second] = application.documents as [DocumentRow, DocumentRow];
     await openReview(page, application);

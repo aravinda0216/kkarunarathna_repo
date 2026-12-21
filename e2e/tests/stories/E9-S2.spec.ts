@@ -193,7 +193,7 @@ test.describe('E9-S2 Operations repayment, business-date and EOD screen', () => 
     await expect(post).toBeDisabled();
   });
 
-  test('F192: posting the EMI shows interest, principal, new outstanding principal and bucket', async ({ page, request }) => {
+  test('F192: posting the EMI shows interest, principal, new outstanding principal and bucket @AC-09', async ({ page, request }) => {
     await openOperations(page);
     const panel = page.getByRole('region', { name: 'Post a repayment' });
     await panel.getByLabel('Search ACTIVE loans').fill(loan.id);

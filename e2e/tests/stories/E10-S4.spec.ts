@@ -49,7 +49,7 @@ test.describe('E10-S4 Admin applications list and override dialog', () => {
     await expect(tableRows(page)).toHaveCount(all.length);
   });
 
-  test('F211: status and product filters update the rows and the URL query parameters', async ({ page, request }) => {
+  test('F211: status and product filters update the rows and the URL query parameters @AC-10', async ({ page, request }) => {
     await page.getByLabel('Status', { exact: true }).selectOption('AUTO_REJECTED');
     const byStatus = await applications(request, '&status=AUTO_REJECTED');
     await expect(page).toHaveURL(/[?&]status=AUTO_REJECTED/);
@@ -125,7 +125,7 @@ test.describe('E10-S4 Admin applications list and override dialog', () => {
     await expect(trigger).toBeFocused();
   });
 
-  test('F214: confirming marks the row Overridden and shows a snackbar', async ({ page, request }) => {
+  test('F214: confirming marks the row Overridden and shows a snackbar @AC-10', async ({ page, request }) => {
     const policy = await adminGet<{ document: { reason_codes: { code: string }[] } }>(request, `/api/v1/policies/${rejected.policy_version}`);
     await appRow(page, rejected.id).getByRole('button', { name: `Override ${rejected.id}` }).click();
     const dialog = page.getByRole('dialog', { name: 'Override auto-reject' });

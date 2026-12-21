@@ -27,10 +27,11 @@ dev = [
 package = false
 
 [tool.pytest.ini_options]
-addopts = "--import-mode=importlib"
+addopts = "--import-mode=importlib --strict-markers"
 testpaths = ["tests"]
 pythonpath = ["."]
 markers = [
+    "ac(id): acceptance criterion the test verifies, e.g. ac(\"AC-04\") (specs/app_spec.md)",
     "integration: tests that need the seeded stack",
     "performance: latency tests",
 ]

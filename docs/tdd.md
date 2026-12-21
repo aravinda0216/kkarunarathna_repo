@@ -20,9 +20,11 @@ group gate (iteration log), with a CI floor of 80 % on both sides (`scripts/ci/q
 - Each AC from [specs/app_spec.md](../specs/app_spec.md) has one acceptance test file,
   `backend/tests/acceptance/test_acNN_<slug>.py`, whose docstring starts with its ID and
   story trace, e.g. `"""AC-04 / SM-04 (E5-S4 AC2): …"""`.
-- Phase 4 of the gap-closure plan adds a registered `@pytest.mark.ac("AC-NN")` marker to every
-  acceptance test and `@AC-NN` tags to the matching Playwright titles, so
-  `pytest -m ac` and `playwright test --grep @AC-04` select them.
+- Every acceptance module sets `pytestmark = pytest.mark.ac("AC-NN")` (registered marker,
+  `--strict-markers`), and the Playwright tests that show an AC in the UI end their title with
+  `@AC-NN`, so `pytest -m ac` and `playwright test --grep @AC-04` select them. Red/green:
+  `3d67105` added `backend/tests/architecture/test_ac_tagging.py` (3 failed), the next commit
+  tagged the tests.
 - Story-level checks are tracked as features F001–F240 in [`features.json`](../features.json);
   each sprint contract (`sprint-contracts/group-*.json`) lists the tests that prove its features.
 

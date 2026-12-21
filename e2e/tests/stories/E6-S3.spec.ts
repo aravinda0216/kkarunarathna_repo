@@ -73,7 +73,7 @@ test.describe('E6-S3 applicant Apply screen', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Choose a loan' })).toBeVisible();
   });
 
-  test('F134: one card per catalogue product with Indian-grouped money', async ({ page }) => {
+  test('F134: one card per catalogue product with Indian-grouped money @AC-01', async ({ page }) => {
     const cards = page.getByRole('article');
     await expect(cards).toHaveCount(products.length);
     for (const product of products) {
@@ -86,7 +86,7 @@ test.describe('E6-S3 applicant Apply screen', () => {
     await expect(page.getByText('₹50,000.00 - ₹15,00,000.00').first()).toBeVisible();
   });
 
-  test('F135: the form and checklist appear; out-of-range values warn without blocking Submit', async ({ page }) => {
+  test('F135: the form and checklist appear; out-of-range values warn without blocking Submit @AC-02', async ({ page }) => {
     await chooseProduct(page, first);
     for (const label of ['Loan amount', 'Tenure (months)', 'Monthly income (take-home)', 'Date of birth', 'PAN', 'Aadhaar number']) {
       await expect(page.getByLabel(label)).toBeVisible();
@@ -104,7 +104,7 @@ test.describe('E6-S3 applicant Apply screen', () => {
     await expect(page.getByRole('alert')).toHaveCount(0);
   });
 
-  test('F136: a 422 POLICY_VIOLATION shows the customer message in an alert and keeps the values', async ({ page }) => {
+  test('F136: a 422 POLICY_VIOLATION shows the customer message in an alert and keeps the values @AC-05', async ({ page }) => {
     await chooseProduct(page, first);
     await fillApplication(page, first, '1.00');
     await page.getByRole('button', { name: 'Submit application' }).click();

@@ -13,6 +13,8 @@ from src.types.policy_document import PolicyDocument
 from tests.factories.intake import APPLICANT, command, seed_intake, table_counts
 from tests.factories.policy import seed_policy_dict
 
+pytestmark = pytest.mark.ac("AC-05")
+
 
 def _minimums() -> list[tuple[str, Decimal]]:
     document = PolicyDocument.model_validate(seed_policy_dict())

@@ -17,6 +17,8 @@ from src.service.loan_service import LoanService
 from tests.factories.approval import make_docs_verified, seed_products
 from tests.factories.documents import UNDERWRITER, seed_world
 
+pytestmark = pytest.mark.ac("AC-07")
+
 _CENT = Decimal("0.01")
 
 
