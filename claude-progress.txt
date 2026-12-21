@@ -175,7 +175,7 @@ open: DOCS_PENDING resume_state rule undecided; non-blocking design nits (1px ta
 
 ## Capstone gap closure
 
-Started 2026-12-20. Plan: .claude/commands/close-capstone-gaps.md (not yet committed; lands in Phase 1).
+Started 2026-12-20. Plan: .claude/commands/close-capstone-gaps.md (committed in Phase 1, PR #4).
 Baseline presubmit (branch fix/loan-list-hardening): 26 pass, 24 fail, 1 review.
 
 - [x] Phase 0: land existing work on main. d1ee380 (group H) and 5adea49 (group I) were already
