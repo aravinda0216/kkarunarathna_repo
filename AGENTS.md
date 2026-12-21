@@ -95,6 +95,13 @@ Table of contents for agents and humans. Rules live in the linked files, not her
 
 ## Specs
 
+- [specs/app_spec.md](specs/app_spec.md): root spec (purpose, scope, feature map, NFRs, AC-01..AC-10)
+- [specs/product-catalog_spec.md](specs/product-catalog_spec.md): catalogue and policy versioning (AC-01)
+- [specs/application-intake_spec.md](specs/application-intake_spec.md): intake, checklist, income gate (AC-02, AC-05)
+- [specs/underwriting_spec.md](specs/underwriting_spec.md): scoring, decisions, document verification (AC-03, AC-04, AC-06)
+- [specs/disbursement_spec.md](specs/disbursement_spec.md): approval and disbursement (AC-08)
+- [specs/repayment_spec.md](specs/repayment_spec.md): schedule, repayments, delinquency (AC-07, AC-09)
+- [specs/admin_spec.md](specs/admin_spec.md): filters, override, portfolio, audit log (AC-10)
 - [specs/brd/brd.md](specs/brd/brd.md): TrueLend — Business Requirements Document (BRD)
 - [specs/design/api-contracts.md](specs/design/api-contracts.md): TrueLend: API Contracts
 - [specs/design/component-map.md](specs/design/component-map.md): TrueLend: Component Map

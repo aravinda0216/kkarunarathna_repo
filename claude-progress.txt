@@ -175,19 +175,22 @@ open: DOCS_PENDING resume_state rule undecided; non-blocking design nits (1px ta
 
 ## Capstone gap closure
 
-Started 2026-12-20. Plan: .claude/commands/close-capstone-gaps.md (not yet committed; lands in Phase 1).
+Started 2026-12-20. Plan: .claude/commands/close-capstone-gaps.md (committed in Phase 1, PR #4).
 Baseline presubmit (branch fix/loan-list-hardening): 26 pass, 24 fail, 1 review.
 
 - [x] Phase 0: land existing work on main. d1ee380 (group H) and 5adea49 (group I) were already
       on main via PR #2 (merge 96f708d), so no pr/group-h / pr/group-i split was possible without
       rewriting history. PR #3 (fix/loan-list-hardening, CI green) merged as 01fdfd9 on user
       approval. main first-parent merges: 01fdfd9 (#3), 96f708d (#2), 65b5032 (#1), 451de07 (LICENSE).
-- [~] Phase 1: lending substrate (feat/lending-substrate) - committed, PR open, awaiting CI.
+- [x] Phase 1: lending substrate (feat/lending-substrate) - PR #4 merged as 7e7b503, CI green.
       4 agents, 3 skills, 3 commands (+ close-capstone-gaps), interest-precision-check and
       policy-immutability-check hooks registered in settings.json with node tests (10 pass) and a
       hooks:test CI job, .mcp.json + evaluator on mcp__playwright__*, plugin.json (+ .claude-plugin
       copy, validates), 8 folder CLAUDE.md files, root CLAUDE.md links, AGENTS.md, presubmit script.
-- [ ] Phase 2: named specs (docs/feature-specs)
+- [~] Phase 2: named specs (docs/feature-specs) - app_spec + 6 feature specs written from BRD
+      §11, stories and AMD-001..003; every cited path verified. features.json left unchanged:
+      Harness /auto and /evaluate read it as the F001-F240 pass tracker and the specs add no new
+      behaviour, so the specs cite its feature IDs instead of regenerating it.
 - [ ] Phase 3: named docs (docs/architecture-tdd-evidence)
 - [ ] Phase 4: domain layer and gates (feat/domain-layer-and-gates)
 - [ ] Phase 5: Claude in CI (ci/claude-code-action)
