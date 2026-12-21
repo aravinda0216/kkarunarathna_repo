@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """CI quality gate (E11-S3 AC6, NFR-13). Exits 1 and prints every violation found.
 
-Checks: backend and frontend line coverage >= 80%, mypy run with --strict (CI workflow and
-pyproject), tsconfig with "strict": true, no function over 50 lines, no source file over 300.
+Checks: backend and frontend line coverage >= 80%, mypy --strict over src and tests (workflow
+and pyproject), tsconfig with "strict": true, no function over 50 lines, no file over 300.
 All inputs are paths so tests can aim the gate at temporary fixture trees. The numeric limits
 can be tightened but never relaxed: a looser value is itself a violation.
 """
@@ -12,10 +12,11 @@ import ast
 import json
 import re
 import sys
-import tomllib
 import xml.etree.ElementTree as ET
 from collections.abc import Callable, Sequence
 from pathlib import Path
+
+from mypy_gate import check_mypy_strict  # sibling module (scripts/ci/): NFR-13 mypy rules
 
 MIN_COVERAGE = 80.0
 MAX_FUNCTION_LINES = 50
@@ -61,31 +62,6 @@ def check_coverage(
 
 
 # ------------------------------------------------------------------ strict
-def check_mypy_strict(pyproject: Path, workflow: Path | None) -> list[str]:
-    """pyproject sets mypy strict = true and every `mypy` call in the workflow passes --strict."""
-    found: list[str] = []
-    try:
-        config = tomllib.loads(pyproject.read_text(encoding="utf-8"))
-    except (OSError, tomllib.TOMLDecodeError) as error:
-        return [f"cannot read {pyproject}: {error!r}"]
-    if config.get("tool", {}).get("mypy", {}).get("strict") is not True:
-        found.append(f"{pyproject}: [tool.mypy] strict is not true")
-    if workflow is not None:
-        calls = [
-            line.strip()
-            for line in workflow.read_text(encoding="utf-8").splitlines()
-            if re.search(r"(^|[\s\"'])mypy\s", line + " ") and not line.lstrip().startswith("#")
-        ]
-        if not calls:
-            found.append(f"{workflow}: no mypy invocation found")
-        found += [
-            f"{workflow}: mypy is not run with --strict: {call}"
-            for call in calls
-            if "--strict" not in call
-        ]
-    return found
-
-
 def _strip_jsonc(text: str) -> str:
     text = re.sub(r"/\*.*?\*/", "", text, flags=re.S)
     text = re.sub(r"(?m)^\s*//.*$", "", text)
