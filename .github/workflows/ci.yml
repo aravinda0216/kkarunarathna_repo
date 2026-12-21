@@ -142,6 +142,16 @@ jobs:
       - if: steps.gate.outputs.present == 'true'
         run: npx ng build --configuration production
 
+  hooks-test:
+    name: hooks:test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      # Project hooks (interest-precision-check, policy-immutability-check): allowed + blocked cases.
+      - run: node --test .claude/hooks/__tests__/
+
   quality-gate:
     name: quality-gate
     needs: [backend-test, frontend-test]

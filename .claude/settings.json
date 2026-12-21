@@ -36,7 +36,10 @@
       "Bash(mkdir:*)",
       "Bash(grep:*)",
       "Bash(find:*)",
-      "Bash(wc:*)"
+      "Bash(wc:*)",
+      "mcp__playwright__*",
+      "Bash(node --test:*)",
+      "Bash(bash scripts/presubmit-check.sh)"
     ]
   },
   "hooks": {
@@ -47,6 +50,16 @@
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/enforce-length-pre.js\"",
+            "timeout": 5000
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/interest-precision-check.js\"",
+            "timeout": 5000
+          },
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.claude/hooks/policy-immutability-check.js\"",
             "timeout": 5000
           }
         ]
@@ -152,5 +165,8 @@
         ]
       }
     ]
-  }
+  },
+  "enabledMcpjsonServers": [
+    "playwright"
+  ]
 }
