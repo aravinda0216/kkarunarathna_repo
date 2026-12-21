@@ -29,15 +29,17 @@ Safety (`ac_audit_guard.py`, `ac_audit_report.py`; tests in `scripts/tests/`; ru
 `mypy --strict` and the tests run in the `backend:lint` CI job):
 
 - Allowlist sandbox. The agent gets only Read, Grep and Glob, and a PreToolUse hook lets a
-  call through only if: Read targets a git-tracked regular file (tracked symlinks excluded,
-  path fully resolved); Grep/Glob name an explicit path that is a tracked file, or a folder
+  call through only if: Read targets a git-tracked regular file (mode 100644/100755, so no
+  symlinks or submodules; path fully resolved); Grep/Glob name an explicit path that is a tracked file, or a folder
   holding tracked files, inside `backend/src`, `backend/tests`, `e2e/tests` or `specs`, with a
   plain relative pattern (no `..`, absolute paths, braces, brackets, `~` or dot-segments).
   Anything the guard cannot evaluate is denied.
 - The sandbox refuses to start (before any spend) unless the working tree has no
-  uncommitted changes to tracked files, so tracked content equals what is already public;
-  and unless each search root is free of symlinks, untracked files and ignored files other
-  than build noise (`__pycache__`, `*.pyc`, local `*-darwin.png` snapshots, `.DS_Store`).
+  uncommitted (staged or unstaged) changes to tracked files and no assume-unchanged /
+  skip-worktree flags, so tracked content equals what is already public; and unless each
+  search root is free of symlinks, untracked files and ignored files other than build noise,
+  judged by location (`*.pyc` inside `__pycache__/`, a `.DS_Store`, a `-darwin`/`-win32` PNG
+  inside `e2e/tests/visual/*-snapshots/`).
   It is rebuilt before every AC, so changes during a run are caught.
 - `permission_mode="dontAsk"` refuses anything not pre-approved; `setting_sources=[]`.
 - An exception while auditing one AC becomes an ERROR verdict for it; the run continues.

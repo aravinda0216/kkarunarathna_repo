@@ -2,35 +2,29 @@
 
 The repository is public and the sandbox only starts on a clean working tree, so a file
 git tracks holds nothing that is not already public. The agent may:
-- Read a git-tracked regular file (tracked symlinks are excluded; the path is resolved);
+- Read a git-tracked regular file (no symlinks or submodules; the path is resolved);
 - Grep or Glob with an explicit path that is a tracked file or a directory holding tracked
   files under SEARCH_ROOTS, and a plain relative pattern (no `..`, absolute paths, braces,
   brackets, `~`, backslashes or dot-segments).
-`Sandbox.load` refuses to start when tracked files have uncommitted changes, or when a
-search root holds a symlink, an untracked file, or an ignored file other than build noise.
+`Sandbox.load` refuses to start when tracked files have uncommitted changes or hidden-change
+index flags, or when a search root holds a symlink, an untracked file, or an ignored file
+other than build noise (`is_build_noise`).
 Everything else, including any other tool, is refused. Unit-tested in
 scripts/tests/test_ac_audit_guard.py.
 """
 
 from __future__ import annotations
 
-import fnmatch
 import subprocess
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 
 READ_ONLY_TOOLS = ("Read", "Grep", "Glob")
 SEARCH_ROOTS = ("backend/src", "backend/tests", "e2e/tests", "specs")
-IGNORED_NOISE = (
-    "*/__pycache__/*",
-    "*.pyc",
-    "*-darwin.png",
-    "*-win32.png",
-    "*.DS_Store",
-)
+VISUAL_TESTS = PurePosixPath("e2e/tests/visual")
 _UNSAFE_PATTERN_CHARS = frozenset("{}[]~\\")
-_SYMLINK_MODE = "120000"
+_REGULAR_FILE_MODES = frozenset({"100644", "100755"})  # no symlinks (120000), no gitlinks
 
 
 class SandboxError(RuntimeError):
@@ -64,17 +58,50 @@ def pattern_refusal(pattern: str) -> str | None:
     return None
 
 
+def is_build_noise(ignored: str) -> bool:
+    """An ignored file the sandbox tolerates in a search root, judged by its place, not its
+    name alone: bytecode in __pycache__, a .DS_Store, or a local (non-Linux) Playwright render
+    in a visual-snapshot folder (.gitignore keeps only the Linux baselines)."""
+    path = PurePosixPath(ignored)
+    if path.parent.name == "__pycache__" and path.suffix == ".pyc":
+        return True
+    if path.name == ".DS_Store":
+        return True
+    return (
+        path.parent.parent == VISUAL_TESTS
+        and path.parent.name.endswith("-snapshots")
+        and path.name.endswith(("-darwin.png", "-win32.png"))
+    )
+
+
 def _tracked_regular_files(root: Path) -> frozenset[Path]:
-    """Tracked files that are not symlinks and resolve to themselves."""
-    files = set()
+    """Tracked regular files only (`ls-files -s` mode 100644/100755)."""
+    files: set[Path] = set()
     for entry in _git(root, "ls-files", "-s"):
         meta, name = entry.split("\t", 1)
-        if meta.split()[0] == _SYMLINK_MODE:
-            continue
-        path = root / name
-        if path.resolve() == path:
-            files.add(path)
+        if meta.split()[0] in _REGULAR_FILE_MODES:
+            files.add(root / name)
     return frozenset(files)
+
+
+def _searchable(tracked: Iterable[Path], roots: Iterable[Path]) -> frozenset[Path]:
+    """Tracked files under the roots and every folder above them, up to the root."""
+    root_list = list(roots)
+    return frozenset(
+        candidate
+        for path in tracked
+        for candidate in (path, *path.parents)
+        if any(candidate.is_relative_to(r) for r in root_list)
+    )
+
+
+def _check_tree(root: Path) -> None:
+    """A clean index and worktree: no uncommitted changes and no hidden-change index flags."""
+    if _git(root, "status", "--porcelain", "--untracked-files=no"):
+        raise SandboxError("tracked files have uncommitted changes; commit or stash first")
+    flagged = [e for e in _git(root, "ls-files", "-v") if e[0].islower() or e[0] == "S"]
+    if flagged:
+        raise SandboxError("files are marked assume-unchanged or skip-worktree")
 
 
 def _check_root(root: Path, name: str) -> None:
@@ -85,7 +112,7 @@ def _check_root(root: Path, name: str) -> None:
     for ignored in _git(
         root, "ls-files", "--others", "--ignored", "--exclude-standard", "--", name
     ):
-        if not any(fnmatch.fnmatch(ignored, noise) for noise in IGNORED_NOISE):
+        if not is_build_noise(ignored):
             raise SandboxError(f"{name} contains an ignored file: {ignored}")
 
 
@@ -99,20 +126,12 @@ class Sandbox:
     def load(cls, repo: Path) -> Sandbox:
         """Build from git; raises SandboxError unless the tree is clean and the roots are safe."""
         root = repo.resolve()
-        if _git(root, "status", "--porcelain", "--untracked-files=no"):
-            raise SandboxError("tracked files have uncommitted changes; commit or stash first")
+        _check_tree(root)
         for name in SEARCH_ROOTS:
             _check_root(root, name)
         tracked = _tracked_regular_files(root)
-        roots = [root / name for name in SEARCH_ROOTS]
-        searchable = {
-            parent
-            for path in tracked
-            for parent in path.parents
-            if any(parent.is_relative_to(r) for r in roots)
-        }
-        searchable |= {p for p in tracked if any(p.is_relative_to(r) for r in roots)}
-        return cls(root, tracked, frozenset(searchable))
+        searchable = _searchable(tracked, (root / name for name in SEARCH_ROOTS))
+        return cls(root, tracked, searchable)
 
     def _resolve(self, value: str) -> Path | None:
         if value.startswith("~"):
@@ -120,7 +139,8 @@ class Sandbox:
         try:
             path = Path(value)
             return (path if path.is_absolute() else self.repo / path).resolve()
-        except (OSError, ValueError):  # e.g. an embedded NUL character
+        # e.g. an embedded NUL; any other exception is denied by the hook in make_guard
+        except (OSError, ValueError):
             return None
 
     def read_refusal(self, file_path: object) -> str | None:

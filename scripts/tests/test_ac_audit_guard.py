@@ -6,7 +6,7 @@ import subprocess
 from pathlib import Path
 
 import pytest
-from ac_audit_guard import Sandbox, SandboxError, pattern_refusal
+from ac_audit_guard import Sandbox, SandboxError, is_build_noise, pattern_refusal
 
 GIT_ID = ("-c", "user.name=audit-test", "-c", "user.email=audit-test@example.invalid")
 
@@ -27,7 +27,10 @@ def repo(tmp_path: Path) -> Path:
     (root / "e2e/tests/a.spec.ts").write_text("// e2e\n")
     (root / "specs/app_spec.md").write_text("| AC-01 | text |\n")
     (root / "README.md").write_text("readme\n")
-    (root / ".gitignore").write_text(".env\nserver.key\nlinks/\n__pycache__/\n")
+    (root / ".gitignore").write_text(
+        ".env\nserver.key\nlinks/\n__pycache__/\nbuild/\n"
+        "e2e/tests/visual/*-snapshots/*-darwin.png\n"
+    )
     (root / ".env").write_text("TOKEN=synthetic\n")
     (root / "server.key").write_text("synthetic\n")
     (root / "links/env").symlink_to(root / ".env")
@@ -132,13 +135,64 @@ def test_tracked_symlinks_are_not_readable(repo: Path) -> None:
     git(repo, "commit", "-q", "-m", "tracked symlink")
     sandbox = Sandbox.load(repo)
     assert sandbox.refusal("Read", {"file_path": "README.link"}) is not None
-    assert sandbox.refusal("Read", {"file_path": "server.key"}) is not None
 
 
 def test_refuses_to_start_with_uncommitted_changes(repo: Path) -> None:
     (repo / "README.md").write_text("TOKEN=pasted by accident\n")
     with pytest.raises(SandboxError, match="uncommitted"):
         Sandbox.load(repo)
+
+
+def test_refuses_to_start_with_staged_but_uncommitted_changes(repo: Path) -> None:
+    (repo / "README.md").write_text("TOKEN=staged by accident\n")
+    git(repo, "add", "README.md")
+    with pytest.raises(SandboxError, match="uncommitted"):
+        Sandbox.load(repo)
+
+
+@pytest.mark.parametrize("flag", ["--assume-unchanged", "--skip-worktree"])
+def test_refuses_to_start_with_hidden_change_index_flags(repo: Path, flag: str) -> None:
+    git(repo, "update-index", flag, "README.md")
+    with pytest.raises(SandboxError, match="assume-unchanged or skip-worktree"):
+        Sandbox.load(repo)
+
+
+def test_build_noise_in_a_search_root_is_tolerated(repo: Path) -> None:
+    snapshots = repo / "e2e/tests/visual/visual.spec.ts-snapshots"
+    snapshots.mkdir(parents=True)
+    (snapshots / "catalogue-visual-360px-darwin.png").write_bytes(b"\x89PNG")
+    (repo / "specs/.DS_Store").write_bytes(b"\0")
+    Sandbox.load(repo)
+
+
+@pytest.mark.parametrize(
+    "path",
+    [
+        "specs/__pycache__/prod.env",  # ignored via __pycache__/, but not bytecode
+        "specs/build/creds-darwin.png",  # ignored via build/, not a visual snapshot
+    ],
+)
+def test_secrets_named_like_noise_still_stop_the_sandbox(repo: Path, path: str) -> None:
+    (repo / path).parent.mkdir(parents=True)
+    (repo / path).write_text("TOKEN=synthetic\n")
+    with pytest.raises(SandboxError, match="ignored file"):
+        Sandbox.load(repo)
+
+
+@pytest.mark.parametrize(
+    ("path", "noise"),
+    [
+        ("backend/src/pkg/__pycache__/mod.cpython-312.pyc", True),
+        ("specs/design/.DS_Store", True),
+        ("e2e/tests/visual/visual.spec.ts-snapshots/a-360px-darwin.png", True),
+        ("specs/__pycache__/prod.env", False),
+        ("specs/x.DS_Store", False),
+        ("specs/build/a-darwin.png", False),
+        ("e2e/tests/visual/a-darwin.png", False),
+    ],
+)
+def test_is_build_noise(path: str, noise: bool) -> None:
+    assert is_build_noise(path) is noise
 
 
 def test_refuses_to_start_with_a_symlink_in_a_search_root(repo: Path) -> None:
