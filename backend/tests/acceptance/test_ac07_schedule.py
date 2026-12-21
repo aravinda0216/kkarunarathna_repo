@@ -10,9 +10,9 @@ from typing import Any
 import pytest
 from sqlalchemy.orm import Session
 
+from src.domain.repayment_rules import add_months, emi
 from src.repository.schedule_repository import ScheduleRepository
 from src.service.clock_service import ClockService
-from src.service.emi_calculator import add_months, emi
 from src.service.loan_service import LoanService
 from tests.factories.approval import make_docs_verified, seed_products
 from tests.factories.documents import UNDERWRITER, seed_world

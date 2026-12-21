@@ -5,6 +5,7 @@ from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
+from src.domain.repayment_rules import add_months
 from src.repository.loan_repository import LoanRepository
 from src.repository.models.loan import Loan
 from src.repository.user_repository import UserRepository
@@ -14,7 +15,6 @@ from src.service.clock_service import ClockService
 from src.service.delinquency_service import DelinquencyService
 from src.service.disbursement_service import DisbursementService
 from src.service.document_service import DocumentService, list_documents
-from src.service.emi_calculator import add_months
 from src.service.loan_service import LoanService
 from src.service.repayment_service import RepaymentService
 from src.service.seed.scenario_models import ApplicationScenario

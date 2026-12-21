@@ -8,11 +8,11 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from src.domain.policy_validator import validate_policy
 from src.repository.models.policy import PolicyVersionRow
 from src.repository.policy_version_repository import PolicyVersionRepository
 from src.types.enums import PolicySource, PolicyStatus
 from src.types.policy_document import PolicyDocument
-from src.types.policy_validation import validate_policy
 
 SYSTEM_ACTOR = "system"
 SEED_CHANGE_NOTE = "Initial policy loaded from policy-v1.json"

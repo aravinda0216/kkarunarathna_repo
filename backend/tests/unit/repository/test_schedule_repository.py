@@ -9,9 +9,9 @@ from sqlalchemy import text
 from sqlalchemy.exc import DatabaseError, IntegrityError
 from sqlalchemy.orm import Session
 
+from src.domain.repayment_rules import build_schedule
 from src.repository.models.loan import Instalment, InstalmentPayment
 from src.repository.schedule_repository import ScheduleRepository
-from src.service.emi_calculator import build_schedule
 from src.types.errors import AppendOnlyViolationError
 from tests.factories.applications import NOW, next_id, seed_prerequisites
 from tests.factories.loans import make_loan, make_repayment

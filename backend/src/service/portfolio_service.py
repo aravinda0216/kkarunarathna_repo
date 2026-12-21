@@ -5,8 +5,8 @@ from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
+from src.domain import delinquency_rules
 from src.repository.models.loan import Loan
-from src.service import loan_figures
 from src.service.audit_service import AuditService
 from src.service.clock_service import ClockService
 from src.service.loan_query_service import LoanQueryService
@@ -61,7 +61,7 @@ class PortfolioService:
 
         Every bucket is always present, in the order of the Bucket enum. `total_overdue` is
         the unpaid principal and interest of instalments due strictly before the business
-        date, computed with the same component-wise rule as delinquency (`loan_figures`).
+        date, computed with the same component-wise rule as delinquency (`delinquency_rules`).
         """
         business_date = self._clock.today()
         loans = self._queries.active_loans()
@@ -114,7 +114,7 @@ class PortfolioService:
     def _total_overdue(self, loans: list[Loan], business_date: date) -> Decimal:
         return sum(
             (
-                loan_figures.total_overdue(self._queries.progress(loan.id), business_date)
+                delinquency_rules.total_overdue(self._queries.progress(loan.id), business_date)
                 for loan in loans
             ),
             _ZERO,

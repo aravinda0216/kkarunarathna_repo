@@ -1,4 +1,4 @@
-"""E8-S1: LoanQueryService feeds loan_figures with schedule progress (no AC of its own)."""
+"""E8-S1: LoanQueryService feeds schedule progress to the domain rules (no AC of its own)."""
 
 from datetime import date
 from decimal import Decimal
@@ -6,7 +6,7 @@ from decimal import Decimal
 import pytest
 from sqlalchemy.orm import Session
 
-from src.service.loan_figures import InstalmentProgress
+from src.domain.repayment_rules import InstalmentProgress
 from src.service.loan_query_service import LoanQueryService
 from tests.factories.applications import seed_prerequisites
 from tests.factories.loans import make_scheduled_loan, pay_instalment

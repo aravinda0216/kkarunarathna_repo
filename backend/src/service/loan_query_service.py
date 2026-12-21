@@ -7,6 +7,8 @@ from typing import cast
 
 from sqlalchemy.orm import Session
 
+from src.domain import delinquency_rules, repayment_rules
+from src.domain.repayment_rules import InstalmentProgress
 from src.repository.application_repository import ApplicationRepository
 from src.repository.disbursement_repository import DisbursementRepository
 from src.repository.loan_repository import LoanRepository
@@ -14,9 +16,7 @@ from src.repository.models.application import Application
 from src.repository.models.loan import Loan
 from src.repository.schedule_repository import ScheduleRepository
 from src.repository.user_repository import UserRepository
-from src.service import loan_figures
 from src.service.clock_service import ClockService
-from src.service.loan_figures import InstalmentProgress
 from src.types.enums import ApplicationState, Bucket, LoanState, PaymentStatus, Role
 from src.types.errors import NotFoundError
 from src.types.identity import Actor
@@ -102,7 +102,7 @@ class LoanQueryService:
         summary = self.summarise(loan)
         today = self._clock.today()
         progress = [] if loan.state == LoanState.CLOSED.value else self.progress(loan.id)
-        payoff = loan_figures.payoff_amount(
+        payoff = repayment_rules.payoff_amount(
             loan.outstanding_principal, loan.outstanding_interest, progress, today
         )
         disbursement = self._disbursements.get_for_loan(loan.id)
@@ -143,8 +143,8 @@ class LoanQueryService:
                     principal_paid=principal_paid,
                     payment_status=PaymentStatus.PAID
                     if closed
-                    else loan_figures.payment_status(progress),
-                    overdue=False if closed else loan_figures.is_overdue(progress, today),
+                    else repayment_rules.payment_status(progress),
+                    overdue=False if closed else repayment_rules.is_overdue(progress, today),
                 )
             )
         return ScheduleView(
@@ -203,6 +203,6 @@ class LoanQueryService:
             state=LoanState(loan.state),
             approved_on=loan.approved_on,
             disbursed_on=loan.disbursed_on,
-            next_due_date=loan_figures.next_due_date(progress),
-            total_overdue=loan_figures.total_overdue(progress, today),
+            next_due_date=repayment_rules.next_due_date(progress),
+            total_overdue=delinquency_rules.total_overdue(progress, today),
         )
