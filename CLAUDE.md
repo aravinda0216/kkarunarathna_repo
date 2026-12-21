@@ -8,7 +8,7 @@ lifecycle, with policy-driven underwriting rules that are configured, not coded.
 
 **Run locally:** `./init.sh` (backend on :8000, Angular on :4200)
 **Database:** SQLite **in-memory** via SQLAlchemy. Data resets on every restart, so seed data loads at startup.
-**Presubmit:** `bash scripts/presubmit-check.sh` · **Hook tests:** `node --test .claude/hooks/__tests__/`
+**Presubmit:** `bash scripts/presubmit-check.sh` · **Hook tests:** `node --test .claude/hooks/__tests__/*.test.js`
 
 ## Folder Rules (read the one for the folder you are changing)
 

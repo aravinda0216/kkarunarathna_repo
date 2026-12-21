@@ -150,7 +150,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       # Project hooks (interest-precision-check, policy-immutability-check): allowed + blocked cases.
-      - run: node --test .claude/hooks/__tests__/
+      - run: node --test .claude/hooks/__tests__/*.test.js
 
   quality-gate:
     name: quality-gate

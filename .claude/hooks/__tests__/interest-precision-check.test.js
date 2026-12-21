@@ -1,6 +1,6 @@
 'use strict';
 
-// Run with: node --test .claude/hooks/__tests__/
+// Run with: node --test .claude/hooks/__tests__/*.test.js
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
