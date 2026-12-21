@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<!-- Final report of the capstone gap-closure plan (PRs #1-#13). Open in a browser. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capstone gap closure report</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--deep:#071b30;--ink:#ffffff;--soft:#c9dcef;--sky:#8fd3ff;--pink:#ff5c8a;--line:rgba(143,211,255,.22)}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+.top{background:var(--bg);padding-block:clamp(40px,6vw,88px)}
+.mid{background:var(--deep)}
+.low{background:#0d2d4d}
+h1{font-weight:300;font-size:clamp(36px,6vw,64px);line-height:1.05;margin:0 0 18px;letter-spacing:-.01em}
+h2{font-weight:600;font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 18px}
+h3{font-weight:600;font-size:19px;margin:0 0 8px;color:var(--sky)}
+p{margin:0 0 14px;max-width:70ch;color:var(--soft)}
+.lead{font-size:clamp(18px,2vw,21px);color:var(--ink);max-width:62ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:24px;margin:34px 0 40px}
+.fig b{display:block;font-weight:300;font-size:clamp(40px,6vw,60px);line-height:1;color:var(--sky)}
+.fig b em{font-style:normal;color:var(--pink)}
+.fig span{display:block;margin-top:8px;color:var(--soft);font-size:15px}
+.track{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:6px;align-items:end}
+.pr{display:flex;flex-direction:column;align-items:center;gap:6px}
+.pr i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--sky)}
+.pr.f i{background:var(--pink)}
+.pr small{font-size:13px;color:var(--soft)}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:14px;font-size:14px;color:var(--soft)}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:8px;vertical-align:-1px;background:var(--sky)}
+.legend span.f::before{background:var(--pink)}
+nav.scroll{display:flex;gap:22px;white-space:nowrap;padding-block:14px;border-top:1px solid var(--line);margin-top:34px}
+nav a{color:var(--sky);text-decoration:none;font-weight:600;font-size:15px}
+nav a:hover,nav a:focus-visible{text-decoration:underline}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th{text-align:left;font-weight:600;color:var(--sky);padding:10px 12px 10px 0;border-bottom:1px solid var(--line)}
+td{padding:12px 12px 12px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--soft)}
+td:first-child{color:var(--ink);font-weight:600;white-space:nowrap}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.9em;color:var(--ink);overflow-wrap:anywhere}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px 40px}
+.card{border-top:3px solid var(--sky);padding-top:16px}
+.card.f{border-top-color:var(--pink)}
+ul{margin:0;padding-left:20px;color:var(--soft)}
+li{margin-bottom:8px;max-width:70ch}
+li b{color:var(--ink);font-weight:600}
+.ok{color:var(--sky);font-weight:600}
+.note{font-size:14px;color:var(--soft);margin-top:22px}
+@media(max-width:600px){.track{gap:3px}.pr small{font-size:11px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--sky);font-weight:600}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<section class="band top">
+<div class="in">
+<h1>Every capstone gap is closed, and main is green</h1>
+<p class="lead">All seven phases of the gap-closure plan and three follow-ups landed on <code>main</code> through 13 pull requests. Each one passed CI before it was merged with a merge commit. Nothing needs action.</p>
+<div class="figs">
+<div class="fig"><b>13</b><span>pull requests merged, none pushed straight to main</span></div>
+<div class="fig"><b>52 / <em>0</em></b><span>presubmit pass / fail on main; 2 items checked by hand, both OK</span></div>
+<div class="fig"><b>12 / 12</b><span>CI checks green on the last PR; main green at <code>6a10b4f</code></span></div>
+</div>
+<div class="track" id="track" aria-label="Pull requests 1 to 13 in merge order"></div>
+<div class="legend"><span>Plan phases 0 to 6 (PRs 1 to 10)</span><span class="f">Follow-ups (PRs 11 to 13)</span></div>
+<nav class="scroll" aria-label="Sections"><a href="#phases">Phases</a><a href="#follow-ups">Follow-ups</a><a href="#rules">Ground rules</a><a href="#presubmit">Presubmit</a><a href="#open">Open items</a></nav>
+</div>
+</section>
+
+<section class="band mid" id="phases">
+<div class="in">
+<h2>Phases 0 to 6 landed through PRs 1 to 10</h2>
+<div class="scroll">
+<table class="stack">
+<thead><tr><th>Phase</th><th>PRs</th><th>Merge commits</th><th>What landed</th></tr></thead>
+<tbody id="phaserows"></tbody>
+</table>
+</div>
+<p class="note">Commits, CI runs and hand checks for each phase are recorded in <code>claude-progress.txt</code> in the repository.</p>
+</div>
+</section>
+
+<section class="band low" id="follow-ups">
+<div class="in">
+<h2>Three follow-ups tightened type checking and cut review cost</h2>
+<div class="cols">
+<div class="card f">
+<h3>PR 11 · <code>ca36648</code></h3>
+<p>CI runs <code>mypy --strict</code> on the backend tests as well as <code>src</code>. All 38 existing type errors in the tests were fixed; the changes affect typing only, not behaviour.</p>
+</div>
+<div class="card f">
+<h3>PR 12 · <code>bea01d2</code></h3>
+<p>The quality gate requires CI to run exactly <code>uv run mypy --strict src tests</code> in the backend job. Four review rounds found ways around earlier versions; each was fixed with failing tests first.</p>
+<p>It now refuses <code>if:</code>, <code>continue-on-error</code> or <code>env:</code> on that job; <code>shell:</code>, <code>BASH_ENV</code>, <code>ENV</code> or <code>BASH_FUNC_*</code> anywhere in the workflow; pyproject settings outside an allowed list; and separate mypy config files.</p>
+<p>Known limits are written in <code>scripts/ci/mypy_gate.py</code>. Deliberate sabotage of <code>ci.yml</code> is out of scope, since whoever can edit it can also delete the gate job.</p>
+</div>
+<div class="card f">
+<h3>PR 13 · <code>6a10b4f</code></h3>
+<p>Claude's PR review runs once per PR, from its own workflow (<code>.github/workflows/claude-review.yml</code>): when a non-draft PR is opened or a draft is marked ready. Pushes can neither re-run it nor cancel it.</p>
+<p>Before, it ran on every push at about $0.20–0.25 a run. The PR's own last push confirmed that no review ran.</p>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band mid" id="rules">
+<div class="in">
+<div class="cols">
+<div>
+<h2>The ground rules held</h2>
+<ul>
+<li><b>PR-only.</b> No direct commits to main, no force-pushes, no rewritten history.</li>
+<li><b>Red first.</b> Failing-test commits precede their fixes in history, including six pairs from PR 12.</li>
+<li><b>A person approved each merge.</b> No review agent's report counted as approval. Review findings that arrived after an approval were fixed before merging.</li>
+<li><b>Secrets and data.</b> No secret values reached the public logs, the review's full output stays off, and only synthetic data was used.</li>
+</ul>
+</div>
+<div id="presubmit">
+<h2>Presubmit on main: 52 pass, 0 fail</h2>
+<p>Two items are always left for a person to check. Both were checked against <code>6a10b4f</code>:</p>
+<ul>
+<li><b>AGENTS.md is a table of contents only.</b> <span class="ok">OK.</span> 12 headings and 103 link bullets, with no rules written inline.</li>
+<li><b>Red-green-refactor shows in history.</b> <span class="ok">OK.</span> Test-first pairs such as <code>9c56b53</code> → <code>39e662b</code> and <code>c7802c7</code> → <code>fbbc374</code>.</li>
+</ul>
+</div>
+</div>
+</div>
+</section>
+
+<section class="band low" id="open">
+<div class="in">
+<h2>No open items block anything</h2>
+<ul>
+<li><b>Fresh Claude review.</b> To get one after later pushes, convert the PR to a draft and mark it ready again.</li>
+<li><b>Audit trail.</b> <code>claude-progress.txt</code> holds the evidence for each phase if anyone needs to audit it.</li>
+</ul>
+</div>
+</section>
+
+<script>
+{
+  const prs = [
+    [1,'0',0],[2,'0',0],[3,'0',0],[4,'1',0],[5,'2',0],[6,'3',0],[7,'4',0],
+    [8,'5',0],[9,'6',0],[10,'6',0],[11,'F',1],[12,'F',1],[13,'F',1]
+  ];
+  document.getElementById('track').innerHTML = prs.map(([n, p, f], i) =>
+    `<div class="pr${f ? ' f' : ''}" title="PR ${n}${f ? ', follow-up' : ', phase ' + p}">
+      <i style="height:${48 + i * 9}px"></i><small>#${n}</small></div>`).join('');
+
+  const phases = [
+    ['0', '1, 2, 3', '65b5032, 96f708d, 01fdfd9', 'Existing v1 work (groups A–J) and the loan-list hardening (VULN-H01..H03)'],
+    ['1', '4', '7e7b503', 'Lending substrate: agents, skills, commands, hooks, MCP, plugin'],
+    ['2', '5', 'fce40cf', 'Root app spec and feature specs with acceptance criteria'],
+    ['3', '6', '3e5d9ca', 'Architecture, TDD evidence, post-mortems, fix loop, knowledge deposits, README'],
+    ['4', '7', '074b215', 'Domain layer, import-linter, AC tags, coverage, Linux visual baselines'],
+    ['5', '8', '3700163', 'Claude PR review and presubmit jobs in CI'],
+    ['6', '9, 10', 'f6945a3, 3c235d9', 'AC-04 end-to-end outcome tests, final presubmit run and hand-checked review notes']
+  ];
+  document.getElementById('phaserows').innerHTML = phases.map(([ph, pr, c, what]) =>
+    `<tr><td>Phase ${ph}</td><td>${pr}</td><td><code>${c}</code></td><td>${what}</td></tr>`).join('');
+}
+</script>
+</body>
+</html>
