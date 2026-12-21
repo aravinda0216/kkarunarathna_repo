@@ -17,6 +17,8 @@ import xml.etree.ElementTree as ET
 from collections.abc import Callable, Sequence
 from pathlib import Path
 
+from workflow_mypy import checked_paths, mypy_calls  # sibling module (scripts/ci/)
+
 MIN_COVERAGE = 80.0
 MAX_FUNCTION_LINES = 50
 MAX_FILE_LINES = 300
@@ -71,17 +73,13 @@ def check_mypy_strict(pyproject: Path, workflow: Path | None) -> list[str]:
     if config.get("tool", {}).get("mypy", {}).get("strict") is not True:
         found.append(f"{pyproject}: [tool.mypy] strict is not true")
     if workflow is not None:
-        calls = [
-            line.strip()
-            for line in workflow.read_text(encoding="utf-8").splitlines()
-            if re.search(r"(^|[\s\"'])mypy\s", line + " ") and not line.lstrip().startswith("#")
-        ]
-        if not any({"src", "tests"} <= {w.rstrip("/") for w in c.split()} for c in calls):
+        calls = mypy_calls(workflow.read_text(encoding="utf-8"))
+        if not any({"src", "tests"} <= checked_paths(args) for args in calls):
             found.append(f"{workflow}: no mypy invocation type-checks both src and tests")
         found += [
-            f"{workflow}: mypy is not run with --strict: {call}"
-            for call in calls
-            if "--strict" not in call
+            f"{workflow}: mypy is not run with --strict: mypy {' '.join(args)}"
+            for args in calls
+            if "--strict" not in args
         ]
     return found
 

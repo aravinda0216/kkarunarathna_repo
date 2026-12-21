@@ -3,15 +3,25 @@
 Only command text counts: step names, comments and excluded paths cannot satisfy the rule.
 """
 
-import sys
+import importlib.util
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
 from tests.architecture.test_quality_gate import GATE, gate
 
-sys.path.insert(0, str(GATE.parent))
-from workflow_mypy import checked_paths, mypy_calls  # noqa: E402
+
+def _load_workflow_mypy() -> ModuleType:
+    spec = importlib.util.spec_from_file_location("workflow_mypy", GATE.parent / "workflow_mypy.py")
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+workflow_mypy = _load_workflow_mypy()
 
 
 def _violations(tree: Path, workflow: str) -> list[str]:
@@ -65,10 +75,12 @@ def test_every_mypy_command_still_needs_strict(tmp_path: Path) -> None:
 
 def test_mypy_calls_reads_commands_only() -> None:
     text = "- name: mypy --strict src tests\n# mypy src tests\n- run: uv run mypy --strict a  # b\n"
-    assert mypy_calls(text) == [["--strict", "a"]]
+    assert workflow_mypy.mypy_calls(text) == [["--strict", "a"]]
 
 
 def test_checked_paths_drops_options_their_values_and_exclusions() -> None:
     args = ["--strict", "--config-file", "x.toml", "src/", "tests", "--exclude", "tests/fixtures"]
-    assert checked_paths(args) == {"src", "tests"}
-    assert checked_paths(["src", "tests", "--exclude", "("]) == set()  # bad pattern: fail closed
+    assert workflow_mypy.checked_paths(args) == {"src", "tests"}
+    assert (
+        workflow_mypy.checked_paths(["src", "tests", "--exclude", "("]) == set()
+    )  # bad pattern: fail closed
