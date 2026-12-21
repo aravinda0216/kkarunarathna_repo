@@ -70,13 +70,13 @@
   },
   {
    "id": "T-I05",
-   "command": "cd backend && uv run --frozen python ../scripts/ci/quality_gate.py (or as documented in the script)",
+   "command": "python scripts/ci/quality_gate.py --backend-cov backend/coverage.xml --frontend-cov frontend/coverage/coverage-summary.json (from repo root, after pytest --cov=src --cov-report=xml:coverage.xml in backend and the frontend coverage run)",
    "expect": "exit 0 on the real tree"
   },
   {
    "id": "T-I06",
-   "command": "stop nothing on 8000/4200; bash init.sh in background; curl /health on :8000 and GET :4200; SIGTERM; verify ports freed; also run with 8000/4200 occupied to see non-zero exit with clear message",
-   "expect": "E11-S2 AC: single command starts both, health 200, clean shutdown, port-in-use message"
+   "command": "bash scripts/ci/test_init_sh_default_ports.sh (from repo root with 8000/4200 free)",
+   "expect": "exit 0: health 200 on :8000, frontend 200 on :4200, backend bound to 127.0.0.1, second run exits 1 with the port message, SIGTERM frees both ports"
   }
  ],
  "playwright_checks": [
@@ -95,5 +95,15 @@
   }
  ],
  "finalized_by": "evaluator",
- "finalized_at": "2026-12-20"
+ "finalized_at": "2026-12-20",
+ "amendments": [
+  {
+   "date": "2026-12-20",
+   "checks": [
+    "T-I05",
+    "T-I06"
+   ],
+   "reason": "Re-evaluation 012: T-I05 wording did not give explicit coverage paths (CI form of quality_gate.py now stated); T-I06 was prose, now the executable script scripts/ci/test_init_sh_default_ports.sh. Status stays final."
+  }
+ ]
 }
