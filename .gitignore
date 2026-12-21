@@ -26,3 +26,6 @@ coverage.xml
 .python-version.bak
 .claude/state/pending-reviews.jsonl
 .claude/state/*.log
+# Visual baselines are Linux PNGs from the CI e2e:visual job; local renders stay local.
+e2e/tests/visual/*-snapshots/*-darwin.png
+e2e/tests/visual/*-snapshots/*-win32.png
