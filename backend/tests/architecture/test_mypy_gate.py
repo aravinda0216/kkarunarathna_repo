@@ -57,7 +57,6 @@ def test_a_step_level_backend_working_directory_passes(tmp_path: Path) -> None:
         # Third review of PR #12: quoted keys and shell: overrides passed the gate.
         '      - run: uv run mypy --strict src tests\n        "continue-on-error": true\n',
         "      - 'if': false\n        run: uv run mypy --strict src tests\n",
-        "      - run: uv run mypy --strict src tests\n        shell: true {0}\n",
         "      - { run: uv run mypy --strict src tests, continue-on-error: true }\n",
     ],
 )
@@ -195,6 +194,7 @@ def test_an_unreadable_workflow_names_the_file(tmp_path: Path) -> None:
         '    defaults: { run: { working-directory: backend, shell: "true {0}" } }\n'
         "    steps:\n      - run: uv run mypy --strict src tests\n",
         "defaults:\n  run:\n    shell: true {0}\n" + WORKFLOW_OK,
+        WORKFLOW_OK + "        shell: true {0}\n",
     ],
 )
 def test_a_shell_override_anywhere_in_the_workflow_fails(tmp_path: Path, workflow: str) -> None:

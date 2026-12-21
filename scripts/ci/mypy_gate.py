@@ -2,16 +2,19 @@
 
 ci.yml is trusted and committed, so the gate does not parse shell. Some job under the
 top-level `jobs:` key (two-space-indented keys) must run exactly REQUIRED_COMMAND, with
-working-directory backend and no `if:` or `continue-on-error` anywhere in that job. pyproject
-[tool.mypy] may use only ALLOWED_SETTINGS. An override that covers src, tests or `*` may set
-only `ignore_missing_imports`. mypy.ini, .mypy.ini and setup.cfg mypy sections are not
-allowed. Every other mypy command in the workflow must pass --strict.
+working-directory backend and no `if:` or `continue-on-error` key (quoted or not) anywhere in
+that job; no `shell:` key may appear anywhere in the workflow. pyproject [tool.mypy] may use
+only ALLOWED_SETTINGS. An override that covers src, tests or `*` may set only
+`ignore_missing_imports`. mypy.ini and .mypy.ini (read before pyproject) and setup.cfg mypy
+sections (one source of settings) are refused. Every other line that runs mypy must contain
+--strict.
 
-Failing closed on purpose (rejected though harmless): a quoted or folded command,
-`./backend`, a workflow-level working directory, `if:` on another step of the same job, and
-`continue-on-error: false`. Known limits, accepted because ci.yml is reviewed: file-level
-`# mypy: ignore-errors` comments, `needs:` on a skipped job, trigger path filters, a `run:`
-input of an action, and earlier steps in the job that rewrite the config.
+Failing closed on purpose (rejected though harmless): a quoted command or a block (| or >),
+`./backend`, a workflow-level working directory, `if:` on another step of the same job,
+`continue-on-error: false`, and any `shell:`. Known limits, accepted because ci.yml is
+reviewed: file-level `# mypy: ignore-errors` comments, `needs:` on a skipped job, trigger path
+filters, a `run:` input of an action, earlier steps in the job that rewrite the config, and
+--strict checked per line (`mypy --strict a && mypy b` passes).
 """
 
 import configparser
@@ -25,6 +28,8 @@ MISSING = (
     f"no job runs exactly `{REQUIRED_COMMAND}` in working-directory backend "
     "with no if: or continue-on-error anywhere in that job"
 )
+SHELL_OVERRIDE = "a shell: key can replace the shell that runs mypy; remove it"
+# What backend/pyproject.toml uses today, plus settings that only add checks or change output.
 ALLOWED_SETTINGS = frozenset(
     {
         "strict",
@@ -33,8 +38,6 @@ ALLOWED_SETTINGS = frozenset(
         "mypy_path",
         "explicit_package_bases",
         "overrides",
-    }
-    | {
         "warn_unreachable",
         "enable_error_code",
         "show_error_codes",
@@ -47,7 +50,8 @@ _SHADOWING_FILES = ("mypy.ini", ".mypy.ini")
 _JOB = re.compile(r"^  (?P<name>[\w-]+):\s*$")
 _RUN = re.compile(r"^\s*(?:-\s+)?run:\s*(?P<command>.*?)\s*$")
 _WORKDIR = re.compile(r"working-directory:\s*[\"']?(?P<dir>[^\s,}\"']+)")
-_CONDITIONAL = re.compile(r"^\s*(?:-\s+)?(?:if|continue-on-error):")
+_CONDITIONAL = re.compile(r"(?:^|[\s{,])[\"']?(?:if|continue-on-error)[\"']?\s*:")
+_SHELL = re.compile(r"(?:^|[\s{,])[\"']?shell[\"']?\s*:")
 _MYPY = re.compile(r"(?:^|[\s\"'])mypy(?:\s|$|[;&|])")
 _STEP_NAME = re.compile(r"^(?:-\s+)?name:")
 _COMMENT = re.compile(r"(?:^|\s)#.*$")
@@ -55,12 +59,16 @@ _CHECKED_PACKAGES = ("src", "tests")
 _READ_ERRORS = (OSError, UnicodeDecodeError)
 
 
+def _is_comment(line: str) -> bool:
+    return line.lstrip().startswith("#")
+
+
 def _jobs(workflow_text: str) -> list[list[str]]:
     """The non-comment lines of each job under the top-level `jobs:` key."""
     jobs: list[list[str]] = []
     inside = False
     for line in workflow_text.splitlines():
-        if line.lstrip().startswith("#"):
+        if _is_comment(line):
             continue
         if line and not line[0].isspace():
             inside = line.rstrip() == "jobs:"
@@ -77,12 +85,14 @@ def _runs_the_required_check(job: list[str]) -> bool:
     return (
         REQUIRED_COMMAND in commands
         and directories == {"backend"}
-        and not any(_CONDITIONAL.match(line) for line in job)
+        and not any(_CONDITIONAL.search(line) for line in job)
     )
 
 
 def workflow_problem(workflow_text: str) -> str | None:
     """None when some job runs the required command as required, else why not."""
+    if any(_SHELL.search(line) for line in workflow_text.splitlines() if not _is_comment(line)):
+        return SHELL_OVERRIDE
     if any(_runs_the_required_check(job) for job in _jobs(workflow_text)):
         return None
     return MISSING
@@ -133,7 +143,7 @@ def config_problems(config: Mapping[str, object]) -> list[str]:
     tool = config.get("tool")
     mypy = tool.get("mypy") if isinstance(tool, Mapping) else None
     if not isinstance(mypy, Mapping):
-        return ["[tool.mypy] strict is not true: there is no [tool.mypy] table"]
+        return ["[tool.mypy] strict is not true: [tool.mypy] is missing or not a table"]
     found = [
         f"[tool.mypy] sets {key}, which is not an allowed setting"
         for key in sorted(set(mypy) - ALLOWED_SETTINGS)
@@ -151,7 +161,7 @@ def config_problems(config: Mapping[str, object]) -> list[str]:
 
 
 def config_file_problems(directory: Path) -> list[str]:
-    """mypy reads mypy.ini and .mypy.ini before pyproject; keep every setting in pyproject."""
+    """mypy.ini and .mypy.ini win over pyproject; a setup.cfg mypy section splits the settings."""
     found = [
         f"{directory / name} would override [tool.mypy] in pyproject.toml"
         for name in _SHADOWING_FILES
@@ -161,11 +171,13 @@ def config_file_problems(directory: Path) -> list[str]:
     if setup_cfg.exists():
         parser = configparser.ConfigParser()
         try:
-            parser.read(setup_cfg, encoding="utf-8")
-        except (configparser.Error, UnicodeDecodeError) as error:
+            parser.read_string(setup_cfg.read_text(encoding="utf-8"))
+        except (*_READ_ERRORS, configparser.Error) as error:
             return [*found, f"cannot read {setup_cfg}: {error!r}"]
         if any(section.split("-")[0] == "mypy" for section in parser.sections()):
-            found.append(f"{setup_cfg} would override or split the mypy settings in pyproject")
+            found.append(
+                f"{setup_cfg} has a mypy section; keep all mypy settings in pyproject.toml"
+            )
     return found
 
 
