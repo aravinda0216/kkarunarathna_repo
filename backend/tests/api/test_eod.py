@@ -139,3 +139,22 @@ def test_every_e8_s4_operation_is_published_in_openapi(client: TestClient) -> No
     paths = client.get("/openapi.json").json()["paths"]
     published = {(method.upper(), path) for path, ops in paths.items() for method in ops}
     assert set(ALLOWED_ROLES) <= published
+
+
+def test_eod_refreshes_outstanding_interest_and_payoff_of_overdue_loans(
+    client: TestClient, sign_in_as: SignIn
+) -> None:
+    today = current_business_date()
+    overdue = create_loan("ACTIVE", approved_on=today - timedelta(days=70))
+    ops = sign_in_as(OPERATOR_ID)
+    assert (
+        client.get(f"/api/v1/loans/{overdue}", headers=ops).json()["outstanding_interest"] == "0.00"
+    )
+    client.post(EOD, headers=ops)
+    detail = client.get(f"/api/v1/loans/{overdue}", headers=ops).json()
+    assert detail["outstanding_interest"] != "0.00"
+    listed = client.get("/api/v1/loans", headers=ops).json()["items"]
+    assert [i["outstanding_interest"] for i in listed if i["id"] == overdue] == [
+        detail["outstanding_interest"]
+    ]
+    assert detail["payoff_amount"] > detail["outstanding_principal"]

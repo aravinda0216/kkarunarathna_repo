@@ -17,7 +17,7 @@ from src.repository.user_repository import UserRepository
 from src.service import loan_figures
 from src.service.clock_service import ClockService
 from src.service.loan_figures import InstalmentProgress
-from src.types.enums import ApplicationState, Bucket, LoanState, Role
+from src.types.enums import ApplicationState, Bucket, LoanState, PaymentStatus, Role
 from src.types.errors import NotFoundError
 from src.types.identity import Actor
 from src.types.pagination import Page
@@ -119,6 +119,7 @@ class LoanQueryService:
     def schedule(self, loan: Loan) -> ScheduleView:
         """EP-27: every instalment with its paid amounts, status and overdue flag."""
         today = self._clock.today()
+        closed = loan.state == LoanState.CLOSED.value  # a CLOSED loan owes nothing (AMD-003)
         paid = self._schedules.paid_totals(loan.id)
         instalments = self._schedules.list_instalments(loan.id)
         views: list[InstalmentView] = []
@@ -138,8 +139,10 @@ class LoanQueryService:
                     closing_balance=row.closing_balance,
                     interest_paid=interest_paid,
                     principal_paid=principal_paid,
-                    payment_status=loan_figures.payment_status(progress),
-                    overdue=loan_figures.is_overdue(progress, today),
+                    payment_status=PaymentStatus.PAID
+                    if closed
+                    else loan_figures.payment_status(progress),
+                    overdue=False if closed else loan_figures.is_overdue(progress, today),
                 )
             )
         return ScheduleView(

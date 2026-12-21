@@ -20,3 +20,7 @@ For an instalment with `interest_paid`, `principal_paid` summed over its Instalm
 - `overdue = (payment_status != PAID) AND due_date < business_date`.
 
 The business date is the simulated clock (BR-20), never the wall clock. An instalment due today is therefore not yet overdue.
+
+## 3. CLOSED loans
+
+A CLOSED loan owes nothing (instalments prepaid at closure are never charged), so its schedule reports every instalment as `PAID` with `overdue = false`, consistent with the loan summary and detail. `interest_paid` / `principal_paid` still show the amounts actually posted.

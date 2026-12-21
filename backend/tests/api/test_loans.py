@@ -228,6 +228,16 @@ def test_schedule_status_follows_amd_003(client: TestClient, ops: dict[str, str]
     assert (rows[1]["interest_paid"], rows[1]["principal_paid"]) == (rows[1]["interest"], "0.00")
 
 
+def test_schedule_of_closed_loan_reports_every_instalment_paid(
+    client: TestClient, ops: dict[str, str]
+) -> None:
+    today = business_date()
+    loan_id = create_loan("CLOSED", approved_on=today - timedelta(days=75))
+    rows = client.get(f"{LOANS}/{loan_id}/schedule", headers=ops).json()["instalments"]
+    assert rows
+    assert all(r["payment_status"] == "PAID" and r["overdue"] is False for r in rows)
+
+
 # --- AC4: ownership --------------------------------------------------------------------------
 
 

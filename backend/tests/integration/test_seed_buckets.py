@@ -55,6 +55,13 @@ def test_dpd_sits_inside_its_bucket_with_slack(seeded_db: SeededDb) -> None:
             assert high - dpd >= MIN_SLACK_DAYS
 
 
+def test_delinquent_seeded_loans_carry_overdue_interest(seeded_db: SeededDb) -> None:
+    session, _ = seeded_db()
+    rows = session.execute(text("SELECT dpd, outstanding_interest FROM loans")).all()
+    assert all((dpd == 0) or interest > 0 for dpd, interest in rows)
+    assert any(interest > 0 for _, interest in rows)
+
+
 def test_loans_are_backdated_through_the_services(
     seeded_db: SeededDb, scenarios: ScenarioFile
 ) -> None:
