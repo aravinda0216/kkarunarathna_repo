@@ -7,6 +7,7 @@ Table of contents for agents and humans. Rules live in the linked files, not her
 - [CLAUDE.md](CLAUDE.md)
 - [backend/CLAUDE.md](backend/CLAUDE.md)
 - [backend/src/CLAUDE.md](backend/src/CLAUDE.md)
+- [backend/src/domain/CLAUDE.md](backend/src/domain/CLAUDE.md)
 - [backend/src/service/CLAUDE.md](backend/src/service/CLAUDE.md)
 - [backend/src/repository/CLAUDE.md](backend/src/repository/CLAUDE.md)
 - [backend/tests/CLAUDE.md](backend/tests/CLAUDE.md)

@@ -6,9 +6,9 @@ from decimal import Decimal
 import pytest
 from sqlalchemy.orm import Session
 
+from src.domain.repayment_rules import add_months, build_schedule, emi
 from src.repository.schedule_repository import ScheduleRepository
 from src.service.clock_service import ClockService
-from src.service.emi_calculator import add_months, build_schedule, emi
 from src.service.loan_service import LoanService
 from src.types.enums import Bucket, LoanState
 from tests.factories.approval import make_docs_verified, publish_rate, seed_products

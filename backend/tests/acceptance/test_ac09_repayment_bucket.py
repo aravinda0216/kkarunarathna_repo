@@ -2,10 +2,13 @@
 
 from datetime import date
 
+import pytest
 from sqlalchemy.orm import Session
 
 from src.service.repayment_service import RepaymentService
 from tests.factories.repayments import OPERATIONS, audit_actions, money, seed_active_loan
+
+pytestmark = pytest.mark.ac("AC-09")
 
 
 def test_ac09_emi_payment_lowers_principal_and_clears_the_bucket(session: Session) -> None:

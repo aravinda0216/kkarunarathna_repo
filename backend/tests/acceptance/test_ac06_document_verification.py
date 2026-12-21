@@ -11,6 +11,8 @@ from src.types.enums import AuditAction, DocumentStatus
 from tests.factories.applications import make_application
 from tests.factories.documents import APPLICANT, UNDERWRITER, make_checklist, seed_world
 
+pytestmark = pytest.mark.ac("AC-06")
+
 UNDERWRITER_ACTIONS = {
     AuditAction.DOCUMENT_VERIFIED,
     AuditAction.DOCUMENT_REJECTED,

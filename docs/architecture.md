@@ -72,10 +72,10 @@ sequenceDiagram
   participant AS as ApplicationService
   participant PS as PolicyService
   participant SC as ScoringService
-  participant RE as rules_engine
+  participant RE as domain rules (eligibility, underwriting)
   participant DS as DocumentService
   participant LS as LoanService
-  participant EMI as emi_calculator
+  participant EMI as repayment_rules
   participant DB as Repositories (append-only)
 
   A->>API: POST /api/v1/applications
@@ -112,25 +112,25 @@ layer or a lower one.
 | Role | Directory | Contains | May import |
 |------|-----------|----------|------------|
 | **Controllers** | `backend/src/api/routers` (+ `api/schemas`, `api/dependencies.py`, middleware) | HTTP mapping, auth (`require_roles`), request schemas | everything below |
-| **Services** | `backend/src/service` | business logic and orchestration: intake, scoring, rules engine, documents, underwriting, loans, EMI, repayment, delinquency, admin, portfolio | repository, config, types |
-| **Repositories** | `backend/src/repository` | SQLAlchemy models, repositories, migrations runner, stub adapters | config, types |
-| Config | `backend/src/config` | settings, logging, PII masking, scoring bands | types |
-| **Domain** | `backend/src/types` today; `backend/src/domain` from Phase 4 | domain model: enums, `Money`, errors, state machine, policy document and validation, value objects, ports | stdlib, pydantic |
+| **Services** | `backend/src/service` | orchestration: intake, scoring, documents, underwriting, loans, repayment, delinquency, admin, portfolio; they load data, call the domain rules and persist | repository, config, domain, types |
+| **Repositories** | `backend/src/repository` | SQLAlchemy models, repositories, migrations runner, stub adapters | config, domain, types |
+| Config | `backend/src/config` | settings, logging, PII masking, scoring bands | domain, types |
+| **Domain** | `backend/src/domain` | pure rules: `eligibility_rules`, `underwriting_rules`, `policy_validator`, `repayment_rules`, `delinquency_rules` | types, stdlib, pydantic |
+| Types | `backend/src/types` | domain model: enums, `Money`, errors, state machine, policy document, validation vocabulary, value objects, ports | stdlib, pydantic |
 
-Allowed direction: `api → service → repository → config → types`. The pure calculators in the
-service layer (`rules_engine.py`, `emi_calculator.py`, `loan_figures.py`) import only `types`.
-Phase 4 of the capstone gap-closure plan moves the pure rule logic into
-`backend/src/domain/` (between `types` and `config`) and adds import-linter contracts. This
-section is updated in that PR.
+Allowed direction: `api → service → repository → config → domain → types`. The domain layer
+imports only the standard library, pydantic and `src.types`; it never touches FastAPI,
+SQLAlchemy, settings or the clock. Rules are in [backend/src/domain/CLAUDE.md](../backend/src/domain/CLAUDE.md).
 
 ### How the layering is enforced
 
 | Mechanism | Where | What it checks |
 |-----------|-------|----------------|
-| Layering test | `backend/tests/architecture/test_layering.py` | parses every module with `ast` and fails on any import of a higher layer (top-level, lazy or `TYPE_CHECKING`) |
+| Layering test | `backend/tests/architecture/test_layering.py` | parses every module with `ast` and fails on any import of a higher layer (top-level, lazy or `TYPE_CHECKING`); `test_domain_is_pure` allows the domain only stdlib, pydantic and `src.types` |
+| import-linter | `[tool.importlinter]` in `backend/pyproject.toml`; `uv run lint-imports` in the `backend:lint` CI job | a `layers` contract (`main > api > service > repository > config > domain > types`) and a `forbidden` contract (domain and types never import fastapi, starlette, sqlalchemy, alembic or uvicorn) |
 | Write-time hook | `.claude/hooks/check-architecture.js` | blocks an agent edit that adds an upward import |
-| No float money | `backend/tests/architecture/test_no_float_money.py`, `test_calculator_no_float.py`; hook `interest-precision-check.js` | `Decimal` only in money code |
-| No product literals | `backend/tests/architecture/test_rules_engine_no_literals.py` | the rules engine contains no product codes or thresholds |
+| No float money | `backend/tests/architecture/test_no_float_money.py`, `test_calculator_no_float.py` (every `src/domain` module); hook `interest-precision-check.js` | `Decimal` only in money code |
+| No product literals | `backend/tests/architecture/test_rules_engine_no_literals.py` | `eligibility_rules.py` and `underwriting_rules.py` contain no product codes |
 | No wall clock | `backend/tests/architecture/test_no_wall_clock.py` | business dates come from `ClockService` only |
 | Append-only | `backend/tests/architecture/test_append_only.py`; hook `policy-immutability-check.js` | no update or delete path on append-only tables or published versions |
 | Migrations | `backend/tests/architecture/test_migration_manifest.py` | `migrations/manifest.sha256` matches every migration file |

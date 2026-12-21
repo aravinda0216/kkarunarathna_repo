@@ -3,7 +3,7 @@ from decimal import Decimal
 
 import pytest
 
-from src.service.emi_calculator import add_months, build_schedule, emi
+from src.domain.repayment_rules import add_months, build_schedule, emi
 from src.types.lending import ScheduleLine
 
 D = Decimal

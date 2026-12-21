@@ -14,16 +14,14 @@ from src.api.schemas.policy import (
     masked_errors,
     wire_format_errors,
 )
+from src.domain.policy_validator import validate_policy
 from src.service.policy_service import PolicyService
 from src.types.enums import Role
 from src.types.errors import ValidationError
 from src.types.identity import Actor
 from src.types.pagination import Page, PageParams
 from src.types.policy_document import RequiredDocument
-from src.types.policy_validation import (
-    REQUIRED_REASON_CODES,
-    validate_policy,
-)
+from src.types.policy_validation import REQUIRED_REASON_CODES
 from src.types.views.policy_views import PolicyVersionDetail, PolicyVersionSummary
 
 router = APIRouter(prefix="/api/v1/policies", tags=["policies"])

@@ -1,9 +1,9 @@
-"""AC5 / F148: the calculator module contains no float literals and no float() calls."""
+"""AC5 / F148: no domain rule module (EMI, allocation, DPD) contains a float literal or float()."""
 
 import ast
 from pathlib import Path
 
-SOURCE = Path(__file__).parents[2] / "src" / "service" / "emi_calculator.py"
+DOMAIN = Path(__file__).parents[2] / "src" / "domain"
 
 
 def float_violations(tree: ast.AST) -> list[int]:
@@ -19,9 +19,11 @@ def float_violations(tree: ast.AST) -> list[int]:
     ]
 
 
-def test_emi_calculator_has_no_float() -> None:
-    tree = ast.parse(SOURCE.read_text(encoding="utf-8"))
-    assert float_violations(tree) == []
+def test_domain_modules_have_no_float() -> None:
+    sources = sorted(DOMAIN.glob("*.py"))
+    assert any(path.name == "repayment_rules.py" for path in sources)
+    for path in sources:
+        assert float_violations(ast.parse(path.read_text(encoding="utf-8"))) == [], path.name
 
 
 def test_scanner_detects_float_literal_and_call() -> None:

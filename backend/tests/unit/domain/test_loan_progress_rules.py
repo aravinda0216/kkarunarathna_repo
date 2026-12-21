@@ -1,13 +1,12 @@
 from datetime import date
 from decimal import Decimal
 
-from src.service.loan_figures import (
+from src.domain.delinquency_rules import oldest_overdue_due_date, total_overdue
+from src.domain.repayment_rules import (
     InstalmentProgress,
     is_settled,
     next_due_date,
-    oldest_overdue_due_date,
     outstanding_interest,
-    total_overdue,
 )
 
 D = Decimal

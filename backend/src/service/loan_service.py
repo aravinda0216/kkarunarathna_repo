@@ -11,6 +11,8 @@ from decimal import Decimal
 
 from sqlalchemy.orm import Session
 
+from src.domain.repayment_rules import build_schedule, emi
+from src.domain.underwriting_rules import AUTO_APPROVE_OK
 from src.repository.application_repository import ApplicationRepository
 from src.repository.decision_repository import DecisionRepository
 from src.repository.ids import IdSequenceRepository
@@ -23,9 +25,7 @@ from src.service.application_state_service import ApplicationStateService
 from src.service.audit_service import AuditService
 from src.service.authorization import require_role
 from src.service.clock_service import ClockService
-from src.service.emi_calculator import build_schedule, emi
 from src.service.policy_service import PolicyService
-from src.service.rules_engine import AUTO_APPROVE_OK
 from src.types.enums import ApplicationState, AuditAction, DecisionOutcome, LoanState, Role
 from src.types.errors import InvalidStateTransitionError, NotFoundError
 from src.types.identity import Actor

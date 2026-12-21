@@ -8,6 +8,7 @@ the original decision, the reason code and the policy version.
 
 from typing import Any
 
+import pytest
 from fastapi.testclient import TestClient
 
 from src.repository.database import SessionLocal
@@ -16,6 +17,8 @@ from src.service.underwriting_service import UnderwritingService
 from src.types.enums import ApplicationState, DecisionOutcome
 from tests.factories.admin_api import ADMIN_ID, OVERRIDE_COMMENT, OVERRIDE_REASON, auto_rejected
 from tests.factories.intake import ADMIN, UNDERWRITER
+
+pytestmark = pytest.mark.ac("AC-10")
 
 ADMIN_API = "/api/v1/admin"
 

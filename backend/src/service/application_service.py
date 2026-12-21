@@ -11,6 +11,7 @@ from typing import NamedTuple
 from sqlalchemy.orm import Session
 
 from src.config.masking import mask_aadhaar, mask_pan
+from src.domain import eligibility_rules, underwriting_rules
 from src.repository.adapters.bureau_stub import BureauStub
 from src.repository.application_repository import ApplicationRepository
 from src.repository.decision_repository import DecisionRepository
@@ -24,7 +25,6 @@ from src.repository.models.application import (
 from src.repository.models.decision import Decision
 from src.repository.policy_version_repository import PolicyVersionRepository
 from src.repository.scoring_repository import ScoringRepository
-from src.service import rules_engine
 from src.service.application_query_service import ApplicationQueryService
 from src.service.application_state_service import ApplicationStateService
 from src.service.audit_service import AuditService
@@ -110,15 +110,15 @@ class ApplicationService:
         age = _age_on(command.date_of_birth, today)
         flags = self._bureau.lookup(identity.pan)
         score = self._scoring.score(age, command.declared_monthly_income, flags)
-        result = rules_engine.decide(
+        result = underwriting_rules.decide(
             product,
-            rules_engine.hard_rules(product, age, command.amount, command.tenure_months),
+            eligibility_rules.hard_rules(product, age, command.amount, command.tenure_months),
             score.score,
         )
         application = self._create(actor, command, product, active.version, identity, age)
         self._record_outcome(actor, application, flags, score, result)
         self._documents.create_checklist(
-            application.id, rules_engine.checklist(product), self._clock.now_utc()
+            application.id, eligibility_rules.checklist(product), self._clock.now_utc()
         )
         self._audit_submission(actor, application, result)
         return self._queries.get(application.id, actor)
@@ -135,7 +135,7 @@ class ApplicationService:
 
     @staticmethod
     def _require_minimum_income(product: Product, command: SubmitApplicationCommand) -> None:
-        violations = rules_engine.check_income(product, command.declared_monthly_income)
+        violations = eligibility_rules.check_income(product, command.declared_monthly_income)
         if violations:
             raise PolicyViolationError(violations)
 

@@ -13,7 +13,7 @@ export default defineConfig({
       provider: 'v8',
       include: ['src/app/**/*.ts'],
       exclude: ['src/**/*.spec.ts', 'src/test-setup.ts'],
-      reporter: ['text-summary', 'json-summary', 'html'],
+      reporter: ['text-summary', 'json-summary', 'html', 'lcov'],
       reportsDirectory: 'coverage',
       thresholds: { lines: 80 },
     },

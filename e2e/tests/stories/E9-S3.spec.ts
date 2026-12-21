@@ -176,7 +176,7 @@ test.describe('E9-S3 applicant Repay screen', () => {
     expect((await loanById(request, loan.id)).outstanding_principal).toBe(loan.outstanding_principal);
   });
 
-  test('F196: paying one EMI shows the allocation and refreshes outstanding principal and bucket', async ({ page, request }) => {
+  test('F196: paying one EMI shows the allocation and refreshes outstanding principal and bucket @AC-09', async ({ page, request }) => {
     await page.getByLabel(/Amount to pay/).fill(loan.emi);
     await page.getByRole('button', { name: 'Pay now' }).click();
 

@@ -6,6 +6,7 @@
   "scripts": {
     "test": "playwright test --project=applicant-360px --project=staff-1280px",
     "test:journeys": "playwright test --project=journeys",
+    "test:visual": "playwright test --project=visual-360px --project=visual-1280px --workers=1",
     "test:story": "playwright test tests/stories"
   },
   "devDependencies": {

@@ -6,15 +6,17 @@ The project follows a strict layered architecture. Dependencies flow **downward 
 
 ```
 ┌─────────────┐
-│     UI      │  ← Layer 6 (highest)
+│     UI      │  ← Layer 7 (highest)
 ├─────────────┤
-│     API     │  ← Layer 5
+│     API     │  ← Layer 6
 ├─────────────┤
-│   Service   │  ← Layer 4
+│   Service   │  ← Layer 5
 ├─────────────┤
-│ Repository  │  ← Layer 3
+│ Repository  │  ← Layer 4
 ├─────────────┤
-│   Config    │  ← Layer 2
+│   Config    │  ← Layer 3
+├─────────────┤
+│   Domain    │  ← Layer 2
 ├─────────────┤
 │    Types    │  ← Layer 1 (lowest)
 └─────────────┘
@@ -25,10 +27,11 @@ The project follows a strict layered architecture. Dependencies flow **downward 
 | Layer | Responsibility | May Import From |
 |-------|---------------|-----------------|
 | Types | Domain models, interfaces, enums, shared type definitions | (none) |
-| Config | Environment variables, feature flags, constants, app configuration | Types |
-| Repository | Data access, persistence, external data sources | Types, Config |
-| Service | Business logic, domain rules, orchestration | Types, Config, Repository |
-| API | Route handlers, request/response mapping, middleware, validation | Types, Config, Repository, Service |
+| Domain | Pure business rules (eligibility, underwriting, policy validation, repayment, delinquency); no I/O, framework or config | Types |
+| Config | Environment variables, feature flags, constants, app configuration | Types, Domain |
+| Repository | Data access, persistence, external data sources | Types, Domain, Config |
+| Service | Orchestration: loads data, calls the domain rules, persists results | Types, Domain, Config, Repository |
+| API | Route handlers, request/response mapping, middleware, validation | Types, Domain, Config, Repository, Service |
 | UI | Components, pages, client-side state, rendering | Types, Config, Service, API |
 
 ## One-Way Dependency Rule
@@ -40,8 +43,11 @@ Violations:
 - A `Repository` importing from `Service` — FORBIDDEN
 - A `Config` importing from `Repository` — FORBIDDEN
 - A `Types` importing from any other layer — FORBIDDEN
+- A `Domain` module importing config, repository, service, api, FastAPI or SQLAlchemy — FORBIDDEN
 
-The `check-architecture` hook enforces this rule on every file save.
+The `check-architecture` hook enforces this rule on every file save; in the backend,
+`tests/architecture/test_layering.py` and import-linter (`cd backend && uv run lint-imports`,
+contracts under `[tool.importlinter]` in `backend/pyproject.toml`, run in CI) enforce it too.
 
 ## Verification Commands
 
@@ -49,6 +55,13 @@ The `check-architecture` hook enforces this rule on every file save.
 ```bash
 # No imports from Config, Repository, Service, API, or UI
 grep -rn "from.*config\|from.*repository\|from.*service\|from.*api\|from.*ui" src/types/
+```
+
+### Domain layer
+```bash
+# Only stdlib, pydantic, src.types and src.domain
+grep -rn "from src\.\(config\|repository\|service\|api\)\|import \(fastapi\|sqlalchemy\)" src/domain/
+uv run lint-imports
 ```
 
 ### Config layer

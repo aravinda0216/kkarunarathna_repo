@@ -1,16 +1,33 @@
-"""E11-S3 AC1: the layer import rule (Types > Config > Repository > Service > API) as a test.
+"""E11-S3 AC1: the layer rule (Types > Domain > Config > Repository > Service > API) as a test.
 
 `layer_violations(root)` parses every module under `root` (a package directory named `src`
 in production, a fixture tree in the detector tests) and reports each import of a higher layer.
 """
 
 import ast
+import sys
 from pathlib import Path
 
 import pytest
 
 SRC = Path(__file__).resolve().parents[2] / "src"
-LAYERS = {"types": 1, "config": 2, "repository": 3, "service": 4, "api": 5, "main": 6}
+LAYERS = {
+    "types": 1,
+    "domain": 2,
+    "config": 3,
+    "repository": 4,
+    "service": 5,
+    "api": 6,
+    "main": 7,
+}
+DOMAIN_MODULES = {
+    "eligibility_rules",
+    "underwriting_rules",
+    "policy_validator",
+    "repayment_rules",
+    "delinquency_rules",
+}
+DOMAIN_THIRD_PARTY = {"pydantic", "pydantic_core"}
 
 
 def _layer_of(parts: list[str]) -> str | None:
@@ -96,6 +113,8 @@ def _tree(tmp_path: Path, files: dict[str, str]) -> Path:
         ("service/a.py", "from ..api import app", "service imports api"),
         ("repository/a.py", "from src import service", "repository imports service"),
         ("service/a.py", "from src.main import app", "service imports main"),
+        ("domain/a.py", "from src.config import settings", "domain imports config"),
+        ("types/a.py", "from src.domain.x import y", "types imports domain"),
     ],
 )
 def test_detector_flags_upward_imports(
@@ -117,3 +136,49 @@ def test_detector_allows_downward_and_same_layer_imports(tmp_path: Path) -> None
         },
     )
     assert layer_violations(root) == []
+
+
+def domain_import_violations(domain: Path) -> list[str]:
+    """Imports in src/domain that are not stdlib, pydantic, src.types or src.domain."""
+    found: list[str] = []
+    for path in sorted(domain.glob("*.py")):
+        for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+            names: list[str] = []
+            if isinstance(node, ast.Import):
+                names = [alias.name for alias in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                names = [node.module]
+            for name in names:
+                top = name.split(".")[0]
+                if top == "src":
+                    ok = name.split(".")[1:2] in (["types"], ["domain"])
+                else:
+                    ok = top in sys.stdlib_module_names or top in DOMAIN_THIRD_PARTY
+                if not ok:
+                    found.append(f"{path.name}: {name}")
+    return found
+
+
+def test_domain_layer_holds_the_rule_modules() -> None:
+    present = {p.stem for p in (SRC / "domain").glob("*.py")}
+    assert present >= DOMAIN_MODULES, DOMAIN_MODULES - present
+
+
+def test_domain_is_pure() -> None:
+    assert domain_import_violations(SRC / "domain") == []
+
+
+def test_domain_purity_detector(tmp_path: Path) -> None:
+    root = _tree(
+        tmp_path,
+        {
+            "a.py": "import fastapi\nfrom sqlalchemy.orm import Session\nfrom src.config import x",
+            "b.py": "from decimal import Decimal\nfrom pydantic import BaseModel\n"
+            "from src.types.enums import Bucket\nfrom src.domain.a import y",
+        },
+    )
+    assert domain_import_violations(root) == [
+        "a.py: fastapi",
+        "a.py: sqlalchemy.orm",
+        "a.py: src.config",
+    ]

@@ -10,6 +10,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from src.config.masking import redact_text
+from src.domain.policy_validator import validate_policy
 from src.repository.models.policy import PolicyVersionRow
 from src.repository.policy_seed import build_version_row
 from src.repository.policy_version_repository import PolicyVersionRepository
@@ -20,7 +21,7 @@ from src.types.enums import AuditAction, PolicySource, PolicyStatus
 from src.types.errors import NotFoundError, ValidationError
 from src.types.identity import Actor
 from src.types.policy_document import PolicyDocument
-from src.types.policy_validation import KNOWN_DOCUMENT_TYPES, validate_policy
+from src.types.policy_validation import KNOWN_DOCUMENT_TYPES
 from src.types.views.policy_views import PolicyVersionDetail, PolicyVersionSummary
 
 MIN_CHANGE_NOTE_LENGTH = 1

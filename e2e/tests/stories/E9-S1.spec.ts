@@ -166,7 +166,7 @@ test.describe('E9-S1 Operations Disbursement screen', () => {
     await expect(trigger).toBeFocused();
   });
 
-  test('F188: confirming shows the synthetic reference in a snackbar and removes the loan', async ({ page, request }) => {
+  test('F188: confirming shows the synthetic reference in a snackbar and removes the loan @AC-08', async ({ page, request }) => {
     const loan = pending[0] as PendingLoan;
     await rowFor(page, loan.id).getByRole('button', { name: `Disburse loan ${loan.id}` }).click();
     const dialog = page.getByRole('dialog', { name: new RegExp(`Disburse loan ${loan.id}`) });

@@ -10,6 +10,7 @@ from sqlalchemy import Numeric, text
 from sqlalchemy.exc import IntegrityError, StatementError
 from sqlalchemy.orm import Session
 
+from src.domain.repayment_rules import build_schedule
 from src.repository.base import MoneyColumn
 from src.repository.disbursement_repository import DisbursementRepository
 from src.repository.loan_repository import LoanRepository
@@ -21,7 +22,6 @@ from src.repository.models.loan import (
     Repayment,
 )
 from src.repository.repayment_repository import RepaymentRepository
-from src.service.emi_calculator import build_schedule
 from src.types.views.loan_views import DisbursementView, RepaymentView
 from tests.factories.applications import NOW, TODAY, make_application, next_id, seed_prerequisites
 from tests.factories.loans import make_loan, make_repayment

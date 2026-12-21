@@ -12,6 +12,7 @@ from sqlalchemy import text
 from sqlalchemy.orm import Session
 
 from src.config.settings import Settings
+from src.domain.policy_validator import validate_policy
 from src.repository.identity_seed import load_identity_seed, seed_identity
 from src.repository.policy_seed import seed_policy_v1
 from src.repository.policy_version_repository import PolicyVersionRepository
@@ -22,7 +23,6 @@ from src.types.enums import PolicySource, PolicyStatus, Role
 from src.types.errors import NotFoundError, ValidationError
 from src.types.identity import Actor
 from src.types.policy_document import PolicyDocument
-from src.types.policy_validation import validate_policy
 from tests.factories.policy import edited_policy, seed_policy_dict
 
 PM = Actor(user_id="u-policy-manager", role=Role.POLICY_MANAGER, display_name="Priya Nair")

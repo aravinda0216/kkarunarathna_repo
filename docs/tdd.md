@@ -20,9 +20,11 @@ group gate (iteration log), with a CI floor of 80 % on both sides (`scripts/ci/q
 - Each AC from [specs/app_spec.md](../specs/app_spec.md) has one acceptance test file,
   `backend/tests/acceptance/test_acNN_<slug>.py`, whose docstring starts with its ID and
   story trace, e.g. `"""AC-04 / SM-04 (E5-S4 AC2): …"""`.
-- Phase 4 of the gap-closure plan adds a registered `@pytest.mark.ac("AC-NN")` marker to every
-  acceptance test and `@AC-NN` tags to the matching Playwright titles, so
-  `pytest -m ac` and `playwright test --grep @AC-04` select them.
+- Every acceptance module sets `pytestmark = pytest.mark.ac("AC-NN")` (registered marker,
+  `--strict-markers`), and the Playwright tests that show an AC in the UI end their title with
+  `@AC-NN`, so `pytest -m ac` and `playwright test --grep @AC-04` select them. Red/green:
+  `3d67105` added `backend/tests/architecture/test_ac_tagging.py` (3 failed), the next commit
+  tagged the tests.
 - Story-level checks are tracked as features F001–F240 in [`features.json`](../features.json);
   each sprint contract (`sprint-contracts/group-*.json`) lists the tests that prove its features.
 
@@ -46,7 +48,8 @@ AUTO_APPROVE, AUTO_REJECT or MANUAL_REVIEW with reason codes from the pinned pol
 
 ### The tests (red)
 
-The decision matrix is pinned by `backend/tests/unit/service/test_rules_engine.py`, added in
+The decision matrix is pinned by `backend/tests/unit/service/test_rules_engine.py` (since
+`9c20397` at `backend/tests/unit/domain/test_eligibility_and_underwriting_rules.py`), added in
 `89f02ab` (2026-12-12, group C, story E5-S3). The score-band boundaries for the seed PERSONAL
 product (approve ≥ 750, reject < 600):
 
@@ -86,7 +89,8 @@ against two deliberately broken copies of `decide()` in a scratch checkout of `f
 
 ### The implementation (green)
 
-`backend/src/service/rules_engine.py`, from `89f02ab` and unchanged since:
+`backend/src/service/rules_engine.py`, from `89f02ab`; since `82a75d5` the same function, body
+unchanged, lives in `backend/src/domain/underwriting_rules.py`:
 
 ```python
 def decide(product: Product, hard_rule_codes: Sequence[str], score: int) -> DecisionResult:
@@ -117,15 +121,18 @@ area happened around it, with the matrix tests green throughout:
   `ApplicationService` into `ApplicationStateService`, adding
   `test_application_state_resume.py`; the follow-up gate passed with 1450 backend tests at 100 %
   line and branch coverage (iteration log).
-- Phase 4 of the gap-closure plan moves `decide()` into `backend/src/domain/underwriting_rules.py`
-  unchanged; these tests are the safety net for that move.
+- `9c20397 test: domain-layer rule modules (red)` moved these tests to `tests/unit/domain/` and
+  pointed them at `src.domain` (collection failed: `No module named 'src.domain'`);
+  `82a75d5 feat: move pure business rules into a src/domain layer (green)` split the engine into
+  `eligibility_rules.py` and `underwriting_rules.py` with `decide()` unchanged, and the same
+  matrix tests passed (full suite 2334 passed, 100 % line and branch coverage).
 
 ### Run it
 
 ```bash
 cd backend
-uv run pytest -q tests/unit/service/test_rules_engine.py tests/acceptance/test_ac04_decision.py
-# 26 passed (2026-12-20)
+uv run pytest -q tests/unit/domain/test_eligibility_and_underwriting_rules.py tests/acceptance/test_ac04_decision.py
+# 26 passed (2026-12-21)
 ```
 
 ## Other recorded red-first evidence

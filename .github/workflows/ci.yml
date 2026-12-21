@@ -28,6 +28,15 @@ jobs:
       - run: uv sync --frozen
       - run: uv run ruff check .
       - run: uv run ruff format --check .
+      - name: import-linter (layers and domain purity)
+        run: uv run lint-imports
+      - name: AC audit scripts - ruff, mypy --strict and tests (scripts/)
+        run: |
+          AUDIT="../scripts/ac_audit_guard.py ../scripts/ac_audit_report.py ../scripts/ac_traceability_audit.py ../scripts/tests"
+          uv run ruff check $AUDIT
+          uv run ruff format --check $AUDIT
+          uv run --with claude-agent-sdk==0.2.200 mypy --strict $AUDIT
+          uv run --with claude-agent-sdk==0.2.200 pytest -q -p no:cacheprovider ../scripts/tests
 
   backend-typecheck:
     name: backend:typecheck
@@ -151,6 +160,45 @@ jobs:
         with: { node-version: 22 }
       # Project hooks (interest-precision-check, policy-immutability-check): allowed + blocked cases.
       - run: node --test .claude/hooks/__tests__/*.test.js
+
+  e2e-visual:
+    # Visual baselines (e2e/tests/visual) are Linux PNGs made by this job: a missing baseline
+    # fails the run and is uploaded in the e2e-visual-snapshots artefact to be committed.
+    name: e2e:visual
+    needs: [backend-test, frontend-test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with: { python-version: "3.12", enable-cache: true, cache-dependency-glob: backend/uv.lock }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: uv sync --frozen
+        working-directory: backend
+      - run: npm ci
+        working-directory: frontend
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: e2e
+      - name: Start a fresh backend with the synthetic demo seed
+        working-directory: backend
+        run: |
+          APP_ENV=dev AUTH_MODE=demo SEED_DEMO_DATA=true \
+            nohup uv run uvicorn src.main:app --host 127.0.0.1 --port 8000 > ../backend.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:8000/health && exit 0; sleep 2; done
+          cat ../backend.log; exit 1
+      - name: Compare against the committed baselines
+        working-directory: e2e
+        env: { CI: "true" }
+        run: npx playwright test --project=visual-360px --project=visual-1280px --workers=1 --retries=0
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-visual-snapshots
+          path: |
+            e2e/tests/visual/visual.spec.ts-snapshots/
+            e2e/test-results/
+            e2e/playwright-report/
+          retention-days: 7
 
   quality-gate:
     name: quality-gate

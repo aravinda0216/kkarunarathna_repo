@@ -1,4 +1,4 @@
-"""E3-S4 acceptance (F069-F073): the catalogue matches the BRD section 11.2 seed table."""
+"""AC-01 / E3-S4 (F069-F073): the catalogue matches the BRD section 11.2 seed table."""
 
 import re
 from collections.abc import Callable
@@ -10,6 +10,8 @@ import pytest
 from fastapi.testclient import TestClient
 
 from tests.factories.policy import seed_policy_dict
+
+pytestmark = pytest.mark.ac("AC-01")
 
 BRD = Path(__file__).resolve().parents[3] / "specs" / "brd" / "brd.md"
 URL = "/api/v1/catalogue"

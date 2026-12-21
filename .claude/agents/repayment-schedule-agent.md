@@ -20,12 +20,12 @@ anywhere on this path is a defect.
 
 | File | What it holds |
 |------|---------------|
-| `backend/src/service/emi_calculator.py` | `emi`, `build_schedule`, `add_months` (pure) |
-| `backend/src/service/loan_figures.py` | `is_settled`, `payment_status`, `is_overdue`, outstanding / overdue / payoff sums |
-| `backend/src/service/repayment_service.py` | `_allocate` (interest-first) and `post` |
-| `backend/src/service/delinquency_service.py` | `dpd`, `bucket_for`, `run_eod` |
+| `backend/src/domain/repayment_rules.py` | `emi`, `build_schedule`, `add_months`, `is_settled`, `payment_status`, `is_overdue`, balances, `allocate` (interest-first) |
+| `backend/src/domain/delinquency_rules.py` | `oldest_overdue_due_date`, `total_overdue`, `days_past_due`, `bucket_for` |
+| `backend/src/service/repayment_service.py` | `post`: validates, allocates, stores, re-buckets, closes |
+| `backend/src/service/delinquency_service.py` | `dpd`, `bucket_for` (delegates), `run_eod` |
 | `backend/tests/acceptance/test_ac07_schedule.py`, `test_ac09_repayment_bucket.py` | acceptance tests |
-| `backend/tests/unit/service/test_emi_calculator.py`, `test_repayment_service.py`, `test_delinquency_service.py` | unit tests |
+| `backend/tests/unit/domain/test_repayment_rules_*.py`, `test_repayment_allocation.py`, `test_delinquency_rules.py`, `test_instalment_status_rules.py`; `backend/tests/unit/service/test_repayment_service.py`, `test_delinquency_service.py` | unit tests |
 
 ## Rules
 
@@ -55,7 +55,7 @@ anywhere on this path is a defect.
 ## Done checklist
 
 - [ ] `uv run pytest -q tests/acceptance/test_ac07_schedule.py tests/acceptance/test_ac09_repayment_bucket.py`
-- [ ] `uv run pytest -q tests/unit/service/test_emi_calculator.py tests/unit/service/test_repayment_service.py tests/unit/service/test_delinquency_service.py`
+- [ ] `uv run pytest -q tests/unit/domain tests/unit/service/test_repayment_service.py tests/unit/service/test_delinquency_service.py`
 - [ ] `uv run pytest -q tests/architecture/test_no_float_money.py tests/architecture/test_calculator_no_float.py`
 - [ ] New boundary (e.g. DPD 30 vs 31) has a test on both sides
 - [ ] `uv run ruff check . && uv run mypy --strict src/`

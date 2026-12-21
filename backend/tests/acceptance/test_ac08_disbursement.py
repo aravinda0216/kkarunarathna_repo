@@ -3,6 +3,7 @@ are recorded (through EP-31, E8-S4 AC1)."""
 
 from decimal import Decimal
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import select
 
@@ -10,6 +11,8 @@ from src.repository import database
 from src.repository.models.application import ApplicationStateHistory
 from src.repository.models.loan import Disbursement, Instalment, Loan
 from tests.factories.operations_api import OPERATOR_ID, business_date, create_loan
+
+pytestmark = pytest.mark.ac("AC-08")
 
 
 def _token(client: TestClient) -> str:

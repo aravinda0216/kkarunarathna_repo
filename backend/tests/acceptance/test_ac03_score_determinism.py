@@ -7,6 +7,8 @@ from sqlalchemy.orm import Session
 from src.service.application_service import ApplicationService
 from tests.factories.intake import APPLICANT, command, seed_intake
 
+pytestmark = pytest.mark.ac("AC-03")
+
 PANS = ["TRLPA0002K", "TRLPA0004K", "TRLPA0019K", "TRLPA0005K"]
 
 

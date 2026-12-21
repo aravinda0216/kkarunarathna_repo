@@ -5,8 +5,8 @@ description: EMI and amortisation schedule procedure for TrueLend (Decimal formu
 
 # Repayment Schedule Builder
 
-Implementation: `backend/src/service/emi_calculator.py`. Reference test:
-`backend/tests/unit/service/test_emi_calculator.py::test_reference_schedule`.
+Implementation: `backend/src/domain/repayment_rules.py`. Reference test:
+`backend/tests/unit/domain/test_repayment_rules_schedule.py::test_reference_schedule`.
 
 ## Procedure
 
@@ -49,7 +49,7 @@ interest 123.445 → **123.45**.
 
 ## After the schedule
 
-- Allocation of repayments is interest-first (`repayment_service._allocate`).
-- Instalment status follows AMD-003 (`loan_figures.payment_status`).
+- Allocation of repayments is interest-first (`repayment_rules.allocate`).
+- Instalment status follows AMD-003 (`repayment_rules.payment_status`).
 - AC-07 (`backend/tests/acceptance/test_ac07_schedule.py`) runs the invariants over min, max
   and mid amounts and tenures of every seeded product.

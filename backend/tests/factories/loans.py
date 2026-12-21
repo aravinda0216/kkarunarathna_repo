@@ -6,10 +6,10 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from src.domain.repayment_rules import build_schedule, emi
 from src.repository.models import loan as loan_models
 from src.repository.models.loan import Loan, Repayment
 from src.repository.schedule_repository import ScheduleRepository
-from src.service.emi_calculator import build_schedule, emi
 from tests.factories.applications import NOW, TODAY, make_application, next_id
 
 

@@ -1,5 +1,6 @@
 """AC-04 / SM-04 (E5-S4 AC2): one SYSTEM decision, state path and policy pin per submission."""
 
+import pytest
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
@@ -9,6 +10,8 @@ from src.service.policy_service import PolicyService
 from src.types.enums import ApplicationState
 from tests.factories.intake import APPLICANT, POLICY_MANAGER, command, seed_intake
 from tests.factories.policy import edited_policy
+
+pytestmark = pytest.mark.ac("AC-04")
 
 
 def test_valid_submission_is_pinned_to_the_active_version_and_walks_the_states(

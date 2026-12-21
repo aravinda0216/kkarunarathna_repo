@@ -8,7 +8,7 @@ from typing import Any
 
 import pytest
 
-from src.types.policy_validation import validate_policy
+from src.domain.policy_validator import validate_policy
 
 FIXTURE = Path(__file__).parents[2] / "fixtures" / "policy_v1.json"
 KEY = "ABCDE1234F"
