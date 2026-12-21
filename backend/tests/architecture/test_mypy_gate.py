@@ -56,6 +56,9 @@ def test_a_step_level_backend_working_directory_passes(tmp_path: Path) -> None:
         "      - run: uv run mypy --strict src tests\n        working-directory: frontend\n",
         # Third review of PR #12: quoted keys and shell: overrides passed the gate.
         '      - run: uv run mypy --strict src tests\n        "continue-on-error": true\n',
+        # Fourth review of PR #12: env (BASH_FUNC_uv%%, BASH_ENV) can turn uv into a no-op.
+        "      - run: uv run mypy --strict src tests\n"
+        '        env: { "BASH_FUNC_uv%%": "() { :; }" }\n',
         "      - 'if': false\n        run: uv run mypy --strict src tests\n",
         "      - { run: uv run mypy --strict src tests, continue-on-error: true }\n",
     ],
@@ -199,3 +202,43 @@ def test_an_unreadable_workflow_names_the_file(tmp_path: Path) -> None:
 )
 def test_a_shell_override_anywhere_in_the_workflow_fails(tmp_path: Path, workflow: str) -> None:
     assert "shell:" in _violations(tmp_path, workflow)
+
+
+def test_env_on_the_mypy_job_fails(tmp_path: Path) -> None:
+    workflow = WORKFLOW_OK.replace("    steps:", '    env: { BASH_ENV: "/tmp/e" }\n    steps:')
+    assert "no job runs exactly" in _violations(tmp_path, workflow)
+
+
+@pytest.mark.parametrize("key", ["BASH_ENV", '"BASH_FUNC_uv%%"', "ENV"])
+def test_a_workflow_level_bash_startup_variable_fails(tmp_path: Path, key: str) -> None:
+    workflow = f"env:\n  {key}: x\n" + WORKFLOW_OK
+    assert "shell" in _violations(tmp_path, workflow)
+
+
+def test_env_on_other_jobs_is_fine(tmp_path: Path) -> None:
+    workflow = WORKFLOW_OK + "  other:\n    steps:\n      - run: make\n        env: { CI: x }\n"
+    assert _violations(tmp_path, workflow) == ""
+
+
+@pytest.mark.parametrize(
+    "line",
+    ["      - run: .venv/bin/mypy ../scripts\n", "      - run: uv run dmypy run -- src\n"],
+)
+def test_mypy_by_path_or_daemon_still_needs_strict(tmp_path: Path, line: str) -> None:
+    assert "mypy is not run with --strict" in _violations(tmp_path, WORKFLOW_OK + line)
+
+
+def test_an_unreadable_workflow_still_reports_pyproject_problems(tmp_path: Path) -> None:
+    (tmp_path / "ci.yml").write_bytes(b"\xff\xfe\x00")
+    (tmp_path / "pyproject.toml").write_text("[tool.mypy]\n", encoding="utf-8")
+    found = "\n".join(gate.check_mypy_strict(tmp_path / "pyproject.toml", tmp_path / "ci.yml"))
+    assert "strict is not true" in found
+    assert f"cannot read {tmp_path / 'ci.yml'}" in found
+
+
+@pytest.mark.parametrize("content", [b"\xff\xfe", b"strict = ["])
+def test_an_unreadable_pyproject_names_the_file(tmp_path: Path, content: bytes) -> None:
+    (tmp_path / "pyproject.toml").write_bytes(content)
+    (tmp_path / "ci.yml").write_text(WORKFLOW_OK, encoding="utf-8")
+    found = gate.check_mypy_strict(tmp_path / "pyproject.toml", tmp_path / "ci.yml")
+    assert found[0].startswith(f"cannot read {tmp_path / 'pyproject.toml'}:")
