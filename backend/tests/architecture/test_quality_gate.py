@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import subprocess
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -79,8 +80,8 @@ def write_coverage(root: Path, *, backend: float, frontend: float) -> None:
     )
 
 
-def run_gate(root: Path, *extra: str) -> tuple[int, str]:
-    args = [
+def gate_args(root: Path) -> list[str]:
+    return [
         "--backend-cov", str(root / "backend/coverage.xml"),
         "--frontend-cov", str(root / "frontend/coverage/coverage-summary.json"),
         "--pyproject", str(root / "backend/pyproject.toml"),
@@ -88,9 +89,11 @@ def run_gate(root: Path, *extra: str) -> tuple[int, str]:
         "--tsconfig-dir", str(root / "frontend"),
         "--backend-src", str(root / "backend/src"),
         "--frontend-src", str(root / "frontend/src"),
-        *extra,
     ]  # fmt: skip
-    violations = gate.run(gate.parse_args(args))
+
+
+def run_gate(root: Path, *extra: str) -> tuple[int, str]:
+    violations = gate.run(gate.parse_args([*gate_args(root), *extra]))
     return (1 if violations else 0), "\n".join(violations)
 
 
@@ -279,3 +282,13 @@ def test_ci_workflow_runs_the_gate_after_both_test_jobs() -> None:
     assert "python scripts/ci/quality_gate.py" in job
     assert "--backend-cov backend/coverage.xml" in job
     assert "--frontend-cov frontend/coverage/coverage-summary.json" in job
+
+
+def test_the_gate_script_exits_0_or_1_when_run_as_ci_runs_it(tree: Path) -> None:
+    command = [sys.executable, str(GATE), *gate_args(tree)]
+    passing = subprocess.run(command, cwd=REPO, capture_output=True, text=True, check=False)
+    assert passing.returncode == 0, passing.stdout + passing.stderr
+    (tree / "backend/pyproject.toml").write_text("[tool.mypy]\n", encoding="utf-8")
+    failing = subprocess.run(command, cwd=REPO, capture_output=True, text=True, check=False)
+    assert failing.returncode == 1
+    assert "strict is not true" in failing.stdout + failing.stderr
