@@ -1,5 +1,6 @@
 """Unit tests for scripts/ac_audit_guard.py: the allowlist sandbox, including every bypass
-found in review (wildcard before `..`, glob-shaped secret names, symlinks, missing paths)."""
+found in review (wildcard before `..`, glob-shaped secret names, symlinks, missing paths,
+ignored files named directly, uncommitted edits, NUL bytes)."""
 
 import subprocess
 from pathlib import Path
@@ -7,29 +8,34 @@ from pathlib import Path
 import pytest
 from ac_audit_guard import Sandbox, SandboxError, pattern_refusal
 
+GIT_ID = ("-c", "user.name=audit-test", "-c", "user.email=audit-test@example.invalid")
 
-def _git(repo: Path, *args: str) -> None:
-    subprocess.run(["git", "-C", str(repo), *args], check=True, capture_output=True)
+
+def git(repo: Path, *args: str) -> None:
+    subprocess.run(["git", "-C", str(repo), *GIT_ID, *args], check=True, capture_output=True)
 
 
 @pytest.fixture
 def repo(tmp_path: Path) -> Path:
-    """A tiny git repo: tracked tests and specs, an untracked .env, a key, a symlink to it."""
+    """A committed git repo: tracked tests and specs, an ignored .env and key at the top
+    level, a pyc in a search root (allowed build noise) and an ignored symlink to .env."""
     root = tmp_path / "repo"
-    (root / "backend" / "tests").mkdir(parents=True)
-    (root / "backend" / "src").mkdir(parents=True)
-    (root / "e2e" / "tests").mkdir(parents=True)
-    (root / "specs").mkdir()
-    (root / "backend" / "tests" / "test_a.py").write_text("x = 1\n")
-    (root / "specs" / "app_spec.md").write_text("| AC-01 | text |\n")
+    for folder in ("backend/tests/unit", "backend/src", "e2e/tests", "specs", "links"):
+        (root / folder).mkdir(parents=True)
+    (root / "backend/tests/unit/test_a.py").write_text("x = 1\n")
+    (root / "backend/src/mod.py").write_text("y = 2\n")
+    (root / "e2e/tests/a.spec.ts").write_text("// e2e\n")
+    (root / "specs/app_spec.md").write_text("| AC-01 | text |\n")
     (root / "README.md").write_text("readme\n")
-    (root / ".gitignore").write_text(".env\nserver.key\nlinks/\n")
+    (root / ".gitignore").write_text(".env\nserver.key\nlinks/\n__pycache__/\n")
     (root / ".env").write_text("TOKEN=synthetic\n")
     (root / "server.key").write_text("synthetic\n")
-    (root / "links").mkdir()
-    (root / "links" / "env").symlink_to(root / ".env")
-    _git(root, "init", "-q")
-    _git(root, "add", ".")
+    (root / "links/env").symlink_to(root / ".env")
+    (root / "backend/src/__pycache__").mkdir()
+    (root / "backend/src/__pycache__/mod.cpython-312.pyc").write_bytes(b"\0")
+    git(root, "init", "-q")
+    git(root, "add", ".")
+    git(root, "commit", "-q", "-m", "fixture")
     return root
 
 
@@ -39,7 +45,7 @@ def sandbox(repo: Path) -> Sandbox:
 
 
 def test_tracked_files_can_be_read(sandbox: Sandbox, repo: Path) -> None:
-    assert sandbox.refusal("Read", {"file_path": "backend/tests/test_a.py"}) is None
+    assert sandbox.refusal("Read", {"file_path": "backend/tests/unit/test_a.py"}) is None
     assert sandbox.refusal("Read", {"file_path": str(repo / "README.md")}) is None
 
 
@@ -54,6 +60,7 @@ def test_tracked_files_can_be_read(sandbox: Sandbox, repo: Path) -> None:
         "/etc/hosts",
         "~/.ssh/id_ed25519",
         "backend/tests",  # a directory is not a tracked file
+        "README.md\x00x",  # NUL byte: refused, never raises
         "",
     ],
 )
@@ -69,16 +76,17 @@ def test_read_without_file_path_is_refused(sandbox: Sandbox) -> None:
     ("tool", "tool_input"),
     [
         ("Grep", {"pattern": "AC-04", "path": "backend/tests"}),
+        ("Grep", {"pattern": "AC-04", "path": "backend/tests/unit/test_a.py"}),
         ("Grep", {"pattern": "AC-04", "path": "specs", "glob": "*.md"}),
         ("Glob", {"path": "e2e/tests", "pattern": "**/*.spec.ts"}),
-        ("Glob", {"path": "backend/tests", "pattern": "test_ac*.py"}),
+        ("Glob", {"path": "backend/tests", "pattern": "**/test_*.py"}),
         (
             "Grep",
             {"pattern": "/etc/passwd|AC-04", "path": "backend/src"},
         ),  # regex, not a path
     ],
 )
-def test_searches_inside_the_allowed_roots_run(
+def test_searches_of_tracked_paths_in_the_roots_run(
     sandbox: Sandbox, tool: str, tool_input: dict[str, str]
 ) -> None:
     assert sandbox.refusal(tool, tool_input) is None
@@ -91,6 +99,13 @@ def test_searches_inside_the_allowed_roots_run(
         ("Grep", {"pattern": "x", "path": "."}),
         ("Grep", {"pattern": "x", "path": "/etc"}),
         ("Grep", {"pattern": "x", "path": "{a}/../../../../etc"}),
+        ("Grep", {"pattern": ".", "path": "backend/src/__pycache__"}),  # ignored folder
+        (
+            "Grep",
+            {"pattern": ".", "path": "backend/src/__pycache__/mod.cpython-312.pyc"},
+        ),
+        ("Grep", {"pattern": ".", "path": "specs/.env"}),  # named ignored file
+        ("Grep", {"pattern": ".", "path": "backend/src\x00"}),
         ("Grep", {"pattern": "x", "path": "backend/tests", "glob": "../../**"}),
         ("Grep", {"pattern": "x", "path": "backend/tests", "glob": ".e[n]v*"}),
         ("Grep", {"pattern": "x", "path": "backend/tests", "glob": "{.env,a}"}),
@@ -110,17 +125,36 @@ def test_unsafe_tool_calls_are_refused(
     assert sandbox.refusal(tool, tool_input) is not None
 
 
-def test_sandbox_refuses_to_start_with_a_symlink_in_a_search_root(repo: Path) -> None:
-    (repo / "backend" / "tests" / "etc").symlink_to("/etc")
+def test_tracked_symlinks_are_not_readable(repo: Path) -> None:
+    (repo / "README.link").symlink_to(repo / "server.key")
+    git(repo, "add", "-f", "README.link")
+    git(repo, "commit", "-q", "-m", "tracked symlink")
+    sandbox = Sandbox.load(repo)
+    assert sandbox.refusal("Read", {"file_path": "README.link"}) is not None
+    assert sandbox.refusal("Read", {"file_path": "server.key"}) is not None
+
+
+def test_refuses_to_start_with_uncommitted_changes(repo: Path) -> None:
+    (repo / "README.md").write_text("TOKEN=pasted by accident\n")
+    with pytest.raises(SandboxError, match="uncommitted"):
+        Sandbox.load(repo)
+
+
+def test_refuses_to_start_with_a_symlink_in_a_search_root(repo: Path) -> None:
+    (repo / "backend/tests/etc").symlink_to("/etc")
     with pytest.raises(SandboxError, match="symlink"):
         Sandbox.load(repo)
 
 
-def test_sandbox_refuses_to_start_with_an_untracked_file_in_a_search_root(
-    repo: Path,
-) -> None:
-    (repo / "specs" / "notes.md").write_text("stray\n")
+def test_refuses_to_start_with_an_untracked_file_in_a_search_root(repo: Path) -> None:
+    (repo / "specs/notes.md").write_text("stray\n")
     with pytest.raises(SandboxError, match="untracked"):
+        Sandbox.load(repo)
+
+
+def test_refuses_to_start_with_an_ignored_secret_in_a_search_root(repo: Path) -> None:
+    (repo / "specs/.env").write_text("TOKEN=synthetic\n")
+    with pytest.raises(SandboxError, match="ignored file"):
         Sandbox.load(repo)
 
 

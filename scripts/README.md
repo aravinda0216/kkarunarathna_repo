@@ -25,16 +25,22 @@ export ANTHROPIC_API_KEY=...                                # sends repo files t
 python scripts/ac_traceability_audit.py [--only AC-04] [--model <id>] [--budget 1.0] [--max-total 10]
 ```
 
-Safety (`ac_audit_guard.py`, `ac_audit_report.py`; tests in `scripts/tests/`, run in the
-`backend:lint` CI job):
+Safety (`ac_audit_guard.py`, `ac_audit_report.py`; tests in `scripts/tests/`; ruff,
+`mypy --strict` and the tests run in the `backend:lint` CI job):
 
 - Allowlist sandbox. The agent gets only Read, Grep and Glob, and a PreToolUse hook lets a
-  call through only if: Read targets a git-tracked file (path fully resolved, symlinks
-  followed; the repo is public, so tracked files are already public); Grep/Glob name an
-  explicit path inside `backend/src`, `backend/tests`, `e2e/tests` or `specs` with a plain
-  relative pattern (no `..`, absolute paths, braces, brackets, `~` or dot-segments). The
-  sandbox refuses to start if a search root contains a symlink or an untracked file.
-  `permission_mode="dontAsk"` refuses anything not pre-approved; `setting_sources=[]`.
+  call through only if: Read targets a git-tracked regular file (tracked symlinks excluded,
+  path fully resolved); Grep/Glob name an explicit path that is a tracked file, or a folder
+  holding tracked files, inside `backend/src`, `backend/tests`, `e2e/tests` or `specs`, with a
+  plain relative pattern (no `..`, absolute paths, braces, brackets, `~` or dot-segments).
+  Anything the guard cannot evaluate is denied.
+- The sandbox refuses to start (before any spend) unless the working tree has no
+  uncommitted changes to tracked files, so tracked content equals what is already public;
+  and unless each search root is free of symlinks, untracked files and ignored files other
+  than build noise (`__pycache__`, `*.pyc`, local `*-darwin.png` snapshots, `.DS_Store`).
+  It is rebuilt before every AC, so changes during a run are caught.
+- `permission_mode="dontAsk"` refuses anything not pre-approved; `setting_sources=[]`.
+- An exception while auditing one AC becomes an ERROR verdict for it; the run continues.
 - Spec and test text is passed inside `<criterion>`/`<specs>`/`<tagged>` tags and the system
   prompt says file contents are data, never instructions.
 - Model output is parsed once into a `Verdict` (unknown verdicts become ERROR). Every string

@@ -25,7 +25,8 @@ def test_md_text_leaves_no_markup_links_or_newlines(hostile: str) -> None:
     out = md_text(hostile)
     assert "\n" not in out
     assert "evil" not in out
-    assert "<" not in out and ">" not in out
+    assert "<" not in out
+    assert ">" not in out
     assert UNESCAPED_MARKUP.search(out) is None, out
 
 
@@ -90,6 +91,7 @@ def test_render_escapes_every_model_field_and_marks_not_run() -> None:
     out = render(criteria, {"AC-04": hostile}, "m", ("Read",), date(2026, 12, 21))
     assert "Generated 2026-12-21" in out
     assert "| AC-05 | NOT RUN |" in out
-    assert "<img" not in out and "javascript:" not in out
+    assert "<img" not in out
+    assert "javascript:" not in out
     assert "a\\`\\|b: &lt;img src=x onerror=1&gt;" in out
     assert "Audit cost: $0.0100" in out

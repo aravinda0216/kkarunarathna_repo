@@ -13,11 +13,13 @@ import unicodedata
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from datetime import date
-from typing import Protocol
+from typing import Literal, Protocol, get_args
 
-MODEL_VERDICTS = ("COVERED", "PARTIAL", "MISSING")
-ERROR = "ERROR"
-NOT_RUN = "NOT RUN"
+ModelVerdict = Literal["COVERED", "PARTIAL", "MISSING"]
+VerdictName = Literal["COVERED", "PARTIAL", "MISSING", "ERROR"]
+MODEL_VERDICTS: tuple[ModelVerdict, ...] = get_args(ModelVerdict)
+ERROR: VerdictName = "ERROR"
+NOT_RUN = "NOT RUN"  # shown for an AC the run did not reach; never a Verdict value
 _LINK = re.compile(
     r"(?:https?|ftp|file|data|javascript|mailto|xmpp|vbscript):\S*"
     r"|www\.\S+"
@@ -51,9 +53,19 @@ class CitedTest:
     verifies: str
 
 
+def _narrow(value: object) -> VerdictName:
+    for name in MODEL_VERDICTS:
+        if value == name:
+            return name
+    return ERROR
+
+
 @dataclass(frozen=True)
 class Verdict:
-    verdict: str
+    """One AC's audit result. cost_usd is the SDK's float USD figure (reporting only, never
+    used in lending arithmetic, so the project's Decimal-money rule does not apply)."""
+
+    verdict: VerdictName
     tests: tuple[CitedTest, ...]
     gaps: str
     cost_usd: float | None = None
@@ -69,9 +81,30 @@ class Verdict:
             for item in (raw_tests if isinstance(raw_tests, Sequence) else ())
             if isinstance(item, Mapping)
         )
-        raw_verdict = output.get("verdict")
-        verdict = raw_verdict if raw_verdict in MODEL_VERDICTS else ERROR
-        return cls(str(verdict), tests, str(output.get("gaps", "")), cost_usd)
+        return cls(_narrow(output.get("verdict")), tests, str(output.get("gaps", "")), cost_usd)
+
+    @staticmethod
+    def json_schema() -> dict[str, object]:
+        """The structured-output schema `from_output` parses."""
+        test = {
+            "type": "object",
+            "properties": {
+                "location": {"type": "string", "description": "path::test name"},
+                "verifies": {"type": "string", "description": "what it asserts, one line"},
+            },
+            "required": ["location", "verifies"],
+            "additionalProperties": False,
+        }
+        return {
+            "type": "object",
+            "properties": {
+                "verdict": {"type": "string", "enum": list(MODEL_VERDICTS)},
+                "tests": {"type": "array", "items": test},
+                "gaps": {"type": "string", "description": "parts of the criterion no test checks"},
+            },
+            "required": ["verdict", "tests", "gaps"],
+            "additionalProperties": False,
+        }
 
     @classmethod
     def failed(cls, detail: object, cost_usd: float | None = None) -> Verdict:
@@ -82,9 +115,9 @@ class CriterionView(Protocol):
     @property
     def text(self) -> str: ...
     @property
-    def specs(self) -> list[str]: ...
+    def specs(self) -> Sequence[str]: ...
     @property
-    def tagged(self) -> list[str]: ...
+    def tagged(self) -> Sequence[str]: ...
 
 
 def _summary_row(ac: str, criterion: CriterionView, verdict: Verdict | None) -> str:

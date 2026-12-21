@@ -30,8 +30,13 @@ jobs:
       - run: uv run ruff format --check .
       - name: import-linter (layers and domain purity)
         run: uv run lint-imports
-      - name: AC audit sandbox and report tests (scripts/tests)
-        run: uv run pytest -q -p no:cacheprovider ../scripts/tests
+      - name: AC audit scripts - ruff, mypy --strict and tests (scripts/)
+        run: |
+          AUDIT="../scripts/ac_audit_guard.py ../scripts/ac_audit_report.py ../scripts/ac_traceability_audit.py ../scripts/tests"
+          uv run ruff check $AUDIT
+          uv run ruff format --check $AUDIT
+          uv run --with claude-agent-sdk==0.2.200 mypy --strict $AUDIT
+          uv run pytest -q -p no:cacheprovider ../scripts/tests
 
   backend-typecheck:
     name: backend:typecheck
