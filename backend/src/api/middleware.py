@@ -119,6 +119,13 @@ class SerialisedRequestsMiddleware:
     wait happens on the event loop, never in a threadpool thread, so queued requests cannot
     exhaust the thread limiter and starve the request that holds the lock. One lock per event
     loop, because an asyncio.Lock must not be shared across loops (each TestClient has one).
+
+    The lock is also held while the request body is read (a slow client can stall other
+    requests). Reading the body first would mean buffering it ahead of the per-route size
+    limits (which run inside the app) and replaying it through a synthetic `receive`, with
+    its own disconnect and memory edge cases. That is not worth the risk for a local,
+    single-process, in-memory demo; request bodies are small and the upload route is capped
+    at 10 MiB by `max_body_size`. Revisit when the database no longer needs serialisation.
     """
 
     def __init__(self, app: ASGIApp) -> None:

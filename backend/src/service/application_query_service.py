@@ -207,7 +207,8 @@ class ApplicationQueryService:
             decided_by_role=None
             if decision.decided_by_role is None
             else Role(decision.decided_by_role),
-            comment=decision.comment,
+            # Staff notes (approve/reject/override comments) are internal, like OverrideView.
+            comment=decision.comment if staff else None,
             decided_at=decision.decided_at,
             business_date=decision.business_date,
         )
@@ -223,10 +224,8 @@ class ApplicationQueryService:
         )
 
     def _loan_id(self, application_id: str) -> str | None:
-        return next(
-            (loan.id for loan in self._loans.list() if loan.application_id == application_id),
-            None,
-        )
+        loan = self._loans.get_by_application_id(application_id)
+        return None if loan is None else loan.id
 
     def _override(self, application_id: str, staff: bool) -> OverrideView | None:
         override = self._overrides.get_for_application(application_id) if staff else None

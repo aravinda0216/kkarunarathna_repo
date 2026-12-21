@@ -57,6 +57,16 @@ def test_non_positive_values_rejected(seed: dict[str, Any], field: str) -> None:
         Product.model_validate(product)
 
 
+def test_negative_income_and_rate_above_column_range_rejected(seed: dict[str, Any]) -> None:
+    product = seed["products"][0]
+    Product.model_validate({**product, "min_monthly_income": "0.00"})
+    Product.model_validate({**product, "annual_rate": "99.99"})
+    with pytest.raises(ValidationError, match="min_monthly_income"):
+        Product.model_validate({**product, "min_monthly_income": "-0.01"})
+    with pytest.raises(ValidationError, match="annual_rate"):
+        Product.model_validate({**product, "annual_rate": "100.00"})
+
+
 def test_float_money_rejected(seed: dict[str, Any]) -> None:
     product = seed["products"][0]
     product["annual_rate"] = 13.5

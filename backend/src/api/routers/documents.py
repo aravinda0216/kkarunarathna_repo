@@ -43,7 +43,12 @@ def _require_document_of(session: Session, application_id: str, document_id: str
         raise NotFoundError("Document not found")
 
 
-@router.post("/upload")
+# The multipart envelope adds a little to the 10 MiB file limit; anything larger than this is
+# rejected from its Content-Length (or while streaming) before the form is parsed.
+_UPLOAD_BODY_LIMIT = MAX_UPLOAD_BYTES + 64 * 1024
+
+
+@router.post("/upload", max_body_size=_UPLOAD_BODY_LIMIT)
 def upload_document(
     application_id: str,
     document_id: str,

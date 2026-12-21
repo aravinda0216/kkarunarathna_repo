@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, input, output } from '@angular/core';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -60,6 +60,14 @@ export class RepaymentFormComponent {
       (control) => moneyWithinRange(null, this.maxAmount())(control),
     ],
   });
+
+  constructor() {
+    // The max validator reads a signal the form cannot see: re-validate when the payoff changes.
+    effect(() => {
+      this.maxAmount();
+      this.amount.updateValueAndValidity();
+    });
+  }
 
   protected onSubmit(event: Event): void {
     event.preventDefault();

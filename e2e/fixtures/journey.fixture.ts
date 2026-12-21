@@ -22,8 +22,24 @@ export interface CatalogueProduct {
   min_tenure_months: number;
 }
 
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/**
+ * The journeys sign in as seeded users and mutate global state (policy version, business date), so
+ * they refuse to run against a non-local E2E_BASE_URL unless E2E_ALLOW_REMOTE=1 is set explicitly.
+ */
+export function assertSafeBaseUrl(baseURL: string | undefined, allowRemote = process.env['E2E_ALLOW_REMOTE']): void {
+  if (!baseURL || allowRemote === '1') return;
+  if (!LOCAL_HOSTS.has(new URL(baseURL).hostname)) {
+    throw new Error(
+      `Refusing to run journeys against non-local ${baseURL}: they change global state. Set E2E_ALLOW_REMOTE=1 to override.`,
+    );
+  }
+}
+
 /** Opens a fresh browser context at the role's target viewport and signs in through /sign-in. */
 export async function openAs(browser: Browser, baseURL: string | undefined, key: IdentityKey): Promise<Session> {
+  assertSafeBaseUrl(baseURL);
   const viewport = SEEDED_IDENTITIES[key].role === 'APPLICANT' ? APPLICANT_VIEWPORT : STAFF_VIEWPORT;
   const context = await browser.newContext({ baseURL, viewport });
   const page = await context.newPage();

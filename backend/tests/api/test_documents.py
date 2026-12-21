@@ -162,6 +162,18 @@ def test_ac1_file_over_10_mib_is_422(client: TestClient, sign_in_as: SignIn) -> 
     assert application_state(app.id) == app.state
 
 
+def test_upload_body_far_over_the_limit_is_rejected_before_parsing(
+    client: TestClient, sign_in_as: SignIn
+) -> None:
+    app = submit()
+    huge = pdf_file(content=b"%PDF-1.4\n" + b"0" * (MAX_UPLOAD_BYTES + 1024 * 1024))
+    response = client.post(
+        _upload_path(app.id, app.documents[0].id), headers=sign_in_as(OWNER), files=huge
+    )
+    assert response.status_code == 413
+    assert application_state(app.id) == app.state
+
+
 def test_ac1_missing_file_part_is_422(client: TestClient, sign_in_as: SignIn) -> None:
     app = submit()
     response = client.post(
