@@ -10,17 +10,22 @@ import pytest
 
 REPO = Path(__file__).resolve().parents[3]
 GATE = REPO / "scripts" / "ci" / "quality_gate.py"
-WORKFLOW_OK = "steps:\n  - run: uv run mypy --strict src tests\n"
+WORKFLOW_OK = (
+    "jobs:\n  typecheck:\n    defaults: { run: { working-directory: backend } }\n"
+    "    steps:\n      - run: uv run mypy --strict src tests\n"
+)
 
 
 def load_gate() -> ModuleType:
-    if str(GATE.parent) not in sys.path:  # the gate imports its sibling workflow_mypy module
-        sys.path.insert(0, str(GATE.parent))
     spec = importlib.util.spec_from_file_location("quality_gate", GATE)
     assert spec is not None
     assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    sys.path.insert(0, str(GATE.parent))  # the gate imports its sibling mypy_gate module
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.path.remove(str(GATE.parent))
     return module
 
 
@@ -135,7 +140,7 @@ def test_mypy_without_strict_in_workflow_fails(tree: Path) -> None:
 
 def test_workflow_without_any_mypy_call_fails(tree: Path) -> None:
     (tree / ".github/workflows/ci.yml").write_text("steps: []\n", encoding="utf-8")
-    assert "no mypy invocation type-checks both src and tests" in run_gate(tree)[1]
+    assert "no job runs exactly" in run_gate(tree)[1]
 
 
 def test_pyproject_without_mypy_strict_fails(tree: Path) -> None:
