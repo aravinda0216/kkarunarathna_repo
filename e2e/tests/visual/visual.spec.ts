@@ -23,8 +23,14 @@ function dynamic(page: Page): Locator[] {
 
 async function ready(page: Page, heading: string | RegExp): Promise<void> {
   await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+  await settle(page);
+}
+
+/** Network quiet, animations off and the pointer parked in a corner (no hover styles). */
+async function settle(page: Page): Promise<void> {
   await page.waitForLoadState('networkidle');
   await settleAnimations(page);
+  await page.mouse.move(0, 0);
 }
 
 test.describe('visual baselines', () => {
@@ -51,8 +57,7 @@ test.describe('visual baselines', () => {
   test('repayment screen', async ({ page }) => {
     await signInAs(page, 'applicant');
     await page.goto('/repay');
-    await page.waitForLoadState('networkidle');
-    await settleAnimations(page);
+    await settle(page);
     await expect(page).toHaveScreenshot('repayment.png', { ...SHOT, mask: dynamic(page) });
   });
 });
