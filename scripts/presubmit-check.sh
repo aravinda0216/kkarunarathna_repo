@@ -93,7 +93,10 @@ cov=$(grepf 'jacoco|pytest-cov|"coverage"|coverage\b|@vitest/coverage|\bc8\b|\bn
 echo "== 7.5 CI/CD (6 marks) =="
 ci=$(FILES | grep -E '^\.gitlab-ci\.yml$|^\.github/workflows/.+\.ya?ml$')
 [ -n "$ci" ] && ok "CI pipeline file ($(echo $ci))" || no "CI pipeline file"
-[ -n "$(grepf 'claude' $ci)" ] && ok "Claude Code wired into CI" || no "Claude Code wired into CI"
+# The action itself, not any mention of "claude" (e.g. the claude-agent-sdk pin in a step).
+[ -n "$(grepf 'uses:[[:space:]]*anthropics/claude-code-action@' $ci)" ] \
+  && ok "Claude Code wired into CI (anthropics/claude-code-action)" \
+  || no "Claude Code wired into CI (anthropics/claude-code-action)"
 if git rev-parse --verify -q "$BR" >/dev/null; then
   need "--no-ff merges on $BR" "$(git log "$BR" --first-parent --merges --oneline | grep -c .)" 3
   d=$(git log "$BR" --first-parent --no-merges --oneline | grep -c .)
