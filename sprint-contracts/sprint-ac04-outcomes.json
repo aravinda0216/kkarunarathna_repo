@@ -1,0 +1,70 @@
+{
+ "group": "ac04-outcomes",
+ "stories": [
+  "E5-S4"
+ ],
+ "features": [
+  "F111"
+ ],
+ "status": "proposed",
+ "proposed_by": "generator",
+ "proposed_at": "2026-12-21",
+ "notes": [
+  "Closes the AC-04 PARTIAL gap in specs/reviews/ac-traceability.md: only AUTO_APPROVE was asserted end to end. This sprint adds end-to-end AC-04 tests for MANUAL_REVIEW and AUTO_REJECT through ApplicationService.submit and through the HTTP API.",
+  "Tests only: they pin existing behaviour, so there is no red phase. If a test exposes wrong production behaviour, the generator stops and reports it instead of changing production code.",
+  "Inputs are synthetic. The expected outcome is derived from data: the PAN's bureau flags (BureauStub, SHA-256 of the PAN), the score tables (src/config/scoring_bands.py) and the pinned product's auto_reject_score / auto_approve_score and hard-rule ranges (backend/seed/policy-v1.json). The reason-code mapping follows BR-06/BR-07 (specs/underwriting_spec.md): MANUAL_REVIEW -> R-SCR-02; score below the reject cut-off -> R-SCR-01; each failed hard rule -> R-AGE-01 / R-AMT-01 / R-TEN-01, in that order, followed by R-SCR-01 when the score is also below the cut-off.",
+  "Service-level cases (business date 2026-12-12, declared income 120000.00, product PERSONAL): MANUAL_REVIEW = TRLPA0004K (recent_delinquency only), age 40 -> score 690, in [600, 750). Score AUTO_REJECT = TRLPA0019K (prior_default + recent_delinquency) -> 490 < 600. Hard-rule AUTO_REJECT = TRLPA0002K (no flags, score 810 >= 750) with tenure max_tenure_months + 1 -> R-TEN-01 only. Combined AUTO_REJECT = TRLPA0019K, age min_age - 1, amount max_amount + 0.01 -> score 410 and R-AGE-01, R-AMT-01, R-SCR-01.",
+  "Pinning case: publish v2 = seed policy with PERSONAL auto_approve_score raised to 820; a no-flag applicant scoring 810 (AUTO_APPROVE under v1) lands in MANUAL_REVIEW with R-SCR-02 and the decision carries policy_version 2."
+ ],
+ "criteria": [
+  {
+   "id": "C-AC04-01",
+   "description": "MANUAL_REVIEW via ApplicationService.submit: state path SUBMITTED -> SCORED -> MANUAL_REVIEW; exactly one row in decisions, decided_by SYSTEM, decided_by_role null, outcome MANUAL_REVIEW, reason_codes == ['R-SCR-02']; the stored credit score lies in [auto_reject_score, auto_approve_score) of the pinned product; detail.latest_outcome and detail.decision agree.",
+   "test": "backend/tests/acceptance/test_ac04_decision.py::test_non_approve_outcomes_end_to_end_with_pinned_reason_codes[manual_review_score_band]"
+  },
+  {
+   "id": "C-AC04-02",
+   "description": "AUTO_REJECT via ApplicationService.submit, for (i) score below the cut-off only -> ['R-SCR-01'], (ii) one hard-rule failure with a score at or above the approve cut-off -> ['R-TEN-01'], (iii) two hard-rule failures and a score below the cut-off -> ['R-AGE-01', 'R-AMT-01', 'R-SCR-01']; each ends in AUTO_REJECTED with exactly one SYSTEM decision, outcome AUTO_REJECT.",
+   "test": "backend/tests/acceptance/test_ac04_decision.py::test_non_approve_outcomes_end_to_end_with_pinned_reason_codes[auto_reject_*]"
+  },
+  {
+   "id": "C-AC04-03",
+   "description": "Every reason code on those decisions is in the reason_codes list of the application's pinned policy version (read back through PolicyService.get_version).",
+   "test": "backend/tests/acceptance/test_ac04_decision.py (all non-approve cases and the API test)"
+  },
+  {
+   "id": "C-AC04-04",
+   "description": "Each decision's policy_version equals the application's pinned policy_version and the active version at submission; after publishing v2 with a higher auto_approve_score, a submission is pinned to 2 and decided by v2's thresholds (MANUAL_REVIEW, ['R-SCR-02']).",
+   "test": "backend/tests/acceptance/test_ac04_decision.py::test_band_thresholds_come_from_the_pinned_version"
+  },
+  {
+   "id": "C-AC04-05",
+   "description": "HTTP API: POST /api/v1/applications returns 201 and GET /api/v1/applications/{id} (as the applicant and as an underwriter) shows state MANUAL_REVIEW / AUTO_REJECTED, latest_outcome, one decision with decided_by SYSTEM, the expected reason codes, customer_messages equal to the pinned policy's customer_message for those codes, and decision.policy_version equal to the active policy version from GET /api/v1/policies/active.",
+   "test": "backend/tests/acceptance/test_ac04_decision.py::test_api_shows_non_approve_outcomes_with_pinned_reason_codes"
+  }
+ ],
+ "test_checks": [
+  {
+   "id": "T-AC04-01",
+   "command": "cd backend && uv run pytest -q tests/acceptance/test_ac04_decision.py",
+   "expect": "all pass"
+  },
+  {
+   "id": "T-AC04-02",
+   "command": "cd backend && uv run pytest -q",
+   "expect": "all pass, coverage gate met (regression; no production change)"
+  },
+  {
+   "id": "T-AC04-03",
+   "command": "cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy --strict src tests && uv run lint-imports",
+   "expect": "no errors"
+  },
+  {
+   "id": "T-AC04-04",
+   "command": "git diff --stat main -- backend/src",
+   "expect": "empty (tests only)"
+  }
+ ],
+ "playwright_checks": [],
+ "design_checks": []
+}
