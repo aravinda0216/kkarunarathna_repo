@@ -374,5 +374,28 @@
       "regression E4-S4": "PASS"
     },
     "head": "5adea49"
+  },
+  {
+    "group": "J",
+    "iteration": 1,
+    "timestamp": "2026-12-20T00:00:00Z",
+    "stories": [
+      "E11-S4"
+    ],
+    "verdict": "PASS",
+    "design_status": "n/a (UI-only e2e group)",
+    "checks": {
+      "T-J01": "PASS",
+      "T-J02": "PASS",
+      "P-J01 run1": "PASS",
+      "P-J01 run2": "PASS",
+      "P-J02": "PASS",
+      "regression A": "PASS",
+      "regression F": "PASS",
+      "regression G": "PASS",
+      "regression H": "PASS (serial; flaky at default workers, pre-existing shared-state)",
+      "regression I": "PASS"
+    },
+    "head": "4b9687f"
   }
 ]

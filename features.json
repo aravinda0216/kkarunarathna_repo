@@ -3567,8 +3567,8 @@
       "Run the Playwright policy-change journey from the 'Sign in as...' screen",
       "Assert the inline violation message for 28000 and a decision showing policy version 2 for 80000"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-21T00:27:35Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3582,8 +3582,8 @@
       "Run the Playwright lifecycle journey",
       "Assert APPROVED after approval, ACTIVE after disbursement, and the repayment allocation and 'CURRENT' bucket on /repay"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-21T00:27:35Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3597,8 +3597,8 @@
       "Run the Playwright override journey",
       "Assert the DECISION_OVERRIDDEN audit row and that the application is listed on /workbench as OVERRIDDEN"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-21T00:27:35Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3612,8 +3612,8 @@
       "Run the Playwright delinquency journey",
       "Assert the NPA count on the admin portfolio increased by 1"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-21T00:27:35Z",
     "failure_reason": null,
     "failure_layer": null
   },
@@ -3627,8 +3627,8 @@
       "Run axe-core on each visited screen at its target viewport during the journeys",
       "Assert zero serious or critical violations overall"
     ],
-    "passes": false,
-    "last_evaluated": null,
+    "passes": true,
+    "last_evaluated": "2026-12-21T00:27:35Z",
     "failure_reason": null,
     "failure_layer": null
   },
