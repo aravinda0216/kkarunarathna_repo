@@ -135,7 +135,7 @@ REVIEW item. `/presubmit` in Claude Code explains how to fix each one.
 | `e2e/` | Playwright story specs, journeys and fixtures |
 | `specs/` | BRD, root and feature specs, stories, design, amendments, reviews |
 | `sprint-contracts/` | per-group sprint contracts |
-| `docs/` | architecture, TDD, post-mortems, fix loops, knowledge deposits, business case |
+| `docs/` | architecture, TDD, post-mortems, fix loops, knowledge deposits, business case, capstone report |
 | `.claude/` | agents, skills, commands, hooks, settings and state for Claude Code |
 | `scripts/` | presubmit check and CI helpers |
 

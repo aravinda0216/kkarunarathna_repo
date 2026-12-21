@@ -128,6 +128,7 @@ Table of contents for agents and humans. Rules live in the linked files, not her
 - [docs/fix-loops/FL-001-group-g-reevaluation.md](docs/fix-loops/FL-001-group-g-reevaluation.md): group G re-evaluation fix loop
 - [docs/knowledge-deposits.md](docs/knowledge-deposits.md): recurring mistakes and where each was encoded
 - [docs/business-case.md](docs/business-case.md): business case
+- [docs/capstone-report.html](docs/capstone-report.html): final report of the capstone gap-closure plan (PRs #1-#13)
 
 ## State and scripts
 
