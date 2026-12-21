@@ -194,7 +194,7 @@ Baseline presubmit (branch fix/loan-list-hardening): 26 pass, 24 fail, 1 review.
       knowledge-deposits, README. Evidence: failures.md #3/#4, eval-failures-005/008/012, iteration
       log, git hashes (all verified to exist). AC-04 red/green is not separable in history (group
       commit 89f02ab); tdd.md says so and records a mutation red-check run 2026-12-20.
-- [~] Phase 4: domain layer and gates (feat/domain-layer-and-gates)
+- [x] Phase 4: domain layer and gates (feat/domain-layer-and-gates, PR #7)
       [x] src/domain (5 rule modules): red 9c20397, green 82a75d5, docs/hooks refactor 1ba6ac5.
           2334 backend tests, 100% line+branch. Old modules removed (rules_engine, emi_calculator,
           loan_figures; validate_policy moved out of types).
@@ -206,10 +206,11 @@ Baseline presubmit (branch fix/loan-list-hardening): 26 pass, 24 fail, 1 review.
       [x] visual snapshots: spec + e2e:visual CI job 6f5967b (red); pointer parked 6b68ff9;
           8 Linux baselines from CI run 50741257818 committed 37e9e28 (green); e2e:visual
           passed on CI run 50751595395 (047c1f1).
-      [~] Agent SDK audit script 94796d7 (--dry-run verified). Four review rounds closed:
-          df6441a, cba5169 (allowlist sandbox), e47877f + ca6f55c, 40412ca + 047c1f1
-          (build noise judged by location, index flags, hermetic git in tests). 95 script tests,
-          ruff + mypy --strict in backend:lint CI. Report run needs user approval
-          (no ANTHROPIC_API_KEY; would use the logged-in Claude CLI).
+      [x] Agent SDK audit script 94796d7; four review rounds closed (df6441a, cba5169,
+          e47877f + ca6f55c, 40412ca + 047c1f1). First real run ($8.88) gave 10 ERRORs: the
+          guard blocked the CLI's StructuredOutput tool; fixed 59556cc + b2781a5 (103 script
+          tests). AC-04 check run $0.83, then full run $7.47 (logged-in CLI, user-approved):
+          specs/reviews/ac-traceability.md - 9 COVERED, AC-04 PARTIAL (no full-flow test
+          asserts AUTO_REJECT / MANUAL_REVIEW reason codes; the seed test checks outcomes only).
 - [ ] Phase 5: Claude in CI (ci/claude-code-action)
 - [ ] Phase 6: harness sprint + final verify
