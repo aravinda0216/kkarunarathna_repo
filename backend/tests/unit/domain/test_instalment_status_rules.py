@@ -4,10 +4,10 @@ from datetime import date
 from decimal import Decimal
 
 import pytest
+from src.domain.repayment_rules import is_overdue, payment_status, payoff_amount
 
-from src.service.loan_figures import is_overdue, payment_status, payoff_amount
 from src.types.enums import PaymentStatus
-from tests.unit.service.test_loan_figures import FEB, JAN, MAR, inst
+from tests.unit.domain.test_loan_progress_rules import FEB, JAN, MAR, inst
 
 D = Decimal
 

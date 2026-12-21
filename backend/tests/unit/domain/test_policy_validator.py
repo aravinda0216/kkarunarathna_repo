@@ -6,9 +6,10 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from src.domain.policy_validator import validate_policy
 
 from src.types.policy_document import PolicyDocument
-from src.types.policy_validation import REQUIRED_REASON_CODES, validate_policy
+from src.types.policy_validation import REQUIRED_REASON_CODES
 
 FIXTURE = Path(__file__).parents[2] / "fixtures" / "policy_v1.json"
 AGE = "Minimum age must be less than maximum age"

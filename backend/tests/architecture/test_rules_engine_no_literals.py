@@ -1,9 +1,10 @@
-"""E5-S3 AC5 / F109: the rules engine contains no literal product codes (even in comments)."""
+"""E5-S3 AC5 / F109: the domain rule modules contain no literal product codes (even in comments)."""
 
 import re
 from pathlib import Path
 
-SOURCE = Path(__file__).parents[2] / "src" / "service" / "rules_engine.py"
+DOMAIN = Path(__file__).parents[2] / "src" / "domain"
+SOURCES = (DOMAIN / "eligibility_rules.py", DOMAIN / "underwriting_rules.py")
 PRODUCT_CODES = ("PERSONAL", "VEHICLE", "EDUCATION")
 
 
@@ -16,8 +17,9 @@ def product_code_hits(text: str) -> list[tuple[int, str]]:
     ]
 
 
-def test_rules_engine_has_no_product_code_literals() -> None:
-    assert product_code_hits(SOURCE.read_text(encoding="utf-8")) == []
+def test_rule_modules_have_no_product_code_literals() -> None:
+    for source in SOURCES:
+        assert product_code_hits(source.read_text(encoding="utf-8")) == [], source.name
 
 
 def test_scanner_detects_string_and_comment_occurrences() -> None:

@@ -6,8 +6,9 @@ from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
+from src.domain.eligibility_rules import check_income, checklist, hard_rules
+from src.domain.underwriting_rules import decide
 
-from src.service.rules_engine import check_income, checklist, decide, hard_rules
 from src.types.enums import DecisionOutcome
 from src.types.policy_document import PolicyDocument, Product
 from src.types.underwriting import DecisionResult
