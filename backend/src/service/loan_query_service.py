@@ -86,14 +86,16 @@ class LoanQueryService:
         q: str | None = None,
     ) -> Page[LoanSummary]:
         """EP-25: loans the actor may see (an APPLICANT only their own), newest approval first."""
-        loans = self._loans.list(states=states, buckets=buckets, product_code=product_code)
-        if actor.role is Role.APPLICANT:
-            loans = [loan for loan in loans if loan.applicant_id == actor.user_id]
-        if q:
-            loans = self._matching(loans, q.strip().casefold())
-        loans.sort(key=lambda loan: (loan.approved_on, loan.id), reverse=True)
-        window = loans[offset : offset + limit]
-        return Page(items=self._summaries(window), total=len(loans), limit=limit, offset=offset)
+        loans, total = self._loans.search(
+            limit,
+            offset,
+            applicant_id=actor.user_id if actor.role is Role.APPLICANT else None,
+            states=states,
+            buckets=buckets,
+            product_code=product_code,
+            needle=q.strip() if q else None,
+        )
+        return Page(items=self._summaries(loans), total=total, limit=limit, offset=offset)
 
     def detail(self, loan: Loan) -> LoanDetail:
         """EP-26: the summary plus policy version, totals, payoff and the disbursement."""
@@ -156,17 +158,6 @@ class LoanQueryService:
             total_payable=loan.total_payable,
             instalments=views,
         )
-
-    def _matching(self, loans: list[Loan], needle: str) -> list[Loan]:
-        """Loans whose id, application id or applicant name contains `needle` (casefolded)."""
-        names = self._users.display_names({loan.applicant_id for loan in loans})
-        return [
-            loan
-            for loan in loans
-            if needle in loan.id.casefold()
-            or needle in loan.application_id.casefold()
-            or needle in names[loan.applicant_id].casefold()
-        ]
 
     def progress(self, loan_id: str) -> list[InstalmentProgress]:
         """The loan's instalments with what has been paid against each, in instalment order."""

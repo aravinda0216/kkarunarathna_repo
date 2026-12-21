@@ -53,7 +53,9 @@ def read_queue(
     actor: QueueReader,
     params: Annotated[PageParams, Depends(page_params)],
     service: Service,
-    status: Annotated[list[ApplicationState] | None, Query()] = None,
+    status: Annotated[
+        list[ApplicationState] | None, Query(max_length=len(ApplicationState))
+    ] = None,
 ) -> Page[ApplicationSummary]:
     return service.queue(actor, status, limit=params.limit, offset=params.offset)
 
