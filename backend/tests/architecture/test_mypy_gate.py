@@ -54,6 +54,11 @@ def test_a_step_level_backend_working_directory_passes(tmp_path: Path) -> None:
         "      - run: uv run mypy --strict src tests\n        continue-on-error: true\n",
         "      - if: false\n        run: uv run mypy --strict src tests\n",
         "      - run: uv run mypy --strict src tests\n        working-directory: frontend\n",
+        # Third review of PR #12: quoted keys and shell: overrides passed the gate.
+        '      - run: uv run mypy --strict src tests\n        "continue-on-error": true\n',
+        "      - 'if': false\n        run: uv run mypy --strict src tests\n",
+        "      - run: uv run mypy --strict src tests\n        shell: true {0}\n",
+        "      - { run: uv run mypy --strict src tests, continue-on-error: true }\n",
     ],
 )
 def test_anything_but_the_exact_unconditional_command_fails(tmp_path: Path, steps: str) -> None:
@@ -116,6 +121,7 @@ def test_pyproject_settings_that_weaken_src_or_tests_fail(
         "[tool]\nmypy = 1\n",
         "tool = 1\n",
         STRICT + "overrides = [1, 'x']\n",
+        STRICT + 'overrides = "x"\n',
         STRICT + "[[tool.mypy.overrides]]\nmodule = 5\nignore_errors = true\n",
         STRICT + "[[tool.mypy.overrides]]\nmodule = [1]\nignore_errors = true\n",
     ],
@@ -132,16 +138,28 @@ def test_overrides_may_relax_third_party_modules_or_skip_missing_stubs(tmp_path:
     assert _violations(tmp_path, WORKFLOW_OK, STRICT + extra) == ""
 
 
-@pytest.mark.parametrize(
-    ("name", "content"),
-    [("mypy.ini", "[mypy]\nignore_errors = True\n"), (".mypy.ini", "[mypy]\n"),
-     ("setup.cfg", "[metadata]\nname = x\n[mypy]\nignore_errors = True\n")],
-)  # fmt: skip
-def test_a_config_file_that_mypy_reads_before_pyproject_fails(
-    tmp_path: Path, name: str, content: str
-) -> None:
-    (tmp_path / name).write_text(content, encoding="utf-8")
+@pytest.mark.parametrize("name", ["mypy.ini", ".mypy.ini"])
+def test_a_config_file_that_mypy_reads_before_pyproject_fails(tmp_path: Path, name: str) -> None:
+    (tmp_path / name).write_text("[mypy]\nignore_errors = True\n", encoding="utf-8")
     assert f"{name} would override" in _violations(tmp_path, WORKFLOW_OK)
+
+
+def test_a_setup_cfg_mypy_section_fails_to_keep_one_source_of_settings(tmp_path: Path) -> None:
+    content = "[metadata]\nname = x\n[mypy-src.*]\nignore_errors = True\n"
+    (tmp_path / "setup.cfg").write_text(content, encoding="utf-8")
+    assert "setup.cfg has a mypy section" in _violations(tmp_path, WORKFLOW_OK)
+
+
+@pytest.mark.parametrize("content", [b"no section header\n", b"[a]\n[a]\n", b"[a]\n\xff\n"])
+def test_an_unreadable_setup_cfg_is_a_violation(tmp_path: Path, content: bytes) -> None:
+    (tmp_path / "setup.cfg").write_bytes(content)
+    assert "cannot read" in _violations(tmp_path, WORKFLOW_OK)
+
+
+def test_without_a_workflow_only_pyproject_is_checked(tmp_path: Path) -> None:
+    (tmp_path / "pyproject.toml").write_text("[tool.mypy]\n", encoding="utf-8")
+    found = gate.check_mypy_strict(tmp_path / "pyproject.toml", None)
+    assert found == [f"{tmp_path / 'pyproject.toml'}: [tool.mypy] strict is not true"]
 
 
 def test_a_setup_cfg_without_mypy_settings_is_fine(tmp_path: Path) -> None:
@@ -168,3 +186,16 @@ def test_an_unreadable_workflow_names_the_file(tmp_path: Path) -> None:
     (tmp_path / "pyproject.toml").write_text(STRICT, encoding="utf-8")
     found = gate.check_mypy_strict(tmp_path / "pyproject.toml", tmp_path / "ci.yml")
     assert found[0].startswith(f"cannot read {tmp_path / 'ci.yml'}:")
+
+
+@pytest.mark.parametrize(
+    "workflow",
+    [
+        "jobs:\n  typecheck:\n"
+        '    defaults: { run: { working-directory: backend, shell: "true {0}" } }\n'
+        "    steps:\n      - run: uv run mypy --strict src tests\n",
+        "defaults:\n  run:\n    shell: true {0}\n" + WORKFLOW_OK,
+    ],
+)
+def test_a_shell_override_anywhere_in_the_workflow_fails(tmp_path: Path, workflow: str) -> None:
+    assert "shell:" in _violations(tmp_path, workflow)
