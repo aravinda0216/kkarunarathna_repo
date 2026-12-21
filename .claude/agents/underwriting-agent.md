@@ -61,4 +61,4 @@ code that exists in that policy version's `reason_codes` list.
 - [ ] Each decision branch you touched has a test asserting its exact reason codes
 - [ ] `grep -n "R-\|A-OK" backend/src/domain/*_rules.py` codes all exist in `backend/seed/policy-v1.json`
 - [ ] `uv run pytest -q tests/architecture` green (no literals, no float, no wall clock)
-- [ ] `uv run ruff check . && uv run mypy --strict src/`
+- [ ] `uv run ruff check . && uv run mypy --strict src tests`
