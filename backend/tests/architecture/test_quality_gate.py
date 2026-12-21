@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import sys
 from pathlib import Path
 from types import ModuleType
 
@@ -13,6 +14,8 @@ WORKFLOW_OK = "steps:\n  - run: uv run mypy --strict src tests\n"
 
 
 def load_gate() -> ModuleType:
+    if str(GATE.parent) not in sys.path:  # the gate imports its sibling workflow_mypy module
+        sys.path.insert(0, str(GATE.parent))
     spec = importlib.util.spec_from_file_location("quality_gate", GATE)
     assert spec is not None
     assert spec.loader is not None
@@ -133,28 +136,6 @@ def test_mypy_without_strict_in_workflow_fails(tree: Path) -> None:
 def test_workflow_without_any_mypy_call_fails(tree: Path) -> None:
     (tree / ".github/workflows/ci.yml").write_text("steps: []\n", encoding="utf-8")
     assert "no mypy invocation type-checks both src and tests" in run_gate(tree)[1]
-
-
-@pytest.mark.parametrize(
-    "call",
-    ["uv run mypy --strict src/", "uv run mypy --strict tests", "uv run mypy --strict ../scripts"],
-)
-def test_mypy_that_skips_src_or_tests_fails(tree: Path, call: str) -> None:
-    (tree / ".github/workflows/ci.yml").write_text(f"  - run: {call}\n", encoding="utf-8")
-    code, out = run_gate(tree)
-    assert code == 1
-    assert "no mypy invocation type-checks both src and tests" in out
-
-
-def test_one_mypy_call_over_src_and_tests_is_enough(tree: Path) -> None:
-    workflow = (
-        "  - run: uv run mypy --strict ../scripts\n  - run: uv run mypy --strict src/ tests/\n"
-    )
-    (tree / ".github/workflows/ci.yml").write_text(workflow, encoding="utf-8")
-    assert (
-        gate.check_mypy_strict(tree / "backend/pyproject.toml", tree / ".github/workflows/ci.yml")
-        == []
-    )
 
 
 def test_pyproject_without_mypy_strict_fails(tree: Path) -> None:
