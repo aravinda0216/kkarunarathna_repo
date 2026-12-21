@@ -23,7 +23,7 @@ gap below.
    `git log`. Never invent incidents, numbers or commit hashes.
 4. **Synthetic data only.** No real PAN, Aadhaar or customer data, including in snapshots and
    fixtures.
-5. **Keep the build green.** Run backend `uv run ruff check . && uv run mypy --strict src/ &&
+5. **Keep the build green.** Run backend `uv run ruff check . && uv run mypy --strict src tests &&
    uv run pytest -q`, frontend `npm run lint && npx vitest run`, and e2e where relevant before
    every PR. Respect the existing hooks (file and function length, architecture, secrets).
 6. **Red-green-refactor for new code.** For each new behaviour, commit the failing test first
