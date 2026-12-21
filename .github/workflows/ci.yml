@@ -233,14 +233,16 @@ jobs:
         run: bash scripts/presubmit-check.sh
 
   # Claude reviews each same-repo PR against the specs and the CLAUDE.md rules and posts its
-  # findings as PR comments. Fork PRs are skipped by the action (no secrets there).
+  # findings as PR comments. Fork PRs are skipped here: they get no secrets.
   claude-review:
     name: claude-review
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: read
       pull-requests: write
+      # Required by the capstone plan; unused while github_token is passed (OIDC is only for
+      # the Claude GitHub App or cloud-provider auth).
       id-token: write
     steps:
       - name: Require the ANTHROPIC_API_KEY secret
