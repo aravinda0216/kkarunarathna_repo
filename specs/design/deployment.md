@@ -23,7 +23,7 @@ TrueLend is a capstone demo. The only deployment target the BRD requires is **lo
 
 | Environment | Status in v1 | How it runs | Data | Who uses it |
 |---|---|---|---|---|
-| **dev (local)** | **Required, the only real target** | `./init.sh` on a developer laptop: `uv run uvicorn src.main:app --host 0.0.0.0 --port 8000` (single worker, no reload) + `npx ng serve --port 4200` with `proxy.conf.json` | Seeded at every backend start | Developers, evaluator agents, reviewers, demo |
+| **dev (local)** | **Required, the only real target** | `./init.sh` on a developer laptop: `SEED_DEMO_DATA=true uv run uvicorn src.main:app --host ${BACKEND_HOST:-127.0.0.1} --port 8000` (loopback by default; single worker, no reload) + `npx ng serve --port 4200` with `proxy.conf.json` | Seeded at every backend start | Developers, evaluator agents, reviewers, demo |
 | **ci (ephemeral)** | Required | GitHub Actions jobs; the e2e job starts the same two processes inside the job container and tears them down at job end | Seeded per job | Pull-request workflow runs |
 | **staging (demo container)** | Optional, provided for convenience | `docker compose up --build` with `docker-compose.yml`: `backend` (python:3.12-slim, one uvicorn worker, port 8000) and `frontend` (nginx serving the production Angular build, reverse-proxying `/api` and `/health` to `backend`, port 8080). No DB service. | Seeded at container start; lost on restart | Reviewers who prefer containers |
 | **prod** | **Out of scope (BRD §5.2)** | Not built. §7 lists what would have to change first. | - | - |
@@ -32,10 +32,13 @@ TrueLend is a capstone demo. The only deployment target the BRD requires is **lo
 
 | Variable | Default | dev | ci | staging |
 |---|---|---|---|---|
-| `DATABASE_URL` | `sqlite+pysqlite:///:memory:` | default | default | default |
+| `APP_ENV` | `dev` | `dev` | `dev` | `dev` (demo container only; startup fails if `APP_ENV` is not `dev` while `SEED_DEMO_DATA` or `AUTH_MODE=demo` is on) |
+| `AUTH_MODE` | `demo` | `demo` | `demo` | `demo` (`disabled` removes the passwordless stub sign-in and `GET /auth/users`) |
+| `SESSION_TTL_MINUTES` / `SESSION_IDLE_MINUTES` | `480` / `60` | default | default | default |
+| `BACKEND_HOST` (`init.sh` only) | `127.0.0.1` | default | n/a | n/a |
 | `LOG_LEVEL` | `INFO` | `INFO` (or `DEBUG`) | `INFO` | `INFO` |
 | `CORS_ORIGINS` | `http://localhost:4200` | default | `http://localhost:4200` | `http://localhost:8080` |
-| `SEED_DEMO_DATA` | `true` | `true` | `false` for unit/API tests, `true` for integration/e2e | `true` |
+| `SEED_DEMO_DATA` | `false` | `true` (set by `init.sh`) | `false` for unit/API tests, `true` for integration/e2e | `true` |
 | `SEED_DIR` | `backend/seed` | default | default | `/app/seed` |
 
 Frontend: `environment.ts` sets `apiBaseUrl: ''` (same origin). In dev the Angular proxy forwards `/api` and `/health`; in staging nginx does.

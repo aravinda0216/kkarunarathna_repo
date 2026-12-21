@@ -140,16 +140,18 @@ Example:
 
 `u-applicant-2`: Rohan Mehta, `1996-09-03`, `TRLPA0001K`, `800000000001`, `52000.00`.
 
-### 3.3 `session_tokens` (IO except revoke)
+### 3.3 `session_tokens` (IO except revoke and last-seen)
 
 | Column | Type | Constraints | Notes |
 |---|---|---|---|
 | `token_hash` | TEXT | PK | SHA-256 hex of the opaque token; the raw token is returned once at sign-in and never stored |
 | `user_id` | TEXT | NOT NULL, FK -> users.id | |
 | `issued_at` | DATETIME | NOT NULL | |
-| `revoked_at` | DATETIME | NULL | Set by `POST /auth/sign-out` (the only update) |
+| `revoked_at` | DATETIME | NULL | Set by `POST /auth/sign-out` |
+| `expires_at` | DATETIME | NULL | Absolute expiry (`SESSION_TTL_MINUTES` after issue, default 480); migration 0005 |
+| `last_seen_at` | DATETIME | NULL | Updated on every successful resolution; idle timeout `SESSION_IDLE_MINUTES` (default 60) |
 
-Indexes: `ix_session_tokens_user (user_id)`. Token: `secrets.token_urlsafe(32)` (43 URL-safe chars, E2-S1 AC3). No expiry in v1; every restart invalidates all tokens (in-memory DB).
+Indexes: `ix_session_tokens_user (user_id)`. Token: `secrets.token_urlsafe(32)` (43 URL-safe chars, E2-S1 AC3). Tokens expire (absolute TTL plus idle timeout, enforced in `resolve()`); every restart invalidates all tokens (in-memory DB).
 
 ### 3.4 `business_date` (singleton)
 

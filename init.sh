@@ -1,12 +1,16 @@
 #!/bin/bash
 # Local dev/demo orchestration (E11-S2). Runs in the foreground; Ctrl+C / SIGTERM stops everything.
-# Ports can be overridden with BACKEND_PORT / FRONTEND_PORT (the frontend proxy targets :8000).
+# Ports can be overridden with BACKEND_PORT / FRONTEND_PORT (the frontend proxy targets :8000);
+# the backend binds BACKEND_HOST (default 127.0.0.1).
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")" && pwd)"
 cd "$ROOT"
 BACKEND_PORT="${BACKEND_PORT:-8000}"
 FRONTEND_PORT="${FRONTEND_PORT:-4200}"
+# Loopback only by default: the backend has a passwordless demo sign-in (APP_ENV=dev). Set
+# BACKEND_HOST=0.0.0.0 deliberately to expose it on the network.
+BACKEND_HOST="${BACKEND_HOST:-127.0.0.1}"
 
 port_in_use() { lsof -nP -iTCP:"$1" -sTCP:LISTEN >/dev/null 2>&1; }
 
@@ -49,7 +53,9 @@ trap on_signal INT TERM
 trap stop_children EXIT
 
 # Single worker, no --reload, so an editor save never wipes the in-memory demo data.
-(cd backend && exec uv run uvicorn src.main:app --host 0.0.0.0 --port "$BACKEND_PORT") > .run/backend.log 2>&1 &
+# Demo seeding and the stub sign-in are opted into explicitly here (both default off/dev-only).
+(cd backend && exec env APP_ENV=dev AUTH_MODE=demo SEED_DEMO_DATA=true \
+  uv run uvicorn src.main:app --host "$BACKEND_HOST" --port "$BACKEND_PORT") > .run/backend.log 2>&1 &
 PIDS+=($!)
 echo "${PIDS[0]}" > .run/backend.pid
 (cd frontend && exec npx ng serve --port "$FRONTEND_PORT") > .run/frontend.log 2>&1 &

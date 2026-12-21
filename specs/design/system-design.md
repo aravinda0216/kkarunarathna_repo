@@ -248,7 +248,7 @@ Three layers, all tested by `tests/architecture/test_append_only.py`:
 2. `s20_identity_seed.py` (E2-S1): 6 users + 2 applicant profiles from `backend/seed/users.json`.
 3. `s30_policy_seed.py` (E3-S2): policy v1 from `backend/seed/policy-v1.json` (`source = SEED`, `published_by = system`), then pending policy migrations.
 4. `s40_clock_init.py` (E2-S3): `ClockService.initialise(today)` -> `business_date = today`, `last_eod_* = null` (E2-S3 AC1).
-5. `s90_demo_seed.py` (E11-S1): if `SEED_DEMO_DATA` (default `true`), `SeedRunner.run(scenarios.json)` rewinds to `today - 210` via `initialise`, replays the scenario through the real services, advances back to `today`, and runs EOD as `u-operations`. Test fixtures set `SEED_DEMO_DATA=false` for speed.
+5. `s90_demo_seed.py` (E11-S1): if `SEED_DEMO_DATA` (default `false`; `init.sh` and the e2e runs set it to `true`), `SeedRunner.run(scenarios.json)` rewinds to `today - 210` via `initialise`, replays the scenario through the real services, advances back to `today`, and runs EOD as `u-operations`. Test fixtures set `SEED_DEMO_DATA=false` for speed.
 6. Log `startup complete` (JSON, with seed counts). Uvicorn only accepts connections after the lifespan startup finishes, so `/health` is green within 1 s of that log line (NFR-07). Target startup time < 3 s.
 
 ---
