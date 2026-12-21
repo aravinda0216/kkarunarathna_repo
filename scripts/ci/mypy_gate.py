@@ -2,19 +2,24 @@
 
 ci.yml is trusted and committed, so the gate does not parse shell. Some job under the
 top-level `jobs:` key (two-space-indented keys) must run exactly REQUIRED_COMMAND, with
-working-directory backend and no `if:` or `continue-on-error` key (quoted or not) anywhere in
-that job; no `shell:` key may appear anywhere in the workflow. pyproject [tool.mypy] may use
-only ALLOWED_SETTINGS. An override that covers src, tests or `*` may set only
+working-directory backend and no `if:`, `continue-on-error` or `env:` key (quoted or not)
+anywhere in that job; no `shell:`, BASH_ENV, ENV or BASH_FUNC_* key may appear anywhere in
+the workflow, since each can replace what the shell runs. pyproject [tool.mypy] may use only
+ALLOWED_SETTINGS. An override that covers src, tests or `*` may set only
 `ignore_missing_imports`. mypy.ini and .mypy.ini (read before pyproject) and setup.cfg mypy
 sections (one source of settings) are refused. Every other line that runs mypy must contain
 --strict.
 
 Failing closed on purpose (rejected though harmless): a quoted command or a block (| or >),
 `./backend`, a workflow-level working directory, `if:` on another step of the same job,
-`continue-on-error: false`, and any `shell:`. Known limits, accepted because ci.yml is
-reviewed: file-level `# mypy: ignore-errors` comments, `needs:` on a skipped job, trigger path
-filters, a `run:` input of an action, earlier steps in the job that rewrite the config, and
---strict checked per line (`mypy --strict a && mypy b` passes).
+`continue-on-error: false`, `env:` on that job, and those words as keys anywhere on a line,
+even inside a value or a trailing comment.
+
+Known limits, accepted because ci.yml is reviewed: file-level `# mypy: ignore-errors`
+comments, `needs:` on a skipped job, trigger path filters, a `run:` input of an action,
+earlier steps in the job that rewrite the config, and --strict checked per line
+(`mypy --strict a && mypy b` passes). Out of scope: deliberate sabotage of ci.yml, since
+whoever can edit it can also delete the quality-gate job.
 """
 
 import configparser
@@ -26,9 +31,9 @@ from pathlib import Path
 REQUIRED_COMMAND = "uv run mypy --strict src tests"
 MISSING = (
     f"no job runs exactly `{REQUIRED_COMMAND}` in working-directory backend "
-    "with no if: or continue-on-error anywhere in that job"
+    "with no if:, continue-on-error or env: anywhere in that job"
 )
-SHELL_OVERRIDE = "a shell: key can replace the shell that runs mypy; remove it"
+SHELL_OVERRIDE = "shell:, BASH_ENV, ENV or BASH_FUNC_* can replace what the shell runs; remove it"
 # What backend/pyproject.toml uses today, plus settings that only add checks or change output.
 ALLOWED_SETTINGS = frozenset(
     {
@@ -50,9 +55,9 @@ _SHADOWING_FILES = ("mypy.ini", ".mypy.ini")
 _JOB = re.compile(r"^  (?P<name>[\w-]+):\s*$")
 _RUN = re.compile(r"^\s*(?:-\s+)?run:\s*(?P<command>.*?)\s*$")
 _WORKDIR = re.compile(r"working-directory:\s*[\"']?(?P<dir>[^\s,}\"']+)")
-_CONDITIONAL = re.compile(r"(?:^|[\s{,])[\"']?(?:if|continue-on-error)[\"']?\s*:")
-_SHELL = re.compile(r"(?:^|[\s{,])[\"']?shell[\"']?\s*:")
-_MYPY = re.compile(r"(?:^|[\s\"'])mypy(?:\s|$|[;&|])")
+_NOT_IN_THE_MYPY_JOB = re.compile(r"(?:^|[\s{,])[\"']?(?:if|continue-on-error|env)[\"']?\s*:")
+_SHELL = re.compile(r"(?:^|[\s{,])[\"']?(?:shell|BASH_ENV|ENV|BASH_FUNC_[^\"'\s:]*)[\"']?\s*:")
+_MYPY = re.compile(r"(?:^|[\s\"'/])d?mypy(?:\s|$|[;&|])")
 _STEP_NAME = re.compile(r"^(?:-\s+)?name:")
 _COMMENT = re.compile(r"(?:^|\s)#.*$")
 _CHECKED_PACKAGES = ("src", "tests")
@@ -85,7 +90,7 @@ def _runs_the_required_check(job: list[str]) -> bool:
     return (
         REQUIRED_COMMAND in commands
         and directories == {"backend"}
-        and not any(_CONDITIONAL.search(line) for line in job)
+        and not any(_NOT_IN_THE_MYPY_JOB.search(line) for line in job)
     )
 
 
@@ -187,18 +192,18 @@ def check_mypy_strict(pyproject: Path, workflow: Path | None) -> list[str]:
         config = tomllib.loads(pyproject.read_text(encoding="utf-8"))
     except (*_READ_ERRORS, tomllib.TOMLDecodeError) as error:
         return [f"cannot read {pyproject}: {error!r}"]
-    try:
-        text = workflow.read_text(encoding="utf-8") if workflow is not None else None
-    except _READ_ERRORS as error:
-        return [f"cannot read {workflow}: {error!r}"]
     found = [f"{pyproject}: {problem}" for problem in config_problems(config)]
     found += config_file_problems(pyproject.parent)
-    if text is not None:
-        problem = workflow_problem(text)
-        if problem is not None:
-            found.append(f"{workflow}: {problem}")
-        found += [
-            f"{workflow}: mypy is not run with --strict: {line}"
-            for line in non_strict_mypy_lines(text)
-        ]
+    if workflow is None:
+        return found
+    try:
+        text = workflow.read_text(encoding="utf-8")
+    except _READ_ERRORS as error:
+        return [*found, f"cannot read {workflow}: {error!r}"]
+    problem = workflow_problem(text)
+    if problem is not None:
+        found.append(f"{workflow}: {problem}")
+    found += [
+        f"{workflow}: mypy is not run with --strict: {line}" for line in non_strict_mypy_lines(text)
+    ]
     return found

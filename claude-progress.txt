@@ -235,5 +235,11 @@ Baseline presubmit (branch fix/loan-list-hardening): 26 pass, 24 fail, 1 review.
       runs (and spends) on every push to a PR.
 - [x] Follow-up: mypy --strict on backend tests (test/mypy-strict-tests, PR #11 merged ca36648). CI backend:typecheck
       widened to src + tests (red 3c8d74d); 38 errors in 18 test files fixed, typing only (green).
-- [~] Follow-up: quality gate requires mypy over src and tests (ci/quality-gate-mypy-tests),
-      from Claude's review of PR #11. Red: gate tests; green: check_mypy_strict.
+- [x] Follow-up: quality gate requires mypy over src and tests (PR #12,
+      ci/quality-gate-mypy-tests), from Claude's review of PR #11. Four review rounds (Claude
+      PR review, security and clean-code agents) bypassed text and shell parsing, so
+      scripts/ci/mypy_gate.py now requires the exact `uv run mypy --strict src tests` in a
+      backend job with no if:/continue-on-error/env:, refuses shell:/BASH_ENV/ENV/BASH_FUNC_*
+      anywhere, allowlists [tool.mypy] settings and src/tests overrides, and refuses
+      mypy.ini, .mypy.ini and setup.cfg mypy sections. Known limits are in its docstring;
+      deliberate sabotage of ci.yml is out of scope. Each round: red tests, then green.

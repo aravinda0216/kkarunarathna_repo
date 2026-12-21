@@ -57,8 +57,7 @@ def test_a_step_level_backend_working_directory_passes(tmp_path: Path) -> None:
         # Third review of PR #12: quoted keys and shell: overrides passed the gate.
         '      - run: uv run mypy --strict src tests\n        "continue-on-error": true\n',
         # Fourth review of PR #12: env (BASH_FUNC_uv%%, BASH_ENV) can turn uv into a no-op.
-        "      - run: uv run mypy --strict src tests\n"
-        '        env: { "BASH_FUNC_uv%%": "() { :; }" }\n',
+        "      - run: uv run mypy --strict src tests\n        env: { FOO: x }\n",
         "      - 'if': false\n        run: uv run mypy --strict src tests\n",
         "      - { run: uv run mypy --strict src tests, continue-on-error: true }\n",
     ],
@@ -205,14 +204,19 @@ def test_a_shell_override_anywhere_in_the_workflow_fails(tmp_path: Path, workflo
 
 
 def test_env_on_the_mypy_job_fails(tmp_path: Path) -> None:
-    workflow = WORKFLOW_OK.replace("    steps:", '    env: { BASH_ENV: "/tmp/e" }\n    steps:')
+    workflow = WORKFLOW_OK.replace("    steps:", "    env:\n      FOO: x\n    steps:")
     assert "no job runs exactly" in _violations(tmp_path, workflow)
 
 
 @pytest.mark.parametrize("key", ["BASH_ENV", '"BASH_FUNC_uv%%"', "ENV"])
 def test_a_workflow_level_bash_startup_variable_fails(tmp_path: Path, key: str) -> None:
     workflow = f"env:\n  {key}: x\n" + WORKFLOW_OK
-    assert "shell" in _violations(tmp_path, workflow)
+    assert "can replace what the shell runs" in _violations(tmp_path, workflow)
+
+
+def test_a_bash_startup_variable_on_the_mypy_step_fails(tmp_path: Path) -> None:
+    workflow = WORKFLOW_OK + '        env: { "BASH_FUNC_uv%%": "() { :; }" }\n'
+    assert "can replace what the shell runs" in _violations(tmp_path, workflow)
 
 
 def test_env_on_other_jobs_is_fine(tmp_path: Path) -> None:
