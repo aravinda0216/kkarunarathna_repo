@@ -39,6 +39,10 @@ markers = [
 [tool.coverage.run]
 source = ["src"]
 branch = true
+relative_files = true
+
+[tool.coverage.xml]
+output = "coverage.xml"
 
 [tool.coverage.report]
 show_missing = true
