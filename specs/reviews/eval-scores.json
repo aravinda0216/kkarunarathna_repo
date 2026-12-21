@@ -451,5 +451,48 @@
    "T-I06": "PASS (manual: health 200, FE 200, bound 127.0.0.1, occupied exit 1, SIGTERM frees ports)",
    "P-I01": "PASS (28 passed, 18 skipped; one backend restart for all four specs)"
   }
+ },
+ {
+  "group": "G",
+  "iteration": "re-eval-2",
+  "timestamp": "2026-12-20T00:00:00Z",
+  "head": "1340f5f",
+  "verdict": "PASS",
+  "design_status": "D-G01 existing critic evidence (8/8/8/8, design-critic.md); no UI change besides repayment-form",
+  "checks": {
+   "API-G01..G04": "PASS",
+   "S-G01": "PASS",
+   "T-G01..T-G09": "PASS (T-G06 613 FE tests; T-G08 2287 tests, 100% cov)",
+   "T-G10": "PASS (stmts 99.72, lines 99.87; lint+tsc clean)",
+   "T-G11": "PASS (52 passed)",
+   "T-G12": "PASS",
+   "P-G01": "PASS (3/3 runs, backend restarted seed=true each, --workers=1; 5 passed 5 skipped by design)",
+   "A-G01..A-G08": "PASS",
+   "D-G02": "PASS"
+  },
+  "notes": [
+   "A-G06 as amended is narrower: spec files policy-editor.page.spec.ts (320) and policy-editor.store.spec.ts (393) exceed 300 lines at HEAD and are not caught"
+  ]
+ },
+ {
+  "group": "H",
+  "iteration": "re-eval-3",
+  "timestamp": "2026-12-20T00:00:00Z",
+  "head": "1340f5f",
+  "verdict": "PASS",
+  "design_status": "D-H01..D-H06 existing critic evidence (all >= 7, specs/reviews/design/group-H/design-critic.md); no UI change besides repayment-form",
+  "checks": {
+   "API-H01": "PASS (2/2 fresh restarts, 58 bodies schema-valid, 8 loan schedules, AMD-003 UNPAID/PARTIALLY_PAID/PAID + overdue hold)",
+   "T-H01": "PASS (54)",
+   "T-H02": "PASS (27 tests, contract said 25)",
+   "T-H03": "PASS (2287 tests, 100% cov, ruff, mypy 130 files)",
+   "T-H04": "PASS (613 FE tests, lint, tsc)",
+   "P-H01..P-H06": "PASS (--workers=1, backend restarted seed=true per spec: 5, 10, 10, 4, 6, 5 passed)",
+   "architecture greps": "PASS",
+   "D-H01..D-H06": "PASS (critic evidence)"
+  },
+  "notes": [
+   "T-H02 count drifted from 25 to 27 (new tests); expectation text is stale, not a failure"
+  ]
  }
 ]

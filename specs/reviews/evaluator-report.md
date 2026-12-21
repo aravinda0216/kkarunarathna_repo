@@ -1,3 +1,18 @@
+# Evaluator Report: Group G re-evaluation at 1340f5f (supersedes the G rows below)
+
+Date: 2026-12-20. Mode: local. Verdict for group G: **PASS** (all non-design checks, D-G01 via existing critic evidence).
+
+Order on one backend (SEED_DEMO_DATA=false, log to .claude/state/process-backend.log): API-G01, API-G02, API-G04, S-G01, API-G03 all PASS. Backend gates T-G01..T-G05, T-G07, T-G09, T-G12 PASS; T-G08 2287 passed, 100% line+branch, no file < 80%. Frontend T-G06 PASS (613 tests), T-G10 PASS (statements 99.72, lines 99.87 vs 99.40; lint and tsc clean). T-G11 PASS (52 passed). A-G01..A-G08 PASS. D-G02 PASS. D-G01 PASS (critic 8/8/8/8).
+P-G01 (E4-S2): 3 of 3 runs PASS (5 passed, 5 skipped by design), backend restarted with seed=true before each, --workers=1. The earlier flake did not recur.
+
+## Amended checks (cf821b6): are they still meaningful?
+- A-G07: yes. Still asserts the files are byte-identical a492b60..761134c, and caps later HEAD changes to exactly dependencies.py, app.py and tests/conftest.py (observed: only those three, matching 95db7a9/1fcb429); any other touched protected file would fail it. Not weakened to always pass.
+- A-G06: partially. Still evaluates 91 group G files and fails on any >= 300 lines at 761134c, so it protects group G's own work. But it no longer sees later growth: at HEAD policy-editor.page.spec.ts is 320 lines and policy-editor.store.spec.ts 393 (grown by E4-S4 and group I), which breach the CLAUDE.md "files < 300" rule. The project quality gate and T-I04 exclude spec files, so this is a known, accepted gap rather than a group G defect. Recommend splitting those two specs.
+
+Ports 8000 and 4200 free; only processes I started were stopped. No eval-failures file written (no failures). features.json and source untouched.
+
+---
+
 # Evaluator Report: Re-evaluation of groups G, H, I at cdcb8c4
 
 Date: 2026-12-20. Mode: local. Order G, H, I; backend restarted before every probe/spec run (seed false for G probes, true for Playwright); Playwright with --workers=1; frontend ng serve and backend stopped afterwards, ports 8000/4200 free. Design checks D-G/H/I use existing critic results; the diff since 4b9687f touches no UI beyond repayment-form revalidation, proxy.conf.json (127.0.0.1) and an e2e fixture, so no design regression is plausible.
@@ -61,3 +76,17 @@ Contract: sprint-contracts/group-J.json finalised (commit 4b9687f). HEAD under t
 - The journeys change global state (policy version, business date). Run them last, on a fresh backend.
 - Recommendation: run the screen specs with --workers=1, or per spec, in the evaluator and CI to avoid the flake. Follow-up debt: make E10-S4/E4-S3-style specs tolerant of concurrent data.
 - Ports 8000 and 4200 confirmed free. I stopped only the processes I started.
+
+---
+
+# Evaluator Report: Group H (re-evaluation 3, HEAD 1340f5f)
+
+VERDICT: PASS. Design layer from existing critic evidence (all >= 7, no UI change besides repayment-form).
+
+- [PASS] API-H01 run twice, backend restarted fresh with SEED_DEMO_DATA=true each time: 58 live bodies schema-valid, 8 loan schedules checked. AMD-003 payment_status (UNPAID, PARTIALLY_PAID, PAID) and overdue hold for every instalment against the business date, with the EOD outstanding_interest refresh and CLOSED schedule change in place.
+- [PASS] T-H01 54 passed. T-H02 27 passed (contract text says 25, stale count). T-H03 2287 passed, 100% coverage, ruff clean, mypy clean (130 files). T-H04 613 frontend tests, lint, tsc clean.
+- [PASS] P-H01..P-H06 with --workers=1 and a backend restart (seed=true) before each spec: E4-S4 5 passed (5 skipped by design), E6-S3 10, E6-S4 10, E9-S1 4 (4 skipped), E10-S4 6 (6 skipped), E10-S5 5 (5 skipped).
+- [PASS] Architecture greps: no upward imports from repository/types/config, no service-to-api imports, no API-to-repository imports except app.py and dependencies.py (database/session wiring), no hard-coded product ifs, no `any` in frontend source.
+- [PASS] D-H01..D-H06 from design-critic.md.
+
+Ports 8000 and 4200 confirmed free; only processes I started were stopped. features.json and source not edited. No failures, so no new eval-failures file.
