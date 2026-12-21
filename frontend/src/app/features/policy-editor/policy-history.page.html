@@ -1,0 +1,93 @@
+<section class="history" aria-labelledby="history-heading">
+  <header class="masthead">
+    <div class="intro">
+      <p class="tl-eyebrow eyebrow">Lending policy</p>
+      <h1 id="history-heading">Version history</h1>
+      <p class="lede">
+        Published versions are immutable. Open a superseded version to see, read-only, exactly the
+        values applications were scored on.
+      </p>
+    </div>
+    @if (versions().length > 0) {
+      <dl class="ledger">
+        <div class="version">
+          <dt>Active version</dt>
+          <dd class="tl-num">v{{ activeVersion() }}</dd>
+        </div>
+        <div>
+          <dt>Versions</dt>
+          <dd class="tl-num">{{ total() }}</dd>
+        </div>
+        <div>
+          <dt>Latest by</dt>
+          <dd>{{ publisher(versions()[0]) }}</dd>
+        </div>
+      </dl>
+    }
+  </header>
+
+  <tl-policy-tabs current="history" />
+
+  @switch (state()) {
+    @case ('loading') {
+      <p class="loading" role="status">Loading the version history…</p>
+    }
+    @case ('failed') {
+      <tl-error-alert title="Could not load the history" [message]="failedMessage" />
+      <button mat-stroked-button type="button" class="retry" (click)="load()">Retry</button>
+    }
+    @default {
+      @if (versions().length === 0) {
+        <tl-empty-state icon="history" title="No versions yet" message="Published policy versions will be listed here." />
+      } @else {
+        <div class="table-wrap">
+          <table mat-table [dataSource]="versions()" aria-label="Policy versions, newest first">
+            <ng-container matColumnDef="version">
+              <th mat-header-cell *matHeaderCellDef>Version</th>
+              <td mat-cell *matCellDef="let row">
+                <span class="badge tl-num">v{{ row.version }}</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="status">
+              <th mat-header-cell *matHeaderCellDef>Status</th>
+              <td mat-cell *matCellDef="let row">
+                <tl-status-chip [label]="label(row)" [tone]="row.status === 'ACTIVE' ? 'success' : 'neutral'" />
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="publishedBy">
+              <th mat-header-cell *matHeaderCellDef>Published by</th>
+              <td mat-cell *matCellDef="let row">{{ publisher(row) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="publishedAt">
+              <th mat-header-cell *matHeaderCellDef>Published at</th>
+              <td mat-cell *matCellDef="let row" class="when">
+                <time class="tl-num" [attr.datetime]="row.published_at"
+                  >{{ row.published_at | date: 'd MMM y, HH:mm' : 'UTC' }} UTC</time
+                >
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="changeNote">
+              <th mat-header-cell *matHeaderCellDef>Change note</th>
+              <td mat-cell *matCellDef="let row" class="note">{{ row.change_note }}</td>
+            </ng-container>
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef><span class="sr-only">Actions</span></th>
+              <td mat-cell *matCellDef="let row">
+                @if (row.status === 'SUPERSEDED') {
+                  <a mat-button [routerLink]="['/policy', 'versions', row.version]">View v{{ row.version }}</a>
+                } @else {
+                  <span class="current">Current</span>
+                }
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="columns"></tr>
+            <tr mat-row *matRowDef="let row; columns: columns" [class.active-row]="row.status === 'ACTIVE'"></tr>
+          </table>
+        </div>
+        @if (total() > versions().length) {
+          <p class="more" role="status">Showing the latest {{ versions().length }} of {{ total() }} versions.</p>
+        }
+      }
+    }
+  }
+</section>

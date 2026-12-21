@@ -178,3 +178,23 @@ Execution note: agent team spawned (one teammate per story); plans pre-approved 
 - **Coverage:** backend 100% line+branch (1450 tests); frontend 99.40% statements (209 tests); e2e 52/52, axe clean
 - **Environment:** heavy machine load (load average up to 30) caused one 17-minute stalled e2e run and some 30s axe timeouts. Three clean reruns passed 52/52.
 - **Security note (not fixed, per instruction):** init.sh:20 binds the backend to 0.0.0.0, matching the deployment.md dev row.
+
+## Group G — micro-DAG
+Stories: E4-S2, E5-S5, E6-S2, E7-S3, E8-S4, E10-S3
+  No same-group Produces/Consumes edges; component map has no same-group file overlap. Routers are auto-discovered (app.py untouched). Read models come from src/types/views (Group D); API-only response wrappers live in each story's own src/api/schemas/<area>.py.
+  E8-S4 is the sole editor of src/api/routers/business_date.py (additive POST /business-date/advance).
+  Phase 1 batch 1 (5 parallel teammates, backend): E5-S5 (applications router) || E6-S2 (documents + underwriting routers) || E7-S3 (loan_service.approve) || E8-S4 (disbursements, repayments, operations routers + business-date advance) || E10-S3 (admin router)
+  Phase 1 batch 2 (1 teammate, UI): E4-S2 (policy editor forms) -> design critic (threshold 7 on every criterion)
+  Phase 3: lead integration - full suite, ruff, mypy, frontend test/lint/tsc, coverage ratchet; commit + push per batch
+  Ownership decisions (carried from group F): routers define service providers locally (src/api/dependencies.py untouched); no edits to existing tests/factories/*.py, tests/conftest.py or tests/api/conftest.py; new helpers go in the story's own test files or new tests/factories/<area>.py.
+  Open spec questions touched: DOCS_PENDING resume_state rule (E6-S2 reject-from-DOCS_PENDING and re-upload restore delegate to existing E6-S1 service behaviour, no new guard); payment_status derivation (not needed by any group G AC).
+  Resume (session 9): contract reconciled with the interrupted evaluator's probe drafts (prelude/api_g0N/t_g07/s_g01/validator; float-free numbers, fullmatch patterns, redacted safe() bodies, byte-offset log segment), finalised by evaluator (R1-R8; 28 checks + 21 files) and pushed as a6f1874. Batch 1 spawned: E5-S5, E6-S2, E7-S3, E8-S4, E10-S3 (5 teammates). E4-S2 waits for batch 2.
+
+## Group I — micro-DAG
+Stories: E4-S3, E7-S5, E9-S2, E9-S3, E11-S2, E11-S3
+  No same-group Produces/Consumes edges. Shared surfaces: frontend app routes (each feature owns its *.routes.ts, already wired), e2e fixtures (additive only), .github/workflows/ci.yml (E11-S3 sole editor).
+  Phase 1 batch 1 (4 parallel UI teammates, shared dev servers :8000 SEED_DEMO_DATA=true / :4200 started by lead): E4-S3 || E7-S5 || E9-S2 || E9-S3
+  Phase 1 batch 2 (2 parallel teammates, dev servers stopped by lead so ports are free): E11-S2 (init.sh, env-overridable ports) || E11-S3 (architecture/PII/perf tests, quality_gate.py, ci.yml)
+  Phase 3: lead integration - full suite, ruff, mypy, frontend test/lint/tsc, coverage ratchet; checkpoint commits (no push); sprint contract proposed; no features.json updates.
+  Carried nits from group H, fixed only where group I touches the same files: staff pages overflow at 360 px; table caption size.
+  Open spec question: DOCS_PENDING resume_state rule remains undecided; no guard added (report if a story needs it).

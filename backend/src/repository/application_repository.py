@@ -26,8 +26,10 @@ class ApplicationRepository:
         applicant_id: str | None = None,
         states: Collection[str] | None = None,
         product_code: str | None = None,
+        *,
+        oldest_first: bool = False,
     ) -> list[Application]:
-        """Applications matching every filter given, newest first."""
+        """Applications matching every filter given, newest first unless `oldest_first`."""
         statement = select(Application)
         if applicant_id is not None:
             statement = statement.where(Application.applicant_id == applicant_id)
@@ -35,7 +37,10 @@ class ApplicationRepository:
             statement = statement.where(Application.state.in_([str(state) for state in states]))
         if product_code is not None:
             statement = statement.where(Application.product_code == product_code)
-        statement = statement.order_by(Application.created_at.desc(), Application.id.desc())
+        if oldest_first:
+            statement = statement.order_by(Application.created_at.asc(), Application.id.asc())
+        else:
+            statement = statement.order_by(Application.created_at.desc(), Application.id.desc())
         return list(self._session.scalars(statement))
 
     def add_history(self, entry: ApplicationStateHistory) -> ApplicationStateHistory:

@@ -9,6 +9,7 @@ from src.api.dependencies import (
     current_actor,
     get_identity_service,
     page_params,
+    require_demo_auth,
 )
 from src.api.schemas.auth import SignInRequest
 from src.service.identity_service import IdentityService
@@ -21,14 +22,14 @@ router = APIRouter(prefix="/api/v1/auth", tags=["auth"])
 Service = Annotated[IdentityService, Depends(get_identity_service)]
 
 
-@router.get("/users")
+@router.get("/users", dependencies=[Depends(require_demo_auth)])
 def list_users(
     params: Annotated[PageParams, Depends(page_params)], service: Service
 ) -> Page[UserView]:
     return service.list_users(params.limit, params.offset)
 
 
-@router.post("/sign-in")
+@router.post("/sign-in", dependencies=[Depends(require_demo_auth)])
 def sign_in(body: SignInRequest, service: Service) -> SignInResponse:
     return service.sign_in(body.user_id)
 

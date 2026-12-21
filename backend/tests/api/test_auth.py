@@ -1,4 +1,4 @@
-"""E2-S4 AC1-AC3 / F044-F047 + EP-04: users, sign-in, sign-out and /me over HTTP."""
+"""E2-S4 AC1-AC3 / F044-F047: users, sign-in and /me over HTTP (sign-out: test_auth_sign_out)."""
 
 import hashlib
 import re
@@ -11,6 +11,7 @@ from sqlalchemy import text
 from src.repository import database
 from tests.api.conftest import SignIn
 from tests.conftest import LogCapture
+from tests.factories.auth_api import ENVELOPE, assert_unauthenticated
 
 USERS = [
     {"id": "u-applicant-1", "display_name": "Asha Verma", "role": "APPLICANT"},
@@ -20,22 +21,11 @@ USERS = [
     {"id": "u-operations", "display_name": "Meera Iyer", "role": "OPERATIONS"},
     {"id": "u-admin", "display_name": "Arjun Kapoor", "role": "ADMIN"},
 ]
-ENVELOPE = {"code", "message", "details"}
 PAN, AADHAAR = "ABCDE1234F", "123456789012"
 
 
 def _token(headers: dict[str, str]) -> str:
     return headers["Authorization"].removeprefix("Bearer ")
-
-
-def _assert_unauthenticated(response: Any) -> None:
-    assert response.status_code == 401
-    body = response.json()
-    assert set(body) == ENVELOPE
-    assert body["code"] == "UNAUTHENTICATED"
-    assert body["message"]
-    assert body["details"] == {}
-    assert response.headers["x-correlation-id"]
 
 
 # ---- EP-02 GET /auth/users -------------------------------------------------------------
@@ -254,7 +244,7 @@ def _bad_headers(good: str) -> list[dict[str, str]]:
 def test_invalid_credentials_are_401(client: TestClient, sign_in_as: SignIn, path: str) -> None:
     good = _token(sign_in_as("u-operations"))
     for headers in _bad_headers(good):
-        _assert_unauthenticated(client.get(path, headers=headers))
+        assert_unauthenticated(client.get(path, headers=headers))
 
 
 def test_bearer_scheme_is_case_insensitive(client: TestClient, sign_in_as: SignIn) -> None:
@@ -290,126 +280,5 @@ def test_revoked_token_is_401_but_the_users_other_token_lives(
             {"h": hashlib.sha256(_token(first).encode()).hexdigest()},
         )
         session.commit()
-    _assert_unauthenticated(client.get("/api/v1/auth/me", headers=first))
+    assert_unauthenticated(client.get("/api/v1/auth/me", headers=first))
     assert client.get("/api/v1/auth/me", headers=second).status_code == 200
-
-
-# ---- EP-04 POST /auth/sign-out ---------------------------------------------------------
-
-
-def test_sign_out_requires_a_valid_token(client: TestClient) -> None:
-    _assert_unauthenticated(client.post("/api/v1/auth/sign-out"))
-    _assert_unauthenticated(
-        client.post("/api/v1/auth/sign-out", headers={"Authorization": "Bearer bogus"})
-    )
-
-
-def test_sign_out_returns_204_with_an_empty_body_and_revokes_the_token(
-    client: TestClient, sign_in_as: SignIn
-) -> None:
-    headers = sign_in_as("u-underwriter")
-    response = client.post("/api/v1/auth/sign-out", headers=headers)
-    assert response.status_code == 204
-    assert response.content == b""
-    assert response.headers["x-correlation-id"]
-    for path in ("/api/v1/auth/me", "/api/v1/business-date"):
-        _assert_unauthenticated(client.get(path, headers=headers))
-    _assert_unauthenticated(client.post("/api/v1/auth/sign-out", headers=headers))
-
-
-def test_sign_out_revokes_exactly_the_presented_token(
-    client: TestClient, sign_in_as: SignIn
-) -> None:
-    first, second = sign_in_as("u-underwriter"), sign_in_as("u-underwriter")
-    other = sign_in_as("u-applicant-1")
-    assert client.post("/api/v1/auth/sign-out", headers=first).status_code == 204
-    assert client.get("/api/v1/auth/me", headers=second).status_code == 200
-    assert client.get("/api/v1/auth/me", headers=other).status_code == 200
-    assert client.post("/api/v1/auth/sign-out", headers=other).status_code == 204
-    _assert_unauthenticated(client.get("/api/v1/auth/me", headers=other))
-
-
-def test_signing_in_again_after_sign_out_issues_a_fresh_working_token(
-    client: TestClient, sign_in_as: SignIn
-) -> None:
-    old = sign_in_as("u-underwriter")
-    client.post("/api/v1/auth/sign-out", headers=old)
-    fresh = sign_in_as("u-underwriter")
-    assert fresh != old
-    assert client.get("/api/v1/auth/me", headers=fresh).status_code == 200
-
-
-def test_sign_out_is_a_post_route_in_the_openapi_document(client: TestClient) -> None:
-    paths = client.get("/openapi.json").json()["paths"]
-    assert "post" in paths["/api/v1/auth/sign-out"]
-
-
-# ---- audit ------------------------------------------------------------------------------
-
-
-def _signed_in_rows() -> list[Any]:
-    with database.SessionLocal() as session:
-        return list(
-            session.execute(
-                text(
-                    "SELECT actor_id, actor_role, entity, entity_id, summary, changes, "
-                    "correlation_id, business_date FROM audit_log WHERE action = 'SIGNED_IN'"
-                )
-            ).all()
-        )
-
-
-def test_staff_sign_in_writes_one_audit_row(client: TestClient) -> None:
-    response = client.post(
-        "/api/v1/auth/sign-in",
-        json={"user_id": "u-policy-manager"},
-        headers={"X-Correlation-ID": "cid-pm"},
-    )
-    token = response.json()["token"]
-    rows = _signed_in_rows()
-    assert len(rows) == 1
-    actor_id, role, entity, entity_id, summary, changes, correlation_id, _date = rows[0]
-    assert (actor_id, role, entity, entity_id) == (
-        "u-policy-manager",
-        "POLICY_MANAGER",
-        "session",
-        "u-policy-manager",
-    )
-    assert correlation_id == "cid-pm"
-    assert "Priya Nair" in summary
-    blob = f"{summary}{changes}{entity_id}"
-    assert token not in blob
-    assert hashlib.sha256(token.encode()).hexdigest() not in blob
-
-
-def test_applicant_sign_in_and_failed_sign_in_write_no_audit_row(client: TestClient) -> None:
-    client.post("/api/v1/auth/sign-in", json={"user_id": "u-applicant-1"})
-    client.post("/api/v1/auth/sign-in", json={"user_id": "nobody"})
-    assert _signed_in_rows() == []
-    with database.SessionLocal() as session:
-        assert session.execute(text("SELECT count(*) FROM session_tokens")).scalar() == 1
-
-
-def test_every_group_e_route_is_listed_with_its_path_and_method(app: Any) -> None:
-    routes = {
-        (method, route.path)
-        for route in app.routes
-        if hasattr(route, "methods")
-        for method in route.methods
-        if route.path.startswith("/api/")
-    }
-    assert routes == {
-        ("GET", "/api/v1/auth/users"),
-        ("POST", "/api/v1/auth/sign-in"),
-        ("POST", "/api/v1/auth/sign-out"),
-        ("GET", "/api/v1/auth/me"),
-        ("GET", "/api/v1/business-date"),
-        # Group F: EP-09 catalogue (E3-S4); EP-10..EP-14 and EP-36 policy editor (E4-S1)
-        ("GET", "/api/v1/catalogue"),
-        ("GET", "/api/v1/policies"),
-        ("GET", "/api/v1/policies/active"),
-        ("GET", "/api/v1/policies/editor-metadata"),
-        ("GET", "/api/v1/policies/{version}"),
-        ("POST", "/api/v1/policies/validate"),
-        ("POST", "/api/v1/policies"),
-    }

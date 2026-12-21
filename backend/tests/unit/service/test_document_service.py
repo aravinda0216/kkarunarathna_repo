@@ -182,14 +182,32 @@ def test_invalid_file_is_rejected_without_writes(
 
 
 @pytest.mark.parametrize("size", [1, MAX_UPLOAD_BYTES])
-@pytest.mark.parametrize("content_type", ["application/pdf", "image/jpeg", "image/png"])
+@pytest.mark.parametrize(
+    ("content_type", "filename", "content"),
+    [
+        ("application/pdf", "id.pdf", SECRET),
+        ("image/jpeg", "id.jpg", b"\xff\xd8\xff\xe0 jpeg"),
+        ("image/png", "id.png", b"\x89PNG\r\n\x1a\n png"),
+    ],
+)
 def test_boundary_sizes_and_every_allowed_type_pass(
-    db: Session, service: DocumentService, size: int, content_type: str
+    db: Session,
+    service: DocumentService,
+    size: int,
+    content_type: str,
+    filename: str,
+    content: bytes,
 ) -> None:
     application = make_application(db, state="AUTO_APPROVED")
     document = make_checklist(db, application, [PENDING])[0]
-    result = _upload(
-        service, application.id, document.id, size_bytes=size, content_type=content_type
+    result = service.upload(
+        application.id,
+        document.id,
+        filename,
+        size,
+        content,
+        content_type=content_type,
+        actor=APPLICANT,
     )
     assert (result.size_bytes, result.content_type) == (size, content_type)
 

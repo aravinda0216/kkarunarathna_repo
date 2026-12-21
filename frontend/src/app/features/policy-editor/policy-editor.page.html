@@ -1,0 +1,102 @@
+<section class="editor" aria-labelledby="policy-heading">
+  <header class="masthead">
+    <div class="intro">
+      <p class="tl-eyebrow eyebrow">Lending policy</p>
+      <h1 id="policy-heading">Policy editor</h1>
+      <p class="lede">
+        Tune each product's eligibility, loan terms, score cut-offs and document checklist. Publishing
+        creates a new immutable version; applications already in flight keep the version they were
+        scored on.
+      </p>
+    </div>
+    @if (store.active(); as active) {
+      <dl class="ledger">
+        <div class="version">
+          <dt>Active version</dt>
+          <dd class="tl-num">v{{ active.version }}</dd>
+        </div>
+        <div>
+          <dt>Published</dt>
+          <dd>
+            <time class="tl-num" [attr.datetime]="active.published_at"
+              >{{ active.published_at | date: 'd MMM y, HH:mm' : 'UTC' }} UTC</time
+            >
+          </dd>
+        </div>
+        <div>
+          <dt>By</dt>
+          <dd>{{ publisher(active) }}</dd>
+        </div>
+        <div>
+          <dt>Products</dt>
+          <dd class="tl-num">{{ store.products().length }}</dd>
+        </div>
+      </dl>
+    }
+  </header>
+
+  <tl-policy-tabs [current]="tab()" />
+
+  @switch (store.loadState()) {
+    @case ('loading') {
+      <p class="loading" role="status">Loading the active policy…</p>
+    }
+    @case ('failed') {
+      <tl-error-alert title="Could not load the policy" [message]="loadFailedMessage" />
+      <button mat-stroked-button type="button" class="retry" (click)="store.load()">Retry</button>
+    }
+    @default {
+      @if (store.publishProblem(); as problem) {
+        <tl-error-alert
+          [title]="problemTitle(problem)"
+          [message]="problemMessage(problem)"
+          [details]="problem.details"
+        />
+      }
+
+      @if (tab() === 'reason-codes') {
+        <tl-reason-codes-table
+          [entries]="store.reasonCodes()"
+          (added)="store.addReasonCode($event)"
+          (removed)="store.removeReasonCode($event)"
+        />
+      } @else {
+        <div class="products-bar">
+          <p class="products-note">
+            Adding a product that uses existing rule types is configuration only: no code change or deployment.
+          </p>
+          <button mat-stroked-button type="button" class="add-product" (click)="addProduct()">
+            <mat-icon aria-hidden="true">add</mat-icon>Add product
+          </button>
+        </div>
+        <mat-accordion multi class="panels">
+          @for (entry of store.products(); track entry.codeControl ?? entry.code) {
+            <tl-product-panel
+              [entry]="entry"
+              [documentTypes]="store.documentTypes()"
+              [expanded]="$first || entry === store.addedProduct() || store.openCodes().includes(entry.code)"
+            />
+          }
+        </mat-accordion>
+      }
+
+      <div class="publish-bar">
+        <p class="summary" role="status">
+          @if (store.errorCount(); as count) {
+            <mat-icon class="summary-icon summary-error" aria-hidden="true">error</mat-icon>
+            <span>
+              <strong class="tl-num">{{ count }} {{ count === 1 ? 'field needs' : 'fields need' }} attention.</strong>
+              Publish is disabled until every error is fixed.
+            </span>
+          } @else {
+            <mat-icon class="summary-icon summary-ok" aria-hidden="true">check_circle</mat-icon>
+            <span><strong>All products pass validation.</strong> Publish asks for a change note.</span>
+          }
+        </p>
+        <button mat-flat-button type="button" class="publish" [disabled]="!store.canPublish()" (click)="openPublish()">
+          Publish
+        </button>
+      </div>
+    }
+  }
+</section>

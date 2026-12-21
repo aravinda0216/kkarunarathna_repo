@@ -1,0 +1,67 @@
+<tl-page-header title="Underwriter workbench" subtitle="Applications awaiting a decision or document checks, oldest first.">
+  <p class="count tl-num" role="status" aria-live="polite">
+    @if (loadState() === 'ready') {
+      {{ total() }} waiting
+    }
+  </p>
+</tl-page-header>
+
+@switch (loadState()) {
+  @case ('loading') {
+    <p class="loading" role="status">Loading the queue</p>
+  }
+  @case ('failed') {
+    <tl-error-alert title="Could not load" [message]="loadFailedMessage" />
+    <button mat-stroked-button type="button" class="retry" (click)="load()">Try again</button>
+  }
+  @case ('ready') {
+    @if (applications().length === 0) {
+      <tl-empty-state
+        title="No applications are waiting for review."
+        message="Applications that need a manual decision or document checks appear here."
+        icon="fact_check"
+      />
+    } @else {
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <caption>Applications in the underwriting queue, oldest submission first</caption>
+            <thead>
+              <tr>
+                <th scope="col">Application</th>
+                <th scope="col">Applicant</th>
+                <th scope="col">Product</th>
+                <th scope="col" class="num">Amount</th>
+                <th scope="col">State</th>
+                <th scope="col" class="num">Score</th>
+                <th scope="col" class="num">Documents verified</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (application of applications(); track application.id) {
+                <tr>
+                  <th scope="row" class="id">
+                    <a class="mono" [routerLink]="['/workbench', application.id]">{{ application.id }}</a>
+                  </th>
+                  <td>{{ application.applicant_name }}</td>
+                  <td>{{ application.product_name }}</td>
+                  <td class="num tl-num amount">{{ application.amount | inrMoney }}</td>
+                  <td>
+                    <tl-status-chip [label]="application.state | stateLabel" [tone]="stateTone(application.state)" />
+                  </td>
+                  <td class="num tl-num score">{{ application.score ?? '-' }}</td>
+                  <td class="num tl-num">
+                    {{ application.document_counts.verified }} / {{ application.document_counts.total }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        @if (total() > pageSize) {
+          <tl-pager label="Queue pages" [total]="total()" [limit]="pageSize" [offset]="offset()" (offsetChange)="goToOffset($event)" />
+        }
+      </div>
+    }
+  }
+}

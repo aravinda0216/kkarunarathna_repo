@@ -14,11 +14,14 @@ def _conditions(
     action: str | None,
     from_date: date | None,
     to_date: date | None,
+    entity_id: str | None = None,
 ) -> list[ColumnElement[bool]]:
     """One condition per filter given; the date range is inclusive on business_date."""
     conditions: list[ColumnElement[bool]] = []
     if entity is not None:
         conditions.append(AuditLogEntry.entity == entity)
+    if entity_id is not None:
+        conditions.append(AuditLogEntry.entity_id == entity_id)
     if actor_id is not None:
         conditions.append(AuditLogEntry.actor_id == actor_id)
     if action is not None:
@@ -48,11 +51,13 @@ class AuditLogRepository:
         offset: int = 0,
         from_date: date | None = None,
         to_date: date | None = None,
+        *,
+        entity_id: str | None = None,
     ) -> list[AuditLogEntry]:
         """Entries matching every given filter, newest first (ids are sequential)."""
         statement = (
             select(AuditLogEntry)
-            .where(*_conditions(entity, actor_id, action, from_date, to_date))
+            .where(*_conditions(entity, actor_id, action, from_date, to_date, entity_id))
             .order_by(AuditLogEntry.id.desc())
             .limit(limit)
             .offset(offset)
@@ -73,11 +78,13 @@ class AuditLogCounter:
         action: str | None = None,
         from_date: date | None = None,
         to_date: date | None = None,
+        *,
+        entity_id: str | None = None,
     ) -> int:
         """How many entries match the filters, ignoring paging."""
         statement = (
             select(func.count())
             .select_from(AuditLogEntry)
-            .where(*_conditions(entity, actor_id, action, from_date, to_date))
+            .where(*_conditions(entity, actor_id, action, from_date, to_date, entity_id))
         )
         return int(self._session.execute(statement).scalar_one())

@@ -1,0 +1,109 @@
+{
+ "group": "I",
+ "stories": [
+  "E4-S3",
+  "E7-S5",
+  "E9-S2",
+  "E9-S3",
+  "E11-S2",
+  "E11-S3"
+ ],
+ "features": [
+  "F084",
+  "F085",
+  "F086",
+  "F087",
+  "F162",
+  "F163",
+  "F164",
+  "F165",
+  "F166",
+  "F190",
+  "F191",
+  "F192",
+  "F193",
+  "F194",
+  "F195",
+  "F196",
+  "F197",
+  "F225",
+  "F226",
+  "F227",
+  "F228",
+  "F229",
+  "F230",
+  "F231",
+  "F232",
+  "F233",
+  "F234"
+ ],
+ "status": "final",
+ "proposed_by": "generator",
+ "proposed_at": "2026-12-20",
+ "notes": [
+  "UI specs: e2e/tests/stories/E4-S3,E7-S5,E9-S2,E9-S3 (backend :8000 SEED_DEMO_DATA=true, frontend :4200; restart backend between runs).",
+  "E11-S2: bash scripts/ci/test_init_sh.sh (spare ports) with ports free; E11-S3 tests under backend/tests/architecture, security, performance, integration.",
+  "Generator-run (not a verdict): backend 2234 passed 1 xfailed 100% cov, ruff/mypy clean; frontend 577 passed, lint+tsc clean; 28 Playwright passed (18 skipped by design).",
+  "Design critic still to run for E4-S3, E7-S5, E9-S2, E9-S3 (>=7 each criterion).",
+  "Debt cleared in be58601: disburse split below 50 lines; test_real_tree_has_no_oversized_file_or_function is no longer xfail and must PASS on the real tree."
+ ],
+ "test_checks": [
+  {
+   "id": "T-I01",
+   "command": "cd backend && uv run --frozen pytest -q --cov=src -p no:cacheprovider && uv run ruff check . && uv run mypy src/",
+   "expect": "all pass"
+  },
+  {
+   "id": "T-I02",
+   "command": "cd frontend && npx ng test --watch=false && npm run lint && npx tsc --noEmit -p tsconfig.app.json",
+   "expect": "all pass"
+  },
+  {
+   "id": "T-I03",
+   "command": "bash scripts/ci/test_init_sh.sh",
+   "expect": "all PASS, ports 8000/4200 free beforehand"
+  },
+  {
+   "id": "T-I04",
+   "command": "cd backend && uv run --frozen pytest tests/architecture tests/security tests/performance tests/integration -q -p no:cacheprovider -rx",
+   "expect": "all pass, zero xfail/xpass (layering, float-money, schema parity, PII, append-only, p95, NFR-13 length gate on real tree)"
+  },
+  {
+   "id": "T-I05",
+   "command": "python scripts/ci/quality_gate.py --backend-cov backend/coverage.xml --frontend-cov frontend/coverage/coverage-summary.json (from repo root, after pytest --cov=src --cov-report=xml:coverage.xml in backend and the frontend coverage run)",
+   "expect": "exit 0 on the real tree"
+  },
+  {
+   "id": "T-I06",
+   "command": "bash scripts/ci/test_init_sh_default_ports.sh (from repo root with 8000/4200 free)",
+   "expect": "exit 0: health 200 on :8000, frontend 200 on :4200, backend bound to 127.0.0.1, second run exits 1 with the port message, SIGTERM frees both ports"
+  }
+ ],
+ "playwright_checks": [
+  {
+   "id": "P-I01",
+   "command": "cd e2e && npx --no-install playwright test tests/stories/E4-S3.spec.ts tests/stories/E7-S5.spec.ts tests/stories/E9-S2.spec.ts tests/stories/E9-S3.spec.ts --reporter=line",
+   "expect": "all pass"
+  }
+ ],
+ "design_checks": [
+  {
+   "id": "D-I01..04",
+   "criterion": "E4-S3, E7-S5, E9-S2, E9-S3 honour their mockups and the Ledger language",
+   "expect": "every criterion >= 7",
+   "status": "pending (design critic not run in this evaluation)"
+  }
+ ],
+ "finalized_by": "evaluator",
+ "finalized_at": "2026-12-20",
+ "amendments": [
+  {
+   "date": "2026-12-20",
+   "checks": [
+    "T-I05",
+    "T-I06"
+   ],
+   "reason": "Re-evaluation 012: T-I05 wording did not give explicit coverage paths (CI form of quality_gate.py now stated); T-I06 was prose, now the executable script scripts/ci/test_init_sh_default_ports.sh. Status stays final."
+  }
+ ]
+}

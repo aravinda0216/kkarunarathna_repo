@@ -9,6 +9,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
+from src.config.masking import redact_text
 from src.repository.models.policy import PolicyVersionRow
 from src.repository.policy_seed import build_version_row
 from src.repository.policy_version_repository import PolicyVersionRepository
@@ -78,6 +79,7 @@ class PolicyService:
             errors.append({"product_code": None, "field": "change_note", "message": _NOTE_MESSAGE})
         if errors:
             raise ValidationError(_INVALID_MESSAGE, errors=errors)
+        note = redact_text(note)
         policy = (
             document
             if isinstance(document, PolicyDocument)

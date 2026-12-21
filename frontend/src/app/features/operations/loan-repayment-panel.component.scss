@@ -1,0 +1,62 @@
+@use '../../shared/styles/ledger-table' as ledger;
+@use './panel';
+
+@include panel.panel;
+@include ledger.ledger-table;
+
+.table-card {
+  margin-top: 16px;
+}
+
+// The visually hidden header cell is absolutely positioned; without a positioned ancestor inside
+// the scroller it escapes the clip and widens the page at 360 px.
+.table-scroll {
+  position: relative;
+}
+
+th.id {
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  background: transparent;
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+tr.selected td,
+tr.selected th.id {
+  background: var(--tl-accent-soft);
+}
+
+.action {
+  text-align: right;
+  white-space: nowrap;
+}
+
+.empty {
+  margin-top: 16px;
+}
+
+.pay,
+.result {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--mat-sys-outline-variant);
+}
+
+.pay-title {
+  margin: 0 0 4px;
+  color: var(--tl-ink);
+  font: var(--mat-sys-title-small);
+}
+
+.was {
+  margin-left: 8px;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
+tl-error-alert {
+  display: block;
+  margin-top: 12px;
+}

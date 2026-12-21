@@ -1,0 +1,49 @@
+@use '../../shared/styles/ledger-table' as ledger;
+
+:host {
+  display: block;
+}
+
+@include ledger.ledger-table;
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin-bottom: 16px;
+
+  mat-form-field {
+    min-width: 220px;
+  }
+}
+
+.count {
+  margin: 0 0 0 auto;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-large);
+}
+
+.loading {
+  margin: 24px 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.retry {
+  margin-top: 12px;
+}
+
+th.id {
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  background: transparent;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.action {
+  min-width: 112px;
+  text-align: right;
+  white-space: nowrap;
+}

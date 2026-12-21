@@ -113,3 +113,62 @@ coverage: backend 100% (1450 tests), frontend 99.40%
 learned_rules: 3
 blocked_stories: none
 next_action: Start group G (routers for E5-S5, E6-S2, E8-S4, E10-S3 plus remaining stories). Screens must use the Ledger tokens (--tl-*) and .tl-eyebrow/.tl-num utilities. Carry the open design WARNs D-F06..D-F11 into group G UI work. Open questions: payment_status derivation (needed before group H); whether leaving DOCS_PENDING must return to resume_state (data-models line 57 vs baseline test).
+
+=== Session 8 ===
+date: 2026-12-14T03:56:00Z
+mode: full
+groups_completed: [A, B, C, D, E, F]
+groups_remaining: [G, H, I, J]
+current_group: G (halted at usage limit, per user instruction to hold, push and stop)
+current_stories: [E4-S2, E5-S5, E6-S2, E7-S3, E8-S4, E10-S3]
+sprint_contract: sprint-contracts/group-G.json (status proposed, 31 features; evaluator finalisation was interrupted mid-edit)
+last_commit: see git log ("chore: start group G")
+features_passing: 139 / 240
+coverage: backend 100% (1450 tests), frontend 99.40%
+learned_rules: 3
+blocked_stories: none
+next_action: Resume group G: evaluator finalises group-G.json (it was fixing the portfolio-sum probe to read through the ORM and making schema validation unconditional), then implement batches with checkpoint commit+push. Before finalising group-G.json: its embedded API-G01..G04 and T-G07 probes are OLDER than the scratch versions in /tmp/claude-501/s/186093584061/scratchpad/g/ (scratch is not durable; if it is gone, regenerate). Reconcile them: T-G07 body is headed/prints 'T-G08' and lacks the #VALIDATOR# splice; s_g01+validator.py need SCHEMA_PATH=specs/design/api-contracts.schema.json; S-G01 schema names must match (ApplicationPage, LoanPage, AuditEntryPage); anchor validator regexes and reject float for number. Security review of the probes: no BLOCK. Open spec questions: DOCS_PENDING resume_state rule; payment_status derivation (needed before group H).
+
+=== Session 9 ===
+date: 2026-12-20
+mode: full
+groups_completed: [A, B, C, D, E, F, G]
+groups_remaining: [H, I, J]
+current_group: none (G complete)
+sprint_contract: sprint-contracts/group-G.json
+features_passing: 170 / 240
+coverage: backend 100% (2020 tests), frontend 99.68%
+blocked_stories: none
+next_action: Start group H. Open spec questions: payment_status derivation (needed before group H); DOCS_PENDING resume_state rule.
+
+=== Session 9 (cont.) ===
+date: 2026-12-20
+groups_completed: [A, B, C, D, E, F, G, H]
+groups_remaining: [I, J]
+current_group: none (H complete)
+sprint_contract: sprint-contracts/group-H.json
+features_passing: see features.json (all group H passing)
+coverage: backend 100% (2128 tests), frontend 419 tests
+blocked_stories: none
+decisions: payment_status uses AMD-003 (mockup rule), specs/design/amendments/AMD-003-instalment-payment-status.md
+next_action: Start group I. Open: DOCS_PENDING resume_state rule. Design nits from group H critic (non-blocking): E9-S1 table caption size and double active nav underline, E10-S4 override row heights, staff pages overflow at 360, Apply out-of-range banner 2px under hint, E4-S4 dialog lacks eyebrow.
+
+=== Session 9 (cont. 2) ===
+date: 2026-12-20
+groups_completed: [A, B, C, D, E, F, G, H, I]
+groups_remaining: [J]
+current_group: none (I complete)
+sprint_contract: sprint-contracts/group-I.json
+coverage: backend 100% (2235 tests), frontend 577 tests
+blocked_stories: none
+notes: disburse split below 50 lines (NFR-13 length gate now enforced on the real tree). Design nits still open (non-blocking): stray 1px rule at table card bottom-left; row tint skips first column; inner-table clipping at 360 with no scroll hint; staff H1 sizes inconsistent.
+next_action: Start group J. Open: DOCS_PENDING resume_state rule.
+
+=== Session 9 (cont. 3) ===
+date: 2026-12-20
+groups_completed: [A, B, C, D, E, F, G, H, I, J]
+groups_remaining: []
+features_passing: 240 / 240
+sprint_contract: sprint-contracts/group-J.json
+notes: Journeys run via `npm run test:journeys` (separate Playwright project) on a freshly restarted backend (SEED_DEMO_DATA=true). Screen specs share backend state: run per group or with --workers=1 (group H regression flakes at 6 workers). F238 asserts NPA count rises by the EOD-reported NPA moves, not a literal +1. Weak spots accepted: F235 does not assert decision outcome; F236 does not assert repayment allocation breakdown.
+open: DOCS_PENDING resume_state rule undecided; non-blocking design nits (1px table rule, row tint skips first column, inner-table clipping at 360, staff H1 sizes); commit security review of e2f65ce did not complete (HTTP 429).

@@ -80,7 +80,7 @@ kkarunarathna_repo/                                  # repo root (GitHub reposit
 │   │   │       └── operations_views.py              # EodResult, BucketChange, PortfolioView, aggregates
 │   │   ├── config/                                  # Layer 2: settings, logging, masking, constants
 │   │   │   ├── __init__.py
-│   │   │   ├── settings.py                          # Settings (DATABASE_URL, LOG_LEVEL, CORS_ORIGINS, SEED_DEMO_DATA, SEED_DIR)
+│   │   │   ├── settings.py                          # Settings (APP_ENV, AUTH_MODE, LOG_LEVEL, CORS_ORIGINS, SEED_DEMO_DATA, SEED_DIR, SESSION_*)
 │   │   │   ├── context.py                           # correlation_id_var ContextVar + accessors
 │   │   │   ├── masking.py                           # mask_pan, mask_aadhaar, mask_pii(text|dict)
 │   │   │   ├── logging_config.py                    # JsonFormatter, PiiRedactionFilter, configure_logging()

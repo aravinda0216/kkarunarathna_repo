@@ -21,6 +21,12 @@ class LoanRepository:
     def get(self, loan_id: str) -> Loan | None:
         return self._session.get(Loan, loan_id)
 
+    def get_by_application_id(self, application_id: str) -> Loan | None:
+        """The loan of an application (at most one: application_id is unique), or None."""
+        return self._session.scalars(
+            select(Loan).where(Loan.application_id == application_id)
+        ).one_or_none()
+
     def list(
         self,
         states: Collection[str] | None = None,

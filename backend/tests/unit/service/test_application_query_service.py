@@ -116,6 +116,38 @@ def test_detail_carries_loan_and_override_for_staff_only(
     assert owner.loan_id == loan.id
 
 
+def test_decision_comment_is_hidden_from_the_applicant(
+    session: Session, queries: ApplicationQueryService
+) -> None:
+    application = make_application(session)
+    DecisionRepository(session).add(
+        make_decision(
+            session,
+            application.id,
+            "APPROVE",
+            decided_by="u-underwriter",
+            decided_by_role="UNDERWRITER",
+            comment="Internal: income proof is thin",
+        )
+    )
+    assert queries.get(application.id, ADMIN).decision.comment == "Internal: income proof is thin"
+    owner = queries.get(application.id, APPLICANT)
+    assert owner.decision.comment is None
+    assert all(d.comment is None for d in owner.decisions)
+
+
+def test_loan_lookup_uses_the_application_id_index(
+    session: Session, queries: ApplicationQueryService
+) -> None:
+    application = make_application(session)
+    other = make_application(session)
+    loan = make_loan(session, other.id)
+    DecisionRepository(session).add(make_decision(session, application.id, "AUTO_APPROVE"))
+    DecisionRepository(session).add(make_decision(session, other.id, "AUTO_APPROVE"))
+    assert queries.get(application.id, ADMIN).loan_id is None
+    assert queries.get(other.id, ADMIN).loan_id == loan.id
+
+
 def test_reason_code_missing_from_pinned_policy_gets_a_placeholder_message(
     session: Session, queries: ApplicationQueryService
 ) -> None:

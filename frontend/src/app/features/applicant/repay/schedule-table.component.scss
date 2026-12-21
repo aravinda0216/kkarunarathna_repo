@@ -1,0 +1,30 @@
+@use '../../../shared/styles/ledger-table' as ledger;
+
+:host {
+  display: block;
+}
+
+@include ledger.ledger-table;
+
+.sched-scroll {
+  overflow-x: auto;
+  max-width: 100%;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--tl-radius-md);
+}
+
+table {
+  min-width: 680px;
+}
+
+.status {
+  white-space: nowrap;
+
+  tl-status-chip + tl-status-chip {
+    margin-left: 6px;
+  }
+}
+
+tr.overdue td:first-child {
+  box-shadow: inset 4px 0 0 var(--mat-sys-error);
+}

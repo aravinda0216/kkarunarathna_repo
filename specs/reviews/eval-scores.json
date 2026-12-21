@@ -1,237 +1,498 @@
 [
-  {
-    "group": "A",
-    "story_id": "E1-S5",
-    "page": "/",
-    "iteration": 1,
-    "timestamp": "2026-12-12T00:00:00Z",
-    "viewports": [
-      1280,
-      375,
-      360
-    ],
-    "scores": {
-      "design_quality": 5,
-      "originality": 3,
-      "craft": 5,
-      "functionality": 4
-    },
-    "weights": {
-      "design_quality": 0.75,
-      "originality": 0.5,
-      "craft": 0.5,
-      "functionality": 1.5
-    },
-    "weighted": 4.23,
-    "threshold": 6,
-    "per_criterion_minimum": 4,
-    "verdict": "FAIL",
-    "failing_criteria": [
-      "weighted_average",
-      "originality"
-    ],
-    "screenshots_dir": "specs/reviews/screenshots/group-A/",
-    "critique": [
-      "BLOCKER (functionality/craft, D-A02, AC5): 'Sign out' mat-button renders #1a1b1f on #005cbb = 2.66:1 contrast (axe color-contrast, serious, signed-in state at 360 and 1280). Cause: Material's '.mat-toolbar .mat-mdc-button-base.mat-unthemed' rule resets --mat-button-text-label-text-color to var(--mat-toolbar-container-text-color, on-surface), overriding the host-level token in toolbar.component.ts. Fix: set --mat-toolbar-container-background-color: var(--mat-sys-primary) and --mat-toolbar-container-text-color: var(--mat-sys-on-primary) on .toolbar (or mat.toolbar-overrides in the theme) instead of background/color; mockup uses an outlined white toolbar button (border rgba(255,255,255,.7)).",
-      "BLOCKER (functionality, D-A02): no visible keyboard focus on 'Sign out' - computed outline is none and the M3 state layer is primary-on-primary (invisible). Fix: include mat.strong-focus-indicators() in the theme, or add '.toolbar :focus-visible { outline: 3px solid var(--mat-sys-on-primary); outline-offset: 2px }' covering buttons (mockup uses amber #ffd08a focus inside the toolbar). Also the global ':focus-visible' outline is var(--mat-sys-primary), which is invisible on any primary surface (skip link sits over the toolbar).",
-      "Design quality / theme fidelity: mockups specify a deep navy primary (#1f4b7a), cool-grey page background (#f4f5f7), Segoe UI/Roboto stack and a brand mark + semibold wordmark. The build uses the stock M3 mat.$azure-palette (#005cbb, brighter consumer blue) with a lavender-tinted surface (#f9f9ff) and a regular-weight text-only title. Derive a custom primary palette around #1f4b7a (mat.$... generated via ng generate @angular/material:theme-color) and set the body/content background to a neutral surface-container token.",
-      "Originality 3: raw Material 3 defaults (azure palette, default typography, default toolbar). Add the mockup's logo SVG next to 'TrueLend', font-weight 600 on the brand, and the mockup's toolbar shadow (shadow-1) to separate toolbar from content.",
-      "Craft: role label uses --mat-sys-label-small (11px) - too small for primary identity info; use label-medium (12-14px) with ~0.9 opacity as in mockup. Brand uses title-large weight 400; mockup is 1.25rem/600. Content padding 16px at all widths; mockup uses 24px desktop / 16px x 12px below 720px.",
-      "Positives: no horizontal overflow at 360/375/1280; long display names ellipsize correctly; skip link appears on first Tab and targets #main-content; brand link has a clear 3px white focus ring; single <main> landmark; colours flow through --mat-sys tokens (no hex literals); signed-out shell has zero axe violations."
-    ]
+ {
+  "group": "A",
+  "story_id": "E1-S5",
+  "page": "/",
+  "iteration": 1,
+  "timestamp": "2026-12-12T00:00:00Z",
+  "viewports": [
+   1280,
+   375,
+   360
+  ],
+  "scores": {
+   "design_quality": 5,
+   "originality": 3,
+   "craft": 5,
+   "functionality": 4
   },
-  {
-    "group": "A",
-    "story_id": "E1-S5",
-    "page": "/",
-    "iteration": 2,
-    "timestamp": "2026-12-12T00:00:00Z",
-    "viewports": [
-      1280,
-      375
-    ],
-    "scores": {
-      "design_quality": 7,
-      "originality": 5,
-      "craft": 7,
-      "functionality": 8
-    },
-    "weights": {
-      "design_quality": 0.75,
-      "originality": 0.5,
-      "craft": 0.5,
-      "functionality": 1.5
-    },
-    "weighted": 7.15,
-    "threshold": 6,
-    "per_criterion_minimum": 4,
-    "verdict": "PASS",
-    "failing_criteria": [],
-    "also_clears_manifest_threshold_7": true,
-    "screenshots_dir": "specs/reviews/screenshots/group-A/iter-2/",
-    "axe": "0 violations (wcag2a/aa, wcag21a/aa) at 375 and 1280, signed-in and signed-out",
-    "critique": [
-      "RESOLVED: Sign out is now an outlined white button (#fff on #1f4b7a, border rgba(255,255,255,.7)); axe color-contrast passes in signed-in state.",
-      "RESOLVED: Keyboard focus on brand and Sign out is a 3px #ffd08a amber outline with 2px offset; skip link uses a white chip with a 3px #c25e00 outline. Tab order is skip link, brand, Sign out.",
-      "RESOLVED: Theme matches mockup: toolbar #1f4b7a, body #f4f5f7, bank logo mark plus 20px/600 wordmark, subtle toolbar shadow, main padding 24px desktop and 16px 12px mobile, toolbar 64px/56px.",
-      "Minor (craft): identity-role 'Underwriter' is 12px/500 at full white, so it differs from the 14px/500 name only by size. Drop it to weight 400 with opacity ~0.85 to get a clearer secondary tier, as the mockup does.",
-      "Minor (originality 5): visually faithful to the mockup, but the shell is still a stock mat-toolbar plus outlined button. Distinctiveness will come from feature screens. Optionally add a role chip or avatar initials to the identity block.",
-      "Minor: body font-family resolves to 'Roboto' only. The mockup stack is 'Segoe UI', Roboto, sans-serif. Add a fallback stack so a failed Roboto load does not fall back to the browser serif default."
-    ]
+  "weights": {
+   "design_quality": 0.75,
+   "originality": 0.5,
+   "craft": 0.5,
+   "functionality": 1.5
   },
-  {
-    "group": "F",
-    "story_id": "E2-S5",
-    "page": "/sign-in, /apply, /workbench, /admin",
-    "iteration": 3,
-    "timestamp": "2026-12-13T00:00:00Z",
-    "viewports": [
-      360,
-      1280
-    ],
-    "scores": {
-      "design_quality": 6,
-      "originality": 6,
-      "craft": 6,
-      "functionality": 7
-    },
-    "weights": {
-      "design_quality": 1.5,
-      "originality": 1.5,
-      "craft": 0.75,
-      "functionality": 0.75
-    },
-    "weighted": 6.17,
-    "threshold": 7,
-    "threshold_source": "project-manifest.json evaluation.design_score_threshold",
-    "per_criterion_minimum": 5,
-    "verdict": "FAIL",
-    "failing_criteria": [
-      "weighted_average",
-      "design_quality",
-      "originality",
-      "craft",
-      "functionality"
-    ],
-    "screenshots_dir": "specs/reviews/design/group-F/",
-    "critique": [
-      "BLOCK (D-F01, toolbar.component.ts): at <=479px the compact toolbar collides. Row 2 holds the business-date chip (194px) + identity + Sign out, so .identity (flex:1 1 0) shrinks to 32px at 360px: name ellipsizes to 'Arj...'/'Pri...'/'Vik...' and .identity-role (no overflow handling, scrollWidth 86-97px) paints underneath the Sign out button. At 320px Sign out drops to a third row and role still overflows. v2 was readable at 360; this is a regression. Fix: put the business-date chip on its own row (or order it last / hide behind the date below 480px), give .identity min-width:0 and overflow:hidden + text-overflow:ellipsis on .identity-role, and keep Sign out flex:none.",
-      "WARN (D-F02, admin portfolio.routes.ts / audit-log.routes.ts): Portfolio and Audit log tabs render a completely blank area (empty Routes arrays), while Applications shows an empty state. Add the shared empty state to each placeholder until the owning stories land.",
-      "WARN (D-F03, error-alert.component.ts): alert has no leading icon (mockup .alert .ico) and the error container uses a 1px full-strength error border; it reads as a generic pink box. Add the error icon and a softer border.",
-      "WARN (D-F04, theme/_truelend-theme.scss / sign-in): keyboard focus on the filled 'Sign in' button shows only the M3 state-layer lightening (outline none, mat-focus-indicator display none); mockup specifies a 3px #c25e00 focus ring. Include mat.strong-focus-indicators or a :focus-visible outline for filled buttons.",
-      "Improvements verified: role-tinted avatars (white on #1f4b7a/#5b3f8c/#00696b/#8a4b00/#3f4a5c, all AA); h1 weight 600 on all pages; alert title on its own line; empty-state icon primary at 0.6 opacity; toolbar chip/role at 14px label-large. axe wcag2a/aa: 0 violations on all captured states at 360 and 1280. Role routing (/apply, /workbench, /admin), sign-out and guard redirect to /sign-in all work."
-    ]
+  "weighted": 4.23,
+  "threshold": 6,
+  "per_criterion_minimum": 4,
+  "verdict": "FAIL",
+  "failing_criteria": [
+   "weighted_average",
+   "originality"
+  ],
+  "screenshots_dir": "specs/reviews/screenshots/group-A/",
+  "critique": [
+   "BLOCKER (functionality/craft, D-A02, AC5): 'Sign out' mat-button renders #1a1b1f on #005cbb = 2.66:1 contrast (axe color-contrast, serious, signed-in state at 360 and 1280). Cause: Material's '.mat-toolbar .mat-mdc-button-base.mat-unthemed' rule resets --mat-button-text-label-text-color to var(--mat-toolbar-container-text-color, on-surface), overriding the host-level token in toolbar.component.ts. Fix: set --mat-toolbar-container-background-color: var(--mat-sys-primary) and --mat-toolbar-container-text-color: var(--mat-sys-on-primary) on .toolbar (or mat.toolbar-overrides in the theme) instead of background/color; mockup uses an outlined white toolbar button (border rgba(255,255,255,.7)).",
+   "BLOCKER (functionality, D-A02): no visible keyboard focus on 'Sign out' - computed outline is none and the M3 state layer is primary-on-primary (invisible). Fix: include mat.strong-focus-indicators() in the theme, or add '.toolbar :focus-visible { outline: 3px solid var(--mat-sys-on-primary); outline-offset: 2px }' covering buttons (mockup uses amber #ffd08a focus inside the toolbar). Also the global ':focus-visible' outline is var(--mat-sys-primary), which is invisible on any primary surface (skip link sits over the toolbar).",
+   "Design quality / theme fidelity: mockups specify a deep navy primary (#1f4b7a), cool-grey page background (#f4f5f7), Segoe UI/Roboto stack and a brand mark + semibold wordmark. The build uses the stock M3 mat.$azure-palette (#005cbb, brighter consumer blue) with a lavender-tinted surface (#f9f9ff) and a regular-weight text-only title. Derive a custom primary palette around #1f4b7a (mat.$... generated via ng generate @angular/material:theme-color) and set the body/content background to a neutral surface-container token.",
+   "Originality 3: raw Material 3 defaults (azure palette, default typography, default toolbar). Add the mockup's logo SVG next to 'TrueLend', font-weight 600 on the brand, and the mockup's toolbar shadow (shadow-1) to separate toolbar from content.",
+   "Craft: role label uses --mat-sys-label-small (11px) - too small for primary identity info; use label-medium (12-14px) with ~0.9 opacity as in mockup. Brand uses title-large weight 400; mockup is 1.25rem/600. Content padding 16px at all widths; mockup uses 24px desktop / 16px x 12px below 720px.",
+   "Positives: no horizontal overflow at 360/375/1280; long display names ellipsize correctly; skip link appears on first Tab and targets #main-content; brand link has a clear 3px white focus ring; single <main> landmark; colours flow through --mat-sys tokens (no hex literals); signed-out shell has zero axe violations."
+  ]
+ },
+ {
+  "group": "A",
+  "story_id": "E1-S5",
+  "page": "/",
+  "iteration": 2,
+  "timestamp": "2026-12-12T00:00:00Z",
+  "viewports": [
+   1280,
+   375
+  ],
+  "scores": {
+   "design_quality": 7,
+   "originality": 5,
+   "craft": 7,
+   "functionality": 8
   },
-  {
-    "group": "F",
-    "story_id": "E2-S5",
-    "page": "/sign-in, /apply, /workbench, /admin",
-    "iteration": 4,
-    "timestamp": "2026-12-13T00:00:00Z",
-    "viewports": [
-      320,
-      360,
-      1280
-    ],
-    "scores": {
-      "design_quality": 6,
-      "originality": 6,
-      "craft": 7,
-      "functionality": 8
-    },
-    "weights": {
-      "design_quality": 1.5,
-      "originality": 1.5,
-      "craft": 0.75,
-      "functionality": 0.75
-    },
-    "weighted": 6.5,
-    "threshold": 7,
-    "threshold_source": "project-manifest.json evaluation.design_score_threshold",
-    "per_criterion_minimum": 5,
-    "verdict": "FAIL",
-    "failing_criteria": [
-      "weighted_average"
-    ],
-    "calibration_profile_result": {
-      "weights": {
-        "design_quality": 0.75,
-        "originality": 0.5,
-        "craft": 0.5,
-        "functionality": 1.5
-      },
-      "weighted": 7.08,
-      "threshold": 6,
-      "per_criterion_minimum": 4,
-      "verdict": "PASS"
-    },
-    "screenshots_dir": "specs/reviews/design/group-F/",
-    "critique": [
-      "RESOLVED D-F01 (toolbar.component.ts): at 320/360 identity and Sign out share a row with no overlap (identity 16-254, Sign out 266-344 at 360). Full name and role render without truncation for all roles. The 'Business date:' prefix is clipped visually and still in the text content. Toolbar height is 138px.",
-      "RESOLVED D-F02: Portfolio and Audit log tabs show empty states (list icon, history icon) that match Applications.",
-      "RESOLVED D-F03: the error alert has a leading error_outline icon and a 4px error left accent.",
-      "RESOLVED D-F04: the filled Sign in button shows a 3px rgb(194,94,0) outline with a 2px offset on :focus-visible. Sign out on primary shows a 3px #ffd08a ring.",
-      "WARN (D-F05, new, toolbar.component.ts + shell.component.ts): the <=479px reorder gives .brand order:1, but the projected <nav> keeps order:0, so the nav renders BEFORE the brand. On /workbench and /admin, row 1 is [Workbench|Admin Dashboard] followed by the TrueLend logo pushed right, and the business-date chip wraps onto its own right-aligned row. On /apply, row 1 is the nav, row 2 is brand+date and row 3 is identity. The generator's claim that row 1 is brand+date does not hold for any signed-in role. The brand's position changes by role, and the order is the reverse of the desktop and mockup order (brand first). Fix: give the nav an explicit order in the media query (e.g. ::ng-deep nav or a host class with order:6 and flex-basis:100%) so that the rows are brand+date / identity+Sign out / nav. Alternatively, collapse the nav into a menu below 480px.",
-      "WARN (D-F06, toolbar.component.ts): the mobile chrome is 138px tall (17% of an 800px viewport) and becomes 3 visual rows once the nav is counted. Making it sticky would make this worse. Fixing D-F05 so the nav sits on its own compact row, or using a menu, would cut it to about 100px.",
-      "MINOR (admin tabs): after a tab is clicked, the active tab keeps a grey focus/state-layer background (visible on Audit log at 320). This is acceptable Material behaviour but reads as a second selection style.",
-      "Originality unchanged at 6: the UI is still M3 defaults (Roboto, pill filled button, mat-tab-nav, stock list radio rows) with a brand primary, role-tinted avatars and a custom toolbar chip. Nothing in this iteration moved identity.",
-      "axe wcag2a/aa: 0 violations on all 27 captured states at 320/360/1280. No horizontal overflow at any width. Routing, sign-out and the guard redirect to /sign-in all work at every width."
-    ]
+  "weights": {
+   "design_quality": 0.75,
+   "originality": 0.5,
+   "craft": 0.5,
+   "functionality": 1.5
   },
-  {
-    "group": "F",
-    "story_id": "E2-S5",
-    "page": "/sign-in, /apply, /workbench, /admin",
-    "iteration": 5,
-    "design_language_iteration": 1,
-    "timestamp": "2026-12-13T00:00:00Z",
-    "viewports": [
-      320,
-      360,
-      1280
-    ],
-    "scores": {
-      "design_quality": 7,
-      "originality": 7,
-      "craft": 7,
-      "functionality": 8
-    },
-    "weights": {
-      "design_quality": 1.5,
-      "originality": 1.5,
-      "craft": 0.75,
-      "functionality": 0.75
-    },
-    "weighted": 7.17,
-    "threshold": 7,
-    "threshold_source": "project-manifest.json design_score_threshold; contract D-F01 requires >=7 on every criterion",
-    "per_criterion_minimum": 7,
-    "verdict": "PASS",
-    "failing_criteria": [],
-    "calibration_profile_result": {
-      "weights": {
-        "design_quality": 0.75,
-        "originality": 0.5,
-        "craft": 0.5,
-        "functionality": 1.5
-      },
-      "weighted": 7.46,
-      "threshold": 6,
-      "per_criterion_minimum": 4,
-      "verdict": "PASS"
-    },
-    "screenshots_dir": "specs/reviews/design/group-F/ (*-v5.png)",
-    "critique": [
-      "PASS at the bar with no margin: DQ, O and C are each exactly 7. A regression of one point on any of them fails D-F01.",
-      "WARN (D-F07, admin-tabs.component.ts): .tabs has overflow-x:auto, which also clips on the y axis, so the 3px copper :focus-visible outline loses its top and bottom. A keyboard-focused tab renders as two vertical copper bars, at 1280 and 360, which read as dividers and use the same copper as the active underline. This was present in v4 (one bar) and was not flagged. Fix: use outline-offset:-3px (an inset ring), or add padding-block to .tabs, or use a box-shadow inset ring on .tab:focus-visible.",
-      "WARN (D-F08, sign-in.page.html/.scss): the brand panel at >=960px is about 700px tall, but its content sits only at the top (the mark) and the bottom (the copy). Roughly 380px of empty navy remains between them. The headline is capped at about 210px of a 460px panel, so 'Loan products, configured not coded.' breaks with 'coded.' as an orphan. Fix: widen the headline measure (about 14 to 18ch), move the copy block up or centre it vertically, or fill the panel (for example ledger rows or the lifecycle as a vertical ruled list).",
-      "WARN (D-F09, sign-in.page.scss): at 320px the Apply-Underwrite-Disburse-Repay line wraps, leaving '- Repay' alone on a second line that starts with a dash. Fix: wrap whole step+rule units (inline-flex with nowrap per step), or hide the connectors and stack the steps below 360px.",
-      "WARN (D-F10, sign-in.page.scss): at 360px the role chip sits inline in five rows, but for Arjun Kapoor it wraps below the name ('Administrator' is the longest chip). The row structure is inconsistent within one list. Fix: at <480px always stack the chip under the name, as at 320px, or let the name ellipsize.",
-      "WARN (D-F11, _truelend-theme.scss role tokens): the Operations role colour (#8a4b00 brown stripe/avatar) and the copper selection accent (#a34a14/#c25e00) are nearly the same hue. Meera Iyer's unselected row reads as half-selected next to the real selected state. Fix: move Operations to a distinct hue (for example olive or slate-green) or make the selection use a non-stripe signal.",
-      "WARN (D-F06 carried, toolbar.component.ts): the <=479px chrome is now 147px (up from 138), 18% of an 800px viewport. The D-F05 order fix is verified: brand+date, then identity+Sign out, then nav, for every role at 320 and 360.",
-      "MINOR (page-header usage, workbench/apply pages): /admin has a subtitle but /workbench and /apply do not, and both use the generic 'Nothing here yet' empty-state title, while admin uses specific titles. Hover on the sign-in rows is only a slightly darker border and gives weak feedback.",
-      "Originality 6 -> 7: there is now a custom toolbar (gradient, copper rule, boxed mark, two-weight wordmark, outlined tabular date chip), a custom split sign-in with role stripes, squared avatars and chips, custom non-Material tabs, and copper eyebrows and rules. It is held at 7, not 8, because the type is still Roboto, the shell pages are the common 'title + accent rule + dashed empty card' pattern, and the ledger texture is a faint graph-paper grid that is barely visible.",
-      "Verified: axe wcag2a/aa reports 0 violations on all 24 scanned states at 320/360/1280. No horizontal overflow. Roboto 400/500/700 is loaded. Radio keyboard focus shows a 3px #c25e00 ring with a copper fill. The Sign in button focus ring is 3px #c25e00 with a 2px offset, and the Sign out ring is 3px #ffd08a. Role routing, sign-out, and the guard redirect to /sign-in work at every width. The grey admin-tab hover from v4 is resolved."
-    ]
+  "weighted": 7.15,
+  "threshold": 6,
+  "per_criterion_minimum": 4,
+  "verdict": "PASS",
+  "failing_criteria": [],
+  "also_clears_manifest_threshold_7": true,
+  "screenshots_dir": "specs/reviews/screenshots/group-A/iter-2/",
+  "axe": "0 violations (wcag2a/aa, wcag21a/aa) at 375 and 1280, signed-in and signed-out",
+  "critique": [
+   "RESOLVED: Sign out is now an outlined white button (#fff on #1f4b7a, border rgba(255,255,255,.7)); axe color-contrast passes in signed-in state.",
+   "RESOLVED: Keyboard focus on brand and Sign out is a 3px #ffd08a amber outline with 2px offset; skip link uses a white chip with a 3px #c25e00 outline. Tab order is skip link, brand, Sign out.",
+   "RESOLVED: Theme matches mockup: toolbar #1f4b7a, body #f4f5f7, bank logo mark plus 20px/600 wordmark, subtle toolbar shadow, main padding 24px desktop and 16px 12px mobile, toolbar 64px/56px.",
+   "Minor (craft): identity-role 'Underwriter' is 12px/500 at full white, so it differs from the 14px/500 name only by size. Drop it to weight 400 with opacity ~0.85 to get a clearer secondary tier, as the mockup does.",
+   "Minor (originality 5): visually faithful to the mockup, but the shell is still a stock mat-toolbar plus outlined button. Distinctiveness will come from feature screens. Optionally add a role chip or avatar initials to the identity block.",
+   "Minor: body font-family resolves to 'Roboto' only. The mockup stack is 'Segoe UI', Roboto, sans-serif. Add a fallback stack so a failed Roboto load does not fall back to the browser serif default."
+  ]
+ },
+ {
+  "group": "F",
+  "story_id": "E2-S5",
+  "page": "/sign-in, /apply, /workbench, /admin",
+  "iteration": 3,
+  "timestamp": "2026-12-13T00:00:00Z",
+  "viewports": [
+   360,
+   1280
+  ],
+  "scores": {
+   "design_quality": 6,
+   "originality": 6,
+   "craft": 6,
+   "functionality": 7
+  },
+  "weights": {
+   "design_quality": 1.5,
+   "originality": 1.5,
+   "craft": 0.75,
+   "functionality": 0.75
+  },
+  "weighted": 6.17,
+  "threshold": 7,
+  "threshold_source": "project-manifest.json evaluation.design_score_threshold",
+  "per_criterion_minimum": 5,
+  "verdict": "FAIL",
+  "failing_criteria": [
+   "weighted_average",
+   "design_quality",
+   "originality",
+   "craft",
+   "functionality"
+  ],
+  "screenshots_dir": "specs/reviews/design/group-F/",
+  "critique": [
+   "BLOCK (D-F01, toolbar.component.ts): at <=479px the compact toolbar collides. Row 2 holds the business-date chip (194px) + identity + Sign out, so .identity (flex:1 1 0) shrinks to 32px at 360px: name ellipsizes to 'Arj...'/'Pri...'/'Vik...' and .identity-role (no overflow handling, scrollWidth 86-97px) paints underneath the Sign out button. At 320px Sign out drops to a third row and role still overflows. v2 was readable at 360; this is a regression. Fix: put the business-date chip on its own row (or order it last / hide behind the date below 480px), give .identity min-width:0 and overflow:hidden + text-overflow:ellipsis on .identity-role, and keep Sign out flex:none.",
+   "WARN (D-F02, admin portfolio.routes.ts / audit-log.routes.ts): Portfolio and Audit log tabs render a completely blank area (empty Routes arrays), while Applications shows an empty state. Add the shared empty state to each placeholder until the owning stories land.",
+   "WARN (D-F03, error-alert.component.ts): alert has no leading icon (mockup .alert .ico) and the error container uses a 1px full-strength error border; it reads as a generic pink box. Add the error icon and a softer border.",
+   "WARN (D-F04, theme/_truelend-theme.scss / sign-in): keyboard focus on the filled 'Sign in' button shows only the M3 state-layer lightening (outline none, mat-focus-indicator display none); mockup specifies a 3px #c25e00 focus ring. Include mat.strong-focus-indicators or a :focus-visible outline for filled buttons.",
+   "Improvements verified: role-tinted avatars (white on #1f4b7a/#5b3f8c/#00696b/#8a4b00/#3f4a5c, all AA); h1 weight 600 on all pages; alert title on its own line; empty-state icon primary at 0.6 opacity; toolbar chip/role at 14px label-large. axe wcag2a/aa: 0 violations on all captured states at 360 and 1280. Role routing (/apply, /workbench, /admin), sign-out and guard redirect to /sign-in all work."
+  ]
+ },
+ {
+  "group": "F",
+  "story_id": "E2-S5",
+  "page": "/sign-in, /apply, /workbench, /admin",
+  "iteration": 4,
+  "timestamp": "2026-12-13T00:00:00Z",
+  "viewports": [
+   320,
+   360,
+   1280
+  ],
+  "scores": {
+   "design_quality": 6,
+   "originality": 6,
+   "craft": 7,
+   "functionality": 8
+  },
+  "weights": {
+   "design_quality": 1.5,
+   "originality": 1.5,
+   "craft": 0.75,
+   "functionality": 0.75
+  },
+  "weighted": 6.5,
+  "threshold": 7,
+  "threshold_source": "project-manifest.json evaluation.design_score_threshold",
+  "per_criterion_minimum": 5,
+  "verdict": "FAIL",
+  "failing_criteria": [
+   "weighted_average"
+  ],
+  "calibration_profile_result": {
+   "weights": {
+    "design_quality": 0.75,
+    "originality": 0.5,
+    "craft": 0.5,
+    "functionality": 1.5
+   },
+   "weighted": 7.08,
+   "threshold": 6,
+   "per_criterion_minimum": 4,
+   "verdict": "PASS"
+  },
+  "screenshots_dir": "specs/reviews/design/group-F/",
+  "critique": [
+   "RESOLVED D-F01 (toolbar.component.ts): at 320/360 identity and Sign out share a row with no overlap (identity 16-254, Sign out 266-344 at 360). Full name and role render without truncation for all roles. The 'Business date:' prefix is clipped visually and still in the text content. Toolbar height is 138px.",
+   "RESOLVED D-F02: Portfolio and Audit log tabs show empty states (list icon, history icon) that match Applications.",
+   "RESOLVED D-F03: the error alert has a leading error_outline icon and a 4px error left accent.",
+   "RESOLVED D-F04: the filled Sign in button shows a 3px rgb(194,94,0) outline with a 2px offset on :focus-visible. Sign out on primary shows a 3px #ffd08a ring.",
+   "WARN (D-F05, new, toolbar.component.ts + shell.component.ts): the <=479px reorder gives .brand order:1, but the projected <nav> keeps order:0, so the nav renders BEFORE the brand. On /workbench and /admin, row 1 is [Workbench|Admin Dashboard] followed by the TrueLend logo pushed right, and the business-date chip wraps onto its own right-aligned row. On /apply, row 1 is the nav, row 2 is brand+date and row 3 is identity. The generator's claim that row 1 is brand+date does not hold for any signed-in role. The brand's position changes by role, and the order is the reverse of the desktop and mockup order (brand first). Fix: give the nav an explicit order in the media query (e.g. ::ng-deep nav or a host class with order:6 and flex-basis:100%) so that the rows are brand+date / identity+Sign out / nav. Alternatively, collapse the nav into a menu below 480px.",
+   "WARN (D-F06, toolbar.component.ts): the mobile chrome is 138px tall (17% of an 800px viewport) and becomes 3 visual rows once the nav is counted. Making it sticky would make this worse. Fixing D-F05 so the nav sits on its own compact row, or using a menu, would cut it to about 100px.",
+   "MINOR (admin tabs): after a tab is clicked, the active tab keeps a grey focus/state-layer background (visible on Audit log at 320). This is acceptable Material behaviour but reads as a second selection style.",
+   "Originality unchanged at 6: the UI is still M3 defaults (Roboto, pill filled button, mat-tab-nav, stock list radio rows) with a brand primary, role-tinted avatars and a custom toolbar chip. Nothing in this iteration moved identity.",
+   "axe wcag2a/aa: 0 violations on all 27 captured states at 320/360/1280. No horizontal overflow at any width. Routing, sign-out and the guard redirect to /sign-in all work at every width."
+  ]
+ },
+ {
+  "group": "F",
+  "story_id": "E2-S5",
+  "page": "/sign-in, /apply, /workbench, /admin",
+  "iteration": 5,
+  "design_language_iteration": 1,
+  "timestamp": "2026-12-13T00:00:00Z",
+  "viewports": [
+   320,
+   360,
+   1280
+  ],
+  "scores": {
+   "design_quality": 7,
+   "originality": 7,
+   "craft": 7,
+   "functionality": 8
+  },
+  "weights": {
+   "design_quality": 1.5,
+   "originality": 1.5,
+   "craft": 0.75,
+   "functionality": 0.75
+  },
+  "weighted": 7.17,
+  "threshold": 7,
+  "threshold_source": "project-manifest.json design_score_threshold; contract D-F01 requires >=7 on every criterion",
+  "per_criterion_minimum": 7,
+  "verdict": "PASS",
+  "failing_criteria": [],
+  "calibration_profile_result": {
+   "weights": {
+    "design_quality": 0.75,
+    "originality": 0.5,
+    "craft": 0.5,
+    "functionality": 1.5
+   },
+   "weighted": 7.46,
+   "threshold": 6,
+   "per_criterion_minimum": 4,
+   "verdict": "PASS"
+  },
+  "screenshots_dir": "specs/reviews/design/group-F/ (*-v5.png)",
+  "critique": [
+   "PASS at the bar with no margin: DQ, O and C are each exactly 7. A regression of one point on any of them fails D-F01.",
+   "WARN (D-F07, admin-tabs.component.ts): .tabs has overflow-x:auto, which also clips on the y axis, so the 3px copper :focus-visible outline loses its top and bottom. A keyboard-focused tab renders as two vertical copper bars, at 1280 and 360, which read as dividers and use the same copper as the active underline. This was present in v4 (one bar) and was not flagged. Fix: use outline-offset:-3px (an inset ring), or add padding-block to .tabs, or use a box-shadow inset ring on .tab:focus-visible.",
+   "WARN (D-F08, sign-in.page.html/.scss): the brand panel at >=960px is about 700px tall, but its content sits only at the top (the mark) and the bottom (the copy). Roughly 380px of empty navy remains between them. The headline is capped at about 210px of a 460px panel, so 'Loan products, configured not coded.' breaks with 'coded.' as an orphan. Fix: widen the headline measure (about 14 to 18ch), move the copy block up or centre it vertically, or fill the panel (for example ledger rows or the lifecycle as a vertical ruled list).",
+   "WARN (D-F09, sign-in.page.scss): at 320px the Apply-Underwrite-Disburse-Repay line wraps, leaving '- Repay' alone on a second line that starts with a dash. Fix: wrap whole step+rule units (inline-flex with nowrap per step), or hide the connectors and stack the steps below 360px.",
+   "WARN (D-F10, sign-in.page.scss): at 360px the role chip sits inline in five rows, but for Arjun Kapoor it wraps below the name ('Administrator' is the longest chip). The row structure is inconsistent within one list. Fix: at <480px always stack the chip under the name, as at 320px, or let the name ellipsize.",
+   "WARN (D-F11, _truelend-theme.scss role tokens): the Operations role colour (#8a4b00 brown stripe/avatar) and the copper selection accent (#a34a14/#c25e00) are nearly the same hue. Meera Iyer's unselected row reads as half-selected next to the real selected state. Fix: move Operations to a distinct hue (for example olive or slate-green) or make the selection use a non-stripe signal.",
+   "WARN (D-F06 carried, toolbar.component.ts): the <=479px chrome is now 147px (up from 138), 18% of an 800px viewport. The D-F05 order fix is verified: brand+date, then identity+Sign out, then nav, for every role at 320 and 360.",
+   "MINOR (page-header usage, workbench/apply pages): /admin has a subtitle but /workbench and /apply do not, and both use the generic 'Nothing here yet' empty-state title, while admin uses specific titles. Hover on the sign-in rows is only a slightly darker border and gives weak feedback.",
+   "Originality 6 -> 7: there is now a custom toolbar (gradient, copper rule, boxed mark, two-weight wordmark, outlined tabular date chip), a custom split sign-in with role stripes, squared avatars and chips, custom non-Material tabs, and copper eyebrows and rules. It is held at 7, not 8, because the type is still Roboto, the shell pages are the common 'title + accent rule + dashed empty card' pattern, and the ledger texture is a faint graph-paper grid that is barely visible.",
+   "Verified: axe wcag2a/aa reports 0 violations on all 24 scanned states at 320/360/1280. No horizontal overflow. Roboto 400/500/700 is loaded. Radio keyboard focus shows a 3px #c25e00 ring with a copper fill. The Sign in button focus ring is 3px #c25e00 with a 2px offset, and the Sign out ring is 3px #ffd08a. Role routing, sign-out, and the guard redirect to /sign-in work at every width. The grey admin-tab hover from v4 is resolved."
+  ]
+ },
+ {
+  "group": "G",
+  "story_id": "E4-S2",
+  "page": "/policy",
+  "iteration": 1,
+  "timestamp": "2026-12-14T14:35:30Z",
+  "scored_by": "evaluator acting as design-critic (procedure in .claude/agents/design-critic.md; no sub-agent tool available in this session)",
+  "viewports": [
+   360,
+   1280
+  ],
+  "scores": {
+   "design_quality": 7,
+   "originality": 8,
+   "craft": 6,
+   "functionality": 8
+  },
+  "weights": {
+   "design_quality": 1.5,
+   "originality": 1.5,
+   "craft": 0.75,
+   "functionality": 0.75
+  },
+  "weighted": 7.33,
+  "threshold": 7,
+  "threshold_source": "project-manifest.json design_score_threshold; contract D-G01 requires >= 7 on every criterion",
+  "per_criterion_minimum": 7,
+  "verdict": "FAIL",
+  "failing_criteria": [
+   "craft"
+  ],
+  "calibration_profile_result": {
+   "weights": {
+    "design_quality": 0.75,
+    "originality": 0.5,
+    "craft": 0.5,
+    "functionality": 1.5
+   },
+   "weighted": 7.46,
+   "threshold": 6,
+   "per_criterion_minimum": 4,
+   "verdict": "PASS"
+  },
+  "screenshots_dir": "specs/reviews/design/group-G/",
+  "critique": [
+   "Craft 6 (BLOCKER for D-G01): at 1280 px the threshold grid is not aligned. Measured .mat-mdc-text-field-wrapper heights: Product name 56, Auto-approve score 56, Minimum age 92, Annual interest rate 76. The matTextSuffix (<span matTextSuffix class=\"affix\"> in product-panel.component.html:44) is laid out as a tall block, so every suffixed field (min/max age, min/max tenure, annual rate) is taller than its neighbours, with empty space under the value. The '% p.a.' suffix wraps to two lines (48 x 38 px). Fix: keep the suffix on one line (white-space: nowrap) and let it size to content without stretching the infix, so all fields in a row share the 56 px M3 height. At 360 px the heights are consistent, so the defect is in the desktop grid column width / affix styling.",
+   "Design quality 7: the success colour is off-brand and off-mockup. --tl-success resolves to var(--mat-sys-tertiary) from mat.$blue-palette = rgb(52,61,255) #343dff, used on the 'No errors' pills, the publish-bar check icon and left rule, and the score band's approve zone. Mockup E4-S2.html defines --success:#1d6a39 and --success-container:#dff1e5 (green), which fits the navy/amber Ledger palette. Electric blue next to the #1f4b7a navy reads as a second, competing primary, and blue for 'approve' is a weak semantic. Fix: map --tl-success (or a page-level token) to the mockup green. This is a theme-level token, so check other screens that use it.",
+   "Minor: in the panel header, the 'No errors' / '3 errors' pill sits flush against the expand chevron (no gap) at 1280.",
+   "Originality 8: distinctive Ledger treatment. Navy ledger-lined hero with the active-version card (v1 in amber, published/by/products), product-code tags, one-line product summaries in the panel headers, numbered document chips, Indian-format 'Shown as' helpers under money fields, and a 300-900 score band with reject/review/approve zones and a legend.",
+   "Functionality 8: errors are inline and field-level with the exact AC wording. The sticky publish bar counts errors ('3 fields need attention. Publish is disabled until every error is fixed.') and Publish is disabled. Each panel header shows its own error count. No horizontal overflow at 360 or 1280. When scrolled to the end, the sticky bar does not hide content (bar top 705 > last panel bottom 689 at 1280x800). Long chip labels ellipsize at 360. P-G01 keyboard and axe checks pass."
+  ]
+ },
+ {
+  "group": "G",
+  "story_id": "E4-S2",
+  "page": "/policy",
+  "iteration": 3,
+  "timestamp": "2026-12-20T00:00:00Z",
+  "viewports": [
+   1280,
+   360
+  ],
+  "scores": {
+   "design_quality": 8,
+   "originality": 8,
+   "craft": 8,
+   "functionality": 8
+  },
+  "threshold": 7,
+  "per_criterion_minimum": 7,
+  "verdict": "PASS",
+  "failing_criteria": [],
+  "screenshots_dir": "specs/reviews/design/group-G/",
+  "critique": [
+   "Design-critic re-score (specs/reviews/design/group-G/design-critic.md) accepted. Evaluator re-measured at HEAD: all 10 threshold-field wrappers 56 px at 1280 and 360, no horizontal overflow."
+  ]
+ },
+ {
+  "group": "H",
+  "evaluation": 11,
+  "timestamp": "2026-12-20T00:00:00Z",
+  "stories": [
+   "E4-S4",
+   "E6-S3",
+   "E6-S4",
+   "E7-S4",
+   "E9-S1",
+   "E10-S4",
+   "E10-S5",
+   "E11-S1"
+  ],
+  "verdict": "PASS_PENDING_DESIGN",
+  "design_status": "pending (D-H01..D-H06 run separately by design-critic)",
+  "checks": {
+   "API-H01": "PASS",
+   "T-H01": "PASS",
+   "T-H02": "PASS",
+   "T-H03": "PASS",
+   "T-H04": "PASS",
+   "P-H01": "PASS",
+   "P-H02": "PASS",
+   "P-H03": "PASS",
+   "P-H04": "PASS",
+   "P-H05": "PASS",
+   "P-H06": "PASS",
+   "D-H01..D-H06": "PENDING",
+   "architecture": "PASS"
   }
+ },
+ {
+  "group": "I",
+  "evaluation": 13,
+  "timestamp": "2026-12-20T00:00:00Z",
+  "stories": [
+   "E4-S3",
+   "E7-S5",
+   "E9-S2",
+   "E9-S3",
+   "E11-S2",
+   "E11-S3"
+  ],
+  "verdict": "PASS",
+  "design_status": "PASS (design critic specs/reviews/design/group-I/design-critic.md, all criteria >= 7, D-I01 re-scored after 0c732d0)",
+  "checks": {
+   "T-I01": "PASS",
+   "T-I02": "PASS",
+   "T-I03": "PASS",
+   "T-I04": "PASS",
+   "T-I05": "PASS",
+   "T-I06": "PASS",
+   "P-I01": "PASS",
+   "architecture": "PASS",
+   "D-I01": "PASS",
+   "D-I02": "PASS",
+   "D-I03": "PASS",
+   "D-I04": "PASS",
+   "regression E4-S2": "PASS",
+   "regression E4-S4": "PASS"
+  },
+  "head": "5adea49"
+ },
+ {
+  "group": "J",
+  "iteration": 1,
+  "timestamp": "2026-12-20T00:00:00Z",
+  "stories": [
+   "E11-S4"
+  ],
+  "verdict": "PASS",
+  "design_status": "n/a (UI-only e2e group)",
+  "checks": {
+   "T-J01": "PASS",
+   "T-J02": "PASS",
+   "P-J01 run1": "PASS",
+   "P-J01 run2": "PASS",
+   "P-J02": "PASS",
+   "regression A": "PASS",
+   "regression F": "PASS",
+   "regression G": "PASS",
+   "regression H": "PASS (serial; flaky at default workers, pre-existing shared-state)",
+   "regression I": "PASS"
+  },
+  "head": "4b9687f"
+ },
+ {
+  "group": "G",
+  "iteration": "re-eval",
+  "timestamp": "2026-12-20T00:00:00Z",
+  "head": "cdcb8c4",
+  "verdict": "FAIL (as written: A-G06, A-G07, T-G10 stale); no product defect found",
+  "design_status": "D-G01 existing critic evidence; no UI change in diff",
+  "checks": {
+   "API-G01..G04": "PASS",
+   "S-G01": "PASS",
+   "T-G01..T-G09": "PASS (T-G08 100% cov)",
+   "T-G10": "FAIL stale (98.21/98.5 < 99.40)",
+   "T-G11": "PASS",
+   "T-G12": "PASS",
+   "P-G01": "PASS (1 flake in 4 runs)",
+   "A-G01..A-G05,A-G08": "PASS",
+   "A-G06": "FAIL stale",
+   "A-G07": "FAIL stale",
+   "D-G02": "PASS"
+  }
+ },
+ {
+  "group": "H",
+  "iteration": "re-eval",
+  "timestamp": "2026-12-20T00:00:00Z",
+  "head": "cdcb8c4",
+  "verdict": "PASS",
+  "design_status": "D-H01..06 existing critic evidence; no UI change in diff",
+  "checks": {
+   "API-H01": "PASS",
+   "T-H01": "PASS",
+   "T-H02": "PASS",
+   "T-H03": "PASS (2287 passed, 100%)",
+   "T-H04": "PASS (578 passed)",
+   "P-H01..P-H06": "PASS (workers=1, fresh seeded backend each)"
+  }
+ },
+ {
+  "group": "I",
+  "iteration": "re-eval",
+  "timestamp": "2026-12-20T00:00:00Z",
+  "head": "cdcb8c4",
+  "verdict": "PASS",
+  "design_status": "D-I01..04 existing critic evidence; no UI change in diff",
+  "checks": {
+   "T-I01": "PASS (same as T-H03)",
+   "T-I02": "PASS (same as T-H04)",
+   "T-I03": "PASS",
+   "T-I04": "PASS (156 passed)",
+   "T-I05": "PASS (needs --backend-cov/--frontend-cov args; command as written fails on paths)",
+   "T-I06": "PASS (manual: health 200, FE 200, bound 127.0.0.1, occupied exit 1, SIGTERM frees ports)",
+   "P-I01": "PASS (28 passed, 18 skipped; one backend restart for all four specs)"
+  }
+ },
+ {
+  "group": "G",
+  "iteration": "re-eval-2",
+  "timestamp": "2026-12-20T00:00:00Z",
+  "head": "1340f5f",
+  "verdict": "PASS",
+  "design_status": "D-G01 existing critic evidence (8/8/8/8, design-critic.md); no UI change besides repayment-form",
+  "checks": {
+   "API-G01..G04": "PASS",
+   "S-G01": "PASS",
+   "T-G01..T-G09": "PASS (T-G06 613 FE tests; T-G08 2287 tests, 100% cov)",
+   "T-G10": "PASS (stmts 99.72, lines 99.87; lint+tsc clean)",
+   "T-G11": "PASS (52 passed)",
+   "T-G12": "PASS",
+   "P-G01": "PASS (3/3 runs, backend restarted seed=true each, --workers=1; 5 passed 5 skipped by design)",
+   "A-G01..A-G08": "PASS",
+   "D-G02": "PASS"
+  },
+  "notes": [
+   "A-G06 as amended is narrower: spec files policy-editor.page.spec.ts (320) and policy-editor.store.spec.ts (393) exceed 300 lines at HEAD and are not caught"
+  ]
+ },
+ {
+  "group": "H",
+  "iteration": "re-eval-3",
+  "timestamp": "2026-12-20T00:00:00Z",
+  "head": "1340f5f",
+  "verdict": "PASS",
+  "design_status": "D-H01..D-H06 existing critic evidence (all >= 7, specs/reviews/design/group-H/design-critic.md); no UI change besides repayment-form",
+  "checks": {
+   "API-H01": "PASS (2/2 fresh restarts, 58 bodies schema-valid, 8 loan schedules, AMD-003 UNPAID/PARTIALLY_PAID/PAID + overdue hold)",
+   "T-H01": "PASS (54)",
+   "T-H02": "PASS (27 tests, contract said 25)",
+   "T-H03": "PASS (2287 tests, 100% cov, ruff, mypy 130 files)",
+   "T-H04": "PASS (613 FE tests, lint, tsc)",
+   "P-H01..P-H06": "PASS (--workers=1, backend restarted seed=true per spec: 5, 10, 10, 4, 6, 5 passed)",
+   "architecture greps": "PASS",
+   "D-H01..D-H06": "PASS (critic evidence)"
+  },
+  "notes": [
+   "T-H02 count drifted from 25 to 27 (new tests); expectation text is stale, not a failure"
+  ]
+ }
 ]

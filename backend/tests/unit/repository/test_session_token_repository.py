@@ -2,7 +2,7 @@
 
 import hashlib
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 
 import pytest
 from sqlalchemy import text
@@ -119,3 +119,22 @@ def test_revoke_is_false_for_unknown_or_already_revoked_tokens(
     assert tokens.revoke("unknown", stamp) is False
     assert tokens.revoke(token, stamp) is True
     assert tokens.revoke(token, datetime(2026, 12, 13)) is False
+
+
+NOW = datetime(2026, 12, 12, 10, 0, 0)
+
+
+def test_resolve_enforces_expiry_and_idle_timeout(tokens: SessionTokenRepository) -> None:
+    token = tokens.issue("u-admin", NOW, NOW + timedelta(hours=8))
+    idle = timedelta(minutes=30)
+    assert tokens.resolve(token, NOW + timedelta(minutes=29), idle) is not None
+    # the use at +29 min moved the idle window
+    assert tokens.resolve(token, NOW + timedelta(minutes=58), idle) is not None
+    assert tokens.resolve(token, NOW + timedelta(minutes=89), idle) is None
+    assert tokens.resolve(token) is not None  # no clock given: no time checks
+
+
+def test_resolve_rejects_a_token_past_its_expiry(tokens: SessionTokenRepository) -> None:
+    token = tokens.issue("u-admin", NOW, NOW + timedelta(minutes=10))
+    assert tokens.resolve(token, NOW + timedelta(minutes=10), None) is None
+    assert tokens.resolve(token, NOW + timedelta(minutes=9), None) is not None

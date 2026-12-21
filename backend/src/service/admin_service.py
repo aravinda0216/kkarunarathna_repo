@@ -7,6 +7,7 @@ from collections.abc import Collection
 
 from sqlalchemy.orm import Session
 
+from src.config.masking import redact_text
 from src.repository.application_repository import ApplicationRepository
 from src.repository.decision_repository import DecisionRepository
 from src.repository.ids import IdSequenceRepository
@@ -81,6 +82,7 @@ class AdminService:
         original = self._original_rejection(app)
         trimmed = comment.strip()
         self._validate(app, reason_code, trimmed)
+        trimmed = redact_text(trimmed)
         self._states.transition(app, ApplicationState.OVERRIDDEN, admin)
         override = self._store_override(app, original, reason_code, trimmed, admin)
         self._audit_override(override, admin)

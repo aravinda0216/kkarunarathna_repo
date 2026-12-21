@@ -74,6 +74,8 @@ class AuditService:
         offset: int = 0,
         from_date: date | None = None,
         to_date: date | None = None,
+        *,
+        entity_id: str | None = None,
     ) -> list[AuditEntryView]:
         """Entries newest first, filtered by entity, actor, action and inclusive date range."""
         entries = self._repository.query(
@@ -84,6 +86,7 @@ class AuditService:
             offset=offset,
             from_date=from_date,
             to_date=to_date,
+            entity_id=entity_id,
         )
         names = self._users.display_names({entry.actor_id for entry in entries})
         return [
@@ -112,6 +115,8 @@ class AuditService:
         action: AuditAction | str | None = None,
         from_date: date | None = None,
         to_date: date | None = None,
+        *,
+        entity_id: str | None = None,
     ) -> int:
         """How many entries match the same filters as `query`, ignoring paging."""
         return self._counter.count(
@@ -120,4 +125,5 @@ class AuditService:
             action=None if action is None else AuditAction(action).value,
             from_date=from_date,
             to_date=to_date,
+            entity_id=entity_id,
         )

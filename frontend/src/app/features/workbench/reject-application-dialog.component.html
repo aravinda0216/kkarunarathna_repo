@@ -1,0 +1,39 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <p class="tl-eyebrow dialog-eyebrow">Final decision</p>
+  <h2 mat-dialog-title>Reject application {{ data.applicationId }}</h2>
+  <mat-dialog-content>
+    @if (codesState().status === 'loading') {
+      <p class="loading" role="status">Loading reason codes</p>
+    }
+    <tl-error-alert
+      title="Reason codes unavailable"
+      [message]="codesState().status === 'failed' ? 'The reason codes of policy v' + data.policyVersion + ' could not be loaded. Close this dialog and try again.' : null"
+    />
+
+    <mat-form-field appearance="outline" class="field">
+      <mat-label>Reason code</mat-label>
+      <select matNativeControl formControlName="reason_code" required>
+        <option value="">Choose a reason code</option>
+        @for (code of codes(); track code.code) {
+          <option [value]="code.code">{{ code.code }} - {{ code.internal_description }}</option>
+        }
+      </select>
+      <mat-hint>From policy v{{ data.policyVersion }}, the version this application was decided under</mat-hint>
+      @if (form.controls.reason_code.touched && form.controls.reason_code.invalid) {
+        <mat-error>Choose a reason code</mat-error>
+      }
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="field">
+      <mat-label>Comment</mat-label>
+      <textarea matInput rows="3" formControlName="comment" required [attr.maxlength]="maxComment"></textarea>
+      @if (form.controls.comment.touched && form.controls.comment.invalid) {
+        <mat-error>Enter a comment explaining the rejection</mat-error>
+      }
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="submit" [disabled]="!canConfirm()">Reject application</button>
+  </mat-dialog-actions>
+</form>

@@ -1,0 +1,36 @@
+<form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <p class="tl-eyebrow dialog-eyebrow">Stub release</p>
+  <h2 mat-dialog-title>Disburse loan <span class="mono">{{ data.loan.id }}</span></h2>
+  <mat-dialog-content>
+    <p class="who">
+      {{ data.loan.applicant_name }}, {{ data.loan.product_name }}. Single full release@if (data.businessDate; as date) {
+        on business date <strong>{{ date | date: 'd MMM y' }}</strong>}.
+    </p>
+    <tl-error-alert title="Could not disburse" [message]="errorMessage()" />
+
+    <mat-form-field appearance="outline" class="field">
+      <mat-label>Release amount (equals approved amount)</mat-label>
+      <input matInput readonly aria-readonly="true" class="tl-num" [value]="data.loan.approved_amount | inrMoney" />
+    </mat-form-field>
+
+    <mat-form-field appearance="outline" class="field">
+      <mat-label>Funding source</mat-label>
+      <select matNativeControl formControlName="funding_source" required>
+        <option value="">Choose a funding source</option>
+        @for (source of sources; track source) {
+          <option [value]="source">{{ source }}</option>
+        }
+      </select>
+      <mat-hint>Stub rail: records the source and returns a synthetic reference</mat-hint>
+      @if (form.controls.funding_source.hasError('required')) {
+        <mat-error>Choose a funding source</mat-error>
+      }
+    </mat-form-field>
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close>Cancel</button>
+    <button mat-flat-button type="submit" [disabled]="submitting()">
+      {{ submitting() ? 'Disbursing' : 'Confirm disbursement' }}
+    </button>
+  </mat-dialog-actions>
+</form>

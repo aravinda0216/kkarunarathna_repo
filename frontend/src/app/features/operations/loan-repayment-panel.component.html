@@ -1,0 +1,124 @@
+<section class="panel" aria-labelledby="rp-heading">
+  <h2 id="rp-heading" class="panel-title">Post a repayment</h2>
+
+  <form class="inline-form" role="search" (submit)="$event.preventDefault(); search()">
+    <mat-form-field appearance="outline">
+      <mat-label>Search ACTIVE loans</mat-label>
+      <input matInput type="search" autocomplete="off" [formControl]="query" />
+      <mat-hint>Loan id, application id or applicant name</mat-hint>
+    </mat-form-field>
+    <button mat-stroked-button type="submit">Search</button>
+  </form>
+
+  @switch (listState()) {
+    @case ('loading') {
+      <p class="muted" role="status">Loading ACTIVE loans</p>
+    }
+    @case ('failed') {
+      <tl-error-alert title="Could not load" message="The list of ACTIVE loans could not be loaded. Check that the backend is running and try again." />
+      <button mat-stroked-button type="button" (click)="reload()">Try again</button>
+    }
+    @case ('ready') {
+      @if (loans().length === 0) {
+        <p class="muted empty" role="status">
+          @if (searched() === '') {
+            There are no ACTIVE loans yet. Disburse an approved loan first.
+          } @else {
+            No ACTIVE loans match "{{ searched() }}". Check the loan id or applicant name.
+          }
+        </p>
+      } @else {
+        <div class="table-card">
+          <div class="table-scroll">
+            <table>
+              <caption>ACTIVE loans</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Loan</th>
+                  <th scope="col">Applicant</th>
+                  <th scope="col">Product</th>
+                  <th scope="col" class="num">Outstanding principal</th>
+                  <th scope="col">Bucket</th>
+                  <th scope="col">Next due date</th>
+                  <th scope="col"><span class="sr-only">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (loan of loans(); track loan.id) {
+                  <tr [class.selected]="selected()?.id === loan.id">
+                    <th scope="row" class="mono id">{{ loan.id }}</th>
+                    <td>{{ loan.applicant_name }}</td>
+                    <td>{{ loan.product_name }}</td>
+                    <td class="num tl-num">{{ loan.outstanding_principal | inrMoney }}</td>
+                    <td><tl-status-chip [label]="loan.bucket | bucketLabel" [tone]="bucketTone(loan.bucket)" /></td>
+                    <td class="tl-num">{{ loan.next_due_date ? formatDate(loan.next_due_date) : '' }}</td>
+                    <td class="action">
+                      <button
+                        mat-stroked-button
+                        type="button"
+                        [attr.aria-label]="'Select loan ' + loan.id"
+                        [attr.aria-pressed]="selected()?.id === loan.id"
+                        (click)="select(loan)"
+                      >
+                        Select
+                      </button>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      }
+    }
+  }
+
+  @if (selected(); as loan) {
+    <form class="pay" novalidate (submit)="$event.preventDefault(); post()">
+      <h3 class="pay-title">Repayment for <span class="mono">{{ loan.id }}</span></h3>
+      <p class="note">
+        {{ loan.applicant_name }}, {{ loan.product_name }}. EMI {{ loan.emi | inrMoney }}, overdue {{ loan.total_overdue | inrMoney }}.
+      </p>
+      <div class="inline-form">
+        <mat-form-field appearance="outline">
+          <mat-label>Amount (INR)</mat-label>
+          <input matInput inputmode="decimal" autocomplete="off" [formControl]="amount" />
+          <mat-hint>Up to 2 decimal places. Interest due is cleared first, then principal.</mat-hint>
+          @if (amountError(); as message) {
+            <mat-error>{{ message }}</mat-error>
+          }
+        </mat-form-field>
+        <button mat-flat-button type="submit" class="post" [disabled]="amount.invalid || posting()">Post repayment</button>
+      </div>
+    </form>
+  }
+
+  <tl-error-alert title="Repayment not posted" [message]="errorMessage()" />
+
+  @if (posted(); as done) {
+    <div class="result" role="status" aria-live="polite">
+      <h3 class="pay-title">Repayment posted <span class="mono">{{ done.result.repayment.id }}</span></h3>
+      <dl class="facts">
+        <dt>Amount</dt>
+        <dd class="tl-num">{{ done.result.repayment.amount | inrMoney }}</dd>
+        <dt>Interest allocated</dt>
+        <dd class="tl-num">{{ done.result.repayment.interest_allocated | inrMoney }}</dd>
+        <dt>Principal allocated</dt>
+        <dd class="tl-num">{{ done.result.repayment.principal_allocated | inrMoney }}</dd>
+        <dt>New outstanding principal</dt>
+        <dd class="tl-num">{{ done.result.outstanding_principal | inrMoney }}</dd>
+        <dt>New bucket</dt>
+        <dd>
+          <tl-status-chip [label]="done.result.bucket | bucketLabel" [tone]="bucketTone(done.result.bucket)" />
+          @if (done.result.bucket !== done.previousBucket) {
+            <span class="was">was {{ done.previousBucket | bucketLabel }}</span>
+          }
+        </dd>
+        @if (done.result.next_due_date) {
+          <dt>Next due date</dt>
+          <dd class="tl-num">{{ formatDate(done.result.next_due_date) }}</dd>
+        }
+      </dl>
+    </div>
+  }
+</section>

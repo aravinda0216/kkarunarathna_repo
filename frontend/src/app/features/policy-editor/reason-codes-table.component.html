@@ -1,0 +1,105 @@
+<p class="note">
+  Internal descriptions are for staff. Customer messages are shown to applicants on Apply and Track.
+  Codes the rules engine uses cannot be deleted.
+</p>
+
+<div class="table-card">
+  <div class="table-scroll">
+    <table>
+      <caption>Reason codes in the draft policy</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="col-code">Code</th>
+          <th scope="col">Internal description</th>
+          <th scope="col">Customer message</th>
+          <th scope="col" class="col-actions">Delete</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (entry of entries(); track entry.code) {
+          <tr>
+            <th scope="row" class="code-cell">
+              <span class="code">{{ entry.code }}</span>
+              @if (entry.required) {
+                <span class="lock">Required by engine</span>
+              }
+            </th>
+            <td>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" [formGroup]="entry.form">
+                <mat-label>Internal description<span class="sr-only"> for {{ entry.code }}</span></mat-label>
+                <textarea
+                  matInput
+                  rows="2"
+                  formControlName="internal_description"
+                  [attr.aria-label]="'Internal description for ' + entry.code"
+                ></textarea>
+                @if (message(entry.form.controls.internal_description); as error) {
+                  <mat-error>{{ error }}</mat-error>
+                }
+              </mat-form-field>
+            </td>
+            <td>
+              <mat-form-field appearance="outline" subscriptSizing="dynamic" [formGroup]="entry.form">
+                <mat-label>Customer message<span class="sr-only"> for {{ entry.code }}</span></mat-label>
+                <textarea
+                  matInput
+                  rows="2"
+                  formControlName="customer_message"
+                  [attr.aria-label]="'Customer message for ' + entry.code"
+                ></textarea>
+                @if (message(entry.form.controls.customer_message); as error) {
+                  <mat-error>{{ error }}</mat-error>
+                }
+              </mat-form-field>
+            </td>
+            <td class="actions">
+              <button
+                mat-icon-button
+                type="button"
+                [attr.data-delete]="entry.code"
+                [disabled]="entry.required"
+                [attr.aria-label]="deleteLabel(entry)"
+                [attr.title]="entry.required ? 'Required by the rules engine; cannot be deleted' : null"
+                (click)="removed.emit(entry.code)"
+              >
+                <mat-icon aria-hidden="true">delete</mat-icon>
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<form class="add" #directive="ngForm" [formGroup]="addForm" (ngSubmit)="add(directive)" novalidate aria-labelledby="add-code-heading">
+  <h2 id="add-code-heading">Add reason code</h2>
+  <div class="add-fields">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Code</mat-label>
+      <input matInput [errorStateMatcher]="addMatcher" name="code" formControlName="code" autocomplete="off" placeholder="e.g. R-EMP-01" />
+      @if (message(addForm.controls.code); as error) {
+        <mat-error>{{ error }}</mat-error>
+      } @else {
+        <mat-hint>Format X-XXX-00</mat-hint>
+      }
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Internal description</mat-label>
+      <input matInput [errorStateMatcher]="addMatcher" name="internal_description" formControlName="internal_description" autocomplete="off" />
+      @if (message(addForm.controls.internal_description); as error) {
+        <mat-error>{{ error }}</mat-error>
+      }
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Customer message</mat-label>
+      <input matInput [errorStateMatcher]="addMatcher" name="customer_message" formControlName="customer_message" autocomplete="off" />
+      @if (message(addForm.controls.customer_message); as error) {
+        <mat-error>{{ error }}</mat-error>
+      }
+    </mat-form-field>
+  </div>
+  <div class="add-actions">
+    <button mat-stroked-button type="submit">Add code</button>
+  </div>
+</form>

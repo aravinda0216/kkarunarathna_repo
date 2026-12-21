@@ -1,94 +1,92 @@
-# Evaluator Report — Group E (re-evaluation after self-heal attempt 1)
+# Evaluator Report: Group G re-evaluation at 1340f5f (supersedes the G rows below)
 
-- **Contract:** sprint-contracts/group-E.json (final)
-- **Branch:** feat/truelend-v1, evaluated working tree
-- **Mode:** local. The backend at http://localhost:8000 is orchestrator-managed (`SEED_DEMO_DATA=false`) and was left running. API-E05 and API-E06 used their own :8012 and :8013 servers and released them.
-- **Evaluated:** 2026-12-13T15:10:00Z
-- **Prior failure:** EVAL-E-ROUTE-01 (specs/reviews/eval-failures-008.json). With flat route mounting, `app.dependency_overrides` was ignored.
-- **Fix under test:** backend/src/api/app.py `_bind_to_app` makes a per-app `copy.copy` of each APIRoute, sets `dependency_overrides_provider = app`, and rebuilds `.app` with `wrap_app_with_body_limit(request_response(...), max_body_size)`.
-- **Verdict:** PASS (30/30 features)
+Date: 2026-12-20. Mode: local. Verdict for group G: **PASS** (all non-design checks, D-G01 via existing critic evidence).
 
-## Gate 4: architecture and schema
+Order on one backend (SEED_DEMO_DATA=false, log to .claude/state/process-backend.log): API-G01, API-G02, API-G04, S-G01, API-G03 all PASS. Backend gates T-G01..T-G05, T-G07, T-G09, T-G12 PASS; T-G08 2287 passed, 100% line+branch, no file < 80%. Frontend T-G06 PASS (613 tests), T-G10 PASS (statements 99.72, lines 99.87 vs 99.40; lint and tsc clean). T-G11 PASS (52 passed). A-G01..A-G08 PASS. D-G02 PASS. D-G01 PASS (critic 8/8/8/8).
+P-G01 (E4-S2): 3 of 3 runs PASS (5 passed, 5 skipped by design), backend restarted with seed=true before each, --workers=1. The earlier flake did not recur.
 
-Before the run, the stored check scripts were diffed against the contract commands: 85 of 85 are identical.
+## Amended checks (cf821b6): are they still meaningful?
+- A-G07: yes. Still asserts the files are byte-identical a492b60..761134c, and caps later HEAD changes to exactly dependencies.py, app.py and tests/conftest.py (observed: only those three, matching 95db7a9/1fcb429); any other touched protected file would fail it. Not weakened to always pass.
+- A-G06: partially. Still evaluates 91 group G files and fails on any >= 300 lines at 761134c, so it protects group G's own work. But it no longer sees later growth: at HEAD policy-editor.page.spec.ts is 320 lines and policy-editor.store.spec.ts 393 (grown by E4-S4 and group I), which breach the CLAUDE.md "files < 300" rule. The project quality gate and T-I04 exclude spec files, so this is a known, accepted gap rather than a group G defect. Recommend splitting those two specs.
 
-| Check | Result |
-|---|---|
-| files_must_exist (104 unique) | 104/104 present |
-| A-E01..A-E28 | all exit 0 |
-| S-E01..S-E04 | all exit 0. S-E04 still lists the 5 flat routes. |
+Ports 8000 and 4200 free; only processes I started were stopped. No eval-failures file written (no failures). features.json and source untouched.
 
-## Gate 5: API and test checks
+---
 
-| Check | Result |
-|---|---|
-| API-E01..API-E07 | all exit 0 |
-| API-E06 (DEBUG server log is strict JSON, no tokens or PII) | exit 0. 76 lines, 43 responses clean. |
-| T-E01..T-E18, T-E23..T-E46 | all exit 0 |
-| T-E42 | 707 passed |
-| T-E44 | 1031 passed, coverage 100.00%, every file >= 80% |
-| T-E19..T-E22 | exit 1 as written (IndexError). **PASS under orchestrator ruling:** they exit 0 from temp copies where only the split literal is corrected to `**Bureau flag penalties:**` (data-models.md:623). |
+# Evaluator Report: Re-evaluation of groups G, H, I at cdcb8c4
 
-## Independent probes
+Date: 2026-12-20. Mode: local. Order G, H, I; backend restarted before every probe/spec run (seed false for G probes, true for Playwright); Playwright with --workers=1; frontend ng serve and backend stopped afterwards, ports 8000/4200 free. Design checks D-G/H/I use existing critic results; the diff since 4b9687f touches no UI beyond repayment-form revalidation, proxy.conf.json (127.0.0.1) and an e2e fixture, so no design regression is plausible.
 
-1. **EVAL-E-ROUTE-01 is resolved.**
-   - probe_ovr: `dependency_overrides_provider` is the app on all 6 routes. The `current_actor` override is now invoked on /business-date and gives the same result as the include_router control.
-   - probe_app: the `current_actor` override is invoked on /me and /business-date. The raising clock override is invoked on /business-date and returns 500 with a correlation ID.
-   - probe_every: every dependency on every route was overridden with a raising fake. 17 of 18 overrides were invoked. The 18th, `get_clock_service`, was not reached because auth rejected the probe's bogus token first (401). With a valid token, probe_app shows it is invoked. /health has no dependencies.
-   - probe_min is a pure-FastAPI repro and still shows plain `routes.extend` ignoring overrides. That is expected: the app no longer uses that path.
-2. **Binding regressions (probe_bind, 18 checks): no regressions.**
-   - **Route attributes:** the same 6 unique_ids. 22 attributes are identical: path, methods, name, status_code, response_class, response_model, tags, operation_id, responses, dependencies, response_model_* options, max_body_size, body_field, response_field, dependant, endpoint and strict_content_type.
-   - **Copies, not mutation:** bound routes and their `.app` are distinct objects. The module-level router routes keep provider None.
-   - **OpenAPI:** the document is byte-identical (sorted JSON) to an include_router control app, and the operationIds are unchanged.
-   - **Responses:** a 14-request matrix gives identical status, content type and body to the control. It covers:
-     - /users with valid and invalid `limit` (422)
-     - sign-in with malformed JSON, `{}`, a wrong type and text/plain (all 422 envelopes), and an unknown user (404)
-     - /me (keys exactly display_name, id, profile, role) and /business-date
-     - /health, PUT /health (405) and an unknown path (404)
-     - sign-out: 204, empty body, no content-type
-   - **Body limits:**
-     - A synthetic route with `max_body_size=20` still enforces it after rebinding (200, then 413).
-     - An app-level `max_body_size` applies to create_app routes (413).
-     - A 3 MB body behaves the same as the control.
-   - **Two create_app() instances:** no route objects are shared, and each app is its own provider. An override set on app1 gives 500 there, while app2 returns 200.
-   - **Middleware and handlers:**
-     - User middleware order (outer to inner): CorrelationId, CORS, UnhandledError. The exception-handler keys match the control.
-     - A 500 from an overridden dependency returns the INTERNAL_ERROR envelope with the supplied X-Correlation-ID, and no exception text leaks.
-     - With the configured origin (http://localhost:4200), CORS Allow-Origin is present on the 500 and on the preflight.
-   - **Lifespan:** the call order is startup, then the request (200), then `engine.dispose`.
-3. **Private import `fastapi._body_limit`: ADVISORY, not a defect.**
-   - FastAPI's own `APIRoute.__init__` builds `self.app` with this exact expression in 0.168.0 (routing.py:1324), and `_bind_to_app` reproduces it exactly.
-   - uv.lock pins fastapi 0.168.0, and T-E44 (uv lock) is clean.
-   - The tests in tests/api/test_dependency_overrides.py and the 100% coverage gate exercise this path.
-   - If a future FastAPI moves the module, the failure would be a loud ImportError at app import, not a silent behaviour change.
-   - Residual risk: pyproject declares `fastapi>=0.168.0`, so `uv lock --upgrade` could pull a version without the module. Recommendations:
-     - add an upper bound (`<0.169`), or
-     - fall back to `route.app`'s construction through a public path, or
-     - add a comment linking to routing.py.
-4. **Rule 1 on the live server log: PASS.**
-   - .claude/state/process-backend.log has 144 lines. 142 are strict JSON, with NaN and Infinity rejected. The other 2 are uvicorn's pre-logging-config banners, the same as in earlier groups.
-   - There are 0 raw PAN or Aadhaar matches (all separator and case variants).
-   - There are no Bearer, Authorization or token fields. The only long tokens are correlation UUIDs.
-   - Keys present: timestamp, level, logger, message, correlation_id, method, path, status, duration_ms, color_message.
+## Verdicts
+- Group G: FAIL as written (3 stale checks); no product defect found. API-G01..G04, S-G01, T-G01..T-G09, T-G11, T-G12, A-G01..05, A-G08, D-G02, P-G01 PASS. T-G08: 2287 backend tests, 100% coverage, ruff/mypy clean.
+- Group H: PASS. API-H01, T-H01..T-H04 (2287 backend, 578 frontend), P-H01..P-H06 PASS.
+- Group I: PASS. T-I01..T-I06, P-I01 PASS (28 passed, 18 skipped by design).
 
-## Advisories (carried and new)
+## Findings (stale probe vs product)
+1. A-G06 (files < 300 lines vs merge-base a492b60): reports policy-editor.page.spec.ts 320 and policy-editor.store.spec.ts 393. Stale: the spec files grew in later groups; scripts/ci/quality_gate.py and T-I04 (real-tree oversize test) pass. Product OK.
+2. A-G07 (git diff --quiet a492b60 on dependencies.py, app.py, tests/conftest.py): changed by 95db7a9 (get_settings, require_demo_auth, app.state.settings) and 1fcb429 (autouse seed-off fixture). Stale: intended changes.
+3. T-G10 (frontend coverage >= 99.40%): 98.21% statements, 98.5% lines (578 tests pass, lint and tsc clean). Stale threshold: the ratchet was not carried through groups H/I. Not attributable to the three fix commits (frontend diff is repayment-form plus one test) but I did not measure 4b9687f. Still above the 80% floor.
+4. P-G01 F083 (staff-1280): failed 1 of 4 runs (chip count 3 not 4 after keyboard ArrowDown+Enter, spec line 215), passed 3 reruns. Flaky race; PASS with note.
+5. T-I05 command as written (cd backend, no args) fails on paths; passes with `python3 scripts/ci/quality_gate.py --backend-cov <xml> --frontend-cov frontend/coverage/coverage-summary.json` (the CI form).
+6. P-I01 ran the four specs on one backend restart (contract says restart between runs); all passed.
+7. Contract G says P-G01 runs against SEED_DEMO_DATA=false; ran with true per the evaluation brief. Passed.
+No probe or spec failed because of the intended changes (seed default, expiry, hidden decision comment, CLOSED schedule, loopback bind, 413).
 
-- **Contract text:**
-  - T-E19..T-E22 split on `**Bureau flag penalties**`, but the source has a trailing colon. The contract should be amended.
-  - A-E20 and A-E22 print false-positive matches but exit 0. One is a bureau_stub.py docstring, the other a .pyc file. They should use `--include='*.py'`.
-- **Private import:** `fastapi._body_limit` is pinned but private. See probe 3.
-- **Shared database across app instances:** two create_app() instances share the process-global in-memory engine (StaticPool). If both lifespans are open at the same time, the second startup re-seeds and raises UNIQUE users.id. This predates the change and is not caused by the binding; sequential lifespans work.
-- **Carried from earlier evaluations:**
-  - A 405 response uses code VALIDATION_ERROR (E1-S4).
-  - bearer_token accepts extra whitespace.
-  - EOD re-run on the same date writes a second audit row.
-  - EodResult.last_eod_run_at is naive.
-  - DisbursementService calls the rail before the application state transition.
+## Proposed contract amendments (not applied)
+- A-G06: baseline the diff on the group G final commit, or exclude *.spec.ts as quality_gate.py does.
+- A-G07: baseline on the group G final commit, or replace with a test-based guard.
+- T-G10: lower to the current floor or reference the ratchet in .claude/state/coverage-baseline.txt; decide whether to restore 99.4% by testing the workbench and shared components.
+- T-I05: use the CI form with explicit coverage paths; T-I06 is prose, make it a script.
+- P-G01: harden the keyboard autocomplete step (wait for the option panel before Enter).
 
-## Probe scripts
+Structured failures: specs/reviews/eval-failures-012.json. features.json and source not edited.
 
-/private/tmp/claude-501/s/200846268331/scratchpad/ev/: probe_app.py, probe_ovr.py, probe_min.py, probe_bind.py, probe_every.py, probe_cors.py. Outputs are in run2/.
+---
 
-## Features
+# Evaluator Report: Group J (evaluation 014)
 
-All PASS: F044 F045 F046 F047 F048 F049 F063 F064 F065 F066 F067 F068 F097 F098 F099 F100 F101 F102 F167 F168 F169 F170 F171 F172 F173 F174 F202 F203 F204 F205.
+Date: 2026-12-20
+VERDICT: PASS (no design layer: UI-only e2e group, no mockups)
+
+Contract: sprint-contracts/group-J.json finalised (commit 4b9687f). HEAD under test: e2f65ce plus the contract commit. Mode: local. Backend with SEED_DEMO_DATA=true restarted before every Playwright run; frontend via ng serve on :4200. features.json not edited (per instruction).
+
+## Review of the work (commit e2f65ce, e2e only, no production change)
+- F235 solid on the inline income message and on the receipt policy version (v{before+1}, derived from the active policy). Weak: it only asserts the Decision region is visible, not the decision outcome.
+- F236 asserts the Approved chip, the disbursement snackbar, the 'Payment received' status and the Current bucket. ACTIVE is asserted only through the API at the end, not on the UI after disbursement. The allocation breakdown is not asserted, only the 'Payment received' status.
+- F237 is strong: the override is made through the UI, then the DECISION_OVERRIDDEN audit row (reason code, actor) and the Overridden row in the underwriter queue are asserted.
+- F238 asserts the portfolio NPA count equals before + the NPA moves reported by the EOD response, and the new loan is among them. This is not the literal "+1" in the feature, because seeded loans may also cross 90 DPD. The deviation is documented in the contract. It is not tautological because the count is read from the UI table.
+- F239: scanScreen runs axe (wcag2a/aa/21a/21aa, serious/critical) and a horizontal-overflow check on about 15 screens. Applicant contexts are at 360px and staff contexts at 1280px, set in openAs.
+- Config: the journeys project uses testMatch, and the two screen projects use testIgnore for it. npm test names only the screen projects, so nothing displaces the screen specs. Verified by the per-group runs below.
+
+## Tests
+- [PASS] T-J01 backend: pytest rc=0, coverage 100%, ruff clean, mypy clean (130 files)
+- [PASS] T-J02 frontend: ng test, lint and tsc all rc=0
+
+## Playwright
+- [PASS] P-J02 e2e tsc --noEmit clean
+- [PASS] P-J01 journeys, run 1 (fresh backend): 4 passed
+- [PASS] P-J01 journeys, run 2 (fresh backend): 4 passed
+- [PASS] P-J03 regression A (E1-S5): 14 passed
+- [PASS] regression F (E2-S5): 38 passed
+- [PASS] regression G (E4-S2): 5 passed, 5 skipped by design
+- [PASS] regression I (E4-S3, E7-S5, E9-S2, E9-S3): 28 passed, 18 skipped by design
+- [PASS, with note] regression H (E4-S4, E6-S3, E6-S4, E9-S1, E10-S4, E10-S5): with --workers=1, 40 passed and 20 skipped. At the default 6 workers, 1 test failed (E10-S4 F213, row count 33 vs 31) and 1 did not run, in the first run. A repeat at 6 workers got 37 passed, 1 did not run, rc=1. This is the cross-spec shared-state flake the generator already noted (the specs create applications and policies concurrently). It is not caused by group J: the config change only adds a project and a testIgnore, and the failure is in group H specs that pass serially.
+
+## Notes
+- The journeys change global state (policy version, business date). Run them last, on a fresh backend.
+- Recommendation: run the screen specs with --workers=1, or per spec, in the evaluator and CI to avoid the flake. Follow-up debt: make E10-S4/E4-S3-style specs tolerant of concurrent data.
+- Ports 8000 and 4200 confirmed free. I stopped only the processes I started.
+
+---
+
+# Evaluator Report: Group H (re-evaluation 3, HEAD 1340f5f)
+
+VERDICT: PASS. Design layer from existing critic evidence (all >= 7, no UI change besides repayment-form).
+
+- [PASS] API-H01 run twice, backend restarted fresh with SEED_DEMO_DATA=true each time: 58 live bodies schema-valid, 8 loan schedules checked. AMD-003 payment_status (UNPAID, PARTIALLY_PAID, PAID) and overdue hold for every instalment against the business date, with the EOD outstanding_interest refresh and CLOSED schedule change in place.
+- [PASS] T-H01 54 passed. T-H02 27 passed (contract text says 25, stale count). T-H03 2287 passed, 100% coverage, ruff clean, mypy clean (130 files). T-H04 613 frontend tests, lint, tsc clean.
+- [PASS] P-H01..P-H06 with --workers=1 and a backend restart (seed=true) before each spec: E4-S4 5 passed (5 skipped by design), E6-S3 10, E6-S4 10, E9-S1 4 (4 skipped), E10-S4 6 (6 skipped), E10-S5 5 (5 skipped).
+- [PASS] Architecture greps: no upward imports from repository/types/config, no service-to-api imports, no API-to-repository imports except app.py and dependencies.py (database/session wiring), no hard-coded product ifs, no `any` in frontend source.
+- [PASS] D-H01..D-H06 from design-critic.md.
+
+Ports 8000 and 4200 confirmed free; only processes I started were stopped. features.json and source not edited. No failures, so no new eval-failures file.

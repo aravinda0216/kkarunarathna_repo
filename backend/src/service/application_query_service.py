@@ -77,11 +77,13 @@ class ApplicationQueryService:
         product_code: str | None = None,
         limit: int = 50,
         offset: int = 0,
+        *,
+        oldest_first: bool = False,
     ) -> Page[ApplicationSummary]:
-        """Applications newest first; an applicant sees only their own."""
+        """Applications newest first (or `oldest_first`); an applicant sees only their own."""
         self._require_reader(actor)
         owner = actor.user_id if actor.role is Role.APPLICANT else None
-        rows = self._applications.list(owner, states, product_code)
+        rows = self._applications.list(owner, states, product_code, oldest_first=oldest_first)
         window = rows[offset : offset + limit]
         ids = [row.id for row in window]
         names = self._users.display_names({row.applicant_id for row in window})
@@ -205,7 +207,8 @@ class ApplicationQueryService:
             decided_by_role=None
             if decision.decided_by_role is None
             else Role(decision.decided_by_role),
-            comment=decision.comment,
+            # Staff notes (approve/reject/override comments) are internal, like OverrideView.
+            comment=decision.comment if staff else None,
             decided_at=decision.decided_at,
             business_date=decision.business_date,
         )
@@ -221,10 +224,8 @@ class ApplicationQueryService:
         )
 
     def _loan_id(self, application_id: str) -> str | None:
-        return next(
-            (loan.id for loan in self._loans.list() if loan.application_id == application_id),
-            None,
-        )
+        loan = self._loans.get_by_application_id(application_id)
+        return None if loan is None else loan.id
 
     def _override(self, application_id: str, staff: bool) -> OverrideView | None:
         override = self._overrides.get_for_application(application_id) if staff else None

@@ -1,0 +1,70 @@
+<form class="filters" role="search" aria-label="Filter audit log" (submit)="$event.preventDefault()">
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>Action</mat-label>
+    <select matNativeControl id="action" name="action" (change)="setAction($any($event.target).value)">
+      <option value="" [selected]="query().action === null">All actions</option>
+      @for (action of actions; track action) {
+        <option [value]="action" [selected]="query().action === action">{{ action }}</option>
+      }
+    </select>
+  </mat-form-field>
+  <p class="count tl-num" role="status" aria-live="polite">
+    @if (loadState() === 'ready') {
+      {{ total() }} {{ total() === 1 ? 'entry' : 'entries' }}
+    }
+  </p>
+</form>
+
+@switch (loadState()) {
+  @case ('loading') {
+    <p class="loading" role="status">Loading audit log</p>
+  }
+  @case ('failed') {
+    <tl-error-alert title="Could not load" [message]="loadFailedMessage" />
+    <button mat-stroked-button type="button" class="retry" (click)="reload()">Try again</button>
+  }
+  @case ('ready') {
+    @if (entries().length === 0) {
+      <tl-empty-state
+        title="No audit entries for this action."
+        message="Changes to applications, loans and policies are recorded here."
+        icon="history"
+      />
+    } @else {
+      <div class="table-card">
+        <div class="table-scroll">
+          <table class="audit">
+            <caption>Audit log, newest first. Identifiers are masked; PAN and Aadhaar never appear in full.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Timestamp</th>
+                <th scope="col">Actor</th>
+                <th scope="col">Role</th>
+                <th scope="col">Action</th>
+                <th scope="col">Entity</th>
+                <th scope="col">Entity id</th>
+                <th scope="col" class="num">Policy</th>
+                <th scope="col">Summary</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (entry of entries(); track entry.id) {
+                <tr>
+                  <td class="tl-num nowrap">{{ entry.created_at | date: 'd MMM y, HH:mm' : 'UTC' }} UTC</td>
+                  <td>{{ entry.actor_name === null ? 'System' : redact(entry.actor_name) }}</td>
+                  <td>{{ entry.actor_role === null ? '-' : roleLabels[entry.actor_role] }}</td>
+                  <td class="mono">{{ entry.action }}</td>
+                  <td>{{ redact(entry.entity) }}</td>
+                  <td class="mono">{{ redact(entry.entity_id) }}</td>
+                  <td class="num tl-num">{{ entry.policy_version === null ? '-' : 'v' + entry.policy_version }}</td>
+                  <td class="summary">{{ redact(entry.summary) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <tl-pager label="Audit log pages" [total]="total()" [limit]="pageSize" [offset]="query().offset" (offsetChange)="goToOffset($event)" />
+      </div>
+    }
+  }
+}

@@ -1,0 +1,74 @@
+<tl-page-header title="Disbursements" subtitle="Approved loans awaiting a single full release. Funding rails are stubs.">
+  <p class="count tl-num" role="status" aria-live="polite">
+    @if (loadState() === 'ready') {
+      {{ total() }} awaiting disbursement
+    }
+  </p>
+</tl-page-header>
+
+<tl-error-alert title="Disbursement not recorded" [message]="notice()" />
+
+@switch (loadState()) {
+  @case ('loading') {
+    <p class="loading" role="status">Loading approved loans</p>
+  }
+  @case ('failed') {
+    <tl-error-alert title="Could not load" [message]="loadFailedMessage" />
+    <button mat-stroked-button type="button" class="retry" (click)="load()">Try again</button>
+  }
+  @case ('ready') {
+    @if (loans().length === 0) {
+      <tl-empty-state
+        title="No loans are waiting for disbursement."
+        message="Approved loans appear here after the underwriter approves them."
+        icon="inventory_2"
+      />
+    } @else {
+      <div class="table-card">
+        <div class="table-scroll">
+          <table>
+            <caption>Loans in state Approved, oldest approval first</caption>
+            <thead>
+              <tr>
+                <th scope="col">Loan</th>
+                <th scope="col">Application</th>
+                <th scope="col">Applicant</th>
+                <th scope="col">Product</th>
+                <th scope="col" class="num">Approved amount</th>
+                <th scope="col" class="num">EMI</th>
+                <th scope="col" class="num">Tenure</th>
+                <th scope="col">Approval date</th>
+                <th scope="col"><span class="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (loan of loans(); track loan.id) {
+                <tr>
+                  <th scope="row" class="mono id">{{ loan.id }}</th>
+                  <td class="mono">{{ loan.application_id }}</td>
+                  <td>{{ loan.applicant_name }}</td>
+                  <td>{{ loan.product_name }}</td>
+                  <td class="num tl-num amount">{{ loan.approved_amount | inrMoney }}</td>
+                  <td class="num tl-num">{{ loan.emi | inrMoney }}</td>
+                  <td class="num tl-num">{{ loan.tenure_months }} mo</td>
+                  <td class="tl-num">{{ loan.approved_on | date: 'd MMM y' }}</td>
+                  <td class="action">
+                    <button
+                      mat-flat-button
+                      type="button"
+                      [attr.aria-label]="'Disburse loan ' + loan.id"
+                      (click)="disburse(loan)"
+                    >
+                      <mat-icon aria-hidden="true">payments</mat-icon>
+                      Disburse
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  }
+}

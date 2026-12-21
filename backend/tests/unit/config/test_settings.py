@@ -5,7 +5,16 @@ import pytest
 from src.config import constants, context
 from src.config.settings import Settings
 
-ENV_NAMES = ("DATABASE_URL", "LOG_LEVEL", "CORS_ORIGINS", "SEED_DEMO_DATA", "SEED_DIR")
+ENV_NAMES = (
+    "LOG_LEVEL",
+    "CORS_ORIGINS",
+    "SEED_DEMO_DATA",
+    "SEED_DIR",
+    "APP_ENV",
+    "AUTH_MODE",
+    "SESSION_TTL_MINUTES",
+    "SESSION_IDLE_MINUTES",
+)
 
 
 @pytest.fixture(autouse=True)
@@ -16,27 +25,29 @@ def clean_env(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def test_defaults() -> None:
     s = Settings()
-    assert s.database_url == "sqlite+pysqlite:///:memory:"
     assert s.log_level == "INFO"
     assert s.cors_origins == ["http://localhost:4200"]
-    assert s.seed_demo_data is True
+    assert s.seed_demo_data is False
+    assert (s.app_env, s.auth_mode) == ("dev", "demo")
+    assert (s.session_ttl_minutes, s.session_idle_minutes) == (480, 60)
     assert s.seed_dir == "backend/seed"
 
 
 def test_environment_overrides_are_read_on_each_instantiation(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    monkeypatch.setenv("DATABASE_URL", "sqlite+pysqlite:////tmp/x.db")
     monkeypatch.setenv("LOG_LEVEL", "debug")
     monkeypatch.setenv("CORS_ORIGINS", "http://a:1, http://b:2")
-    monkeypatch.setenv("SEED_DEMO_DATA", "false")
+    monkeypatch.setenv("SEED_DEMO_DATA", "true")
     monkeypatch.setenv("SEED_DIR", "/app/seed")
+    monkeypatch.setenv("SESSION_TTL_MINUTES", "30")
+    monkeypatch.setenv("SESSION_IDLE_MINUTES", "5")
     s = Settings()
-    assert s.database_url == "sqlite+pysqlite:////tmp/x.db"
     assert s.log_level == "DEBUG"
     assert s.cors_origins == ["http://a:1", "http://b:2"]
-    assert s.seed_demo_data is False
+    assert s.seed_demo_data is True
     assert s.seed_dir == "/app/seed"
+    assert (s.session_ttl_minutes, s.session_idle_minutes) == (30, 5)
     monkeypatch.setenv("LOG_LEVEL", "WARNING")
     assert Settings().log_level == "WARNING"
 
@@ -79,3 +90,34 @@ def test_absolute_seed_dir_is_used_as_is(tmp_path: Path) -> None:
 def test_relative_seed_dir_override_is_also_resolved_against_the_repository_root() -> None:
     root = Path(__file__).resolve().parents[4]
     assert Settings(seed_dir="elsewhere/seed").resolved_seed_dir() == root / "elsewhere" / "seed"
+
+
+def test_demo_features_are_refused_outside_dev(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("APP_ENV", "production")
+    with pytest.raises(ValueError, match="AUTH_MODE=demo"):
+        Settings()
+    monkeypatch.setenv("AUTH_MODE", "disabled")
+    assert Settings().demo_auth_enabled is False
+    monkeypatch.setenv("SEED_DEMO_DATA", "true")
+    with pytest.raises(ValueError, match="SEED_DEMO_DATA"):
+        Settings()
+
+
+def test_non_dev_with_demo_features_off_starts(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("APP_ENV", "Staging")
+    monkeypatch.setenv("AUTH_MODE", "disabled")
+    assert Settings().app_env == "staging"
+
+
+def test_non_positive_session_lifetimes_are_rejected(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("SESSION_IDLE_MINUTES", "0")
+    with pytest.raises(ValueError, match="greater than 0"):
+        Settings()
+
+
+def test_app_refuses_to_start_with_demo_seed_outside_dev(monkeypatch: pytest.MonkeyPatch) -> None:
+    from src.api.app import create_app
+
+    monkeypatch.setenv("APP_ENV", "production")
+    with pytest.raises(ValueError, match="demo-only features"):
+        create_app()

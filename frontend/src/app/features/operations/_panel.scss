@@ -1,0 +1,82 @@
+// Ledger panel chrome shared by the operations home panels (theme tokens only).
+
+@mixin panel {
+  :host {
+    display: block;
+    min-width: 0;
+  }
+
+  .panel {
+    min-width: 0;
+    padding: 16px 20px 20px;
+    border: 1px solid var(--mat-sys-outline-variant);
+    border-top: var(--tl-rule) solid var(--tl-accent);
+    border-radius: var(--tl-radius-md);
+    background: var(--mat-sys-surface);
+    box-shadow: var(--tl-shadow-1);
+  }
+
+  .panel-title {
+    margin: 0 0 12px;
+    color: var(--tl-ink);
+    font: var(--mat-sys-title-medium);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: minmax(0, max-content) minmax(0, 1fr);
+    gap: 6px 16px;
+    margin: 0 0 16px;
+
+    dt {
+      color: var(--mat-sys-on-surface-variant);
+      font: var(--mat-sys-body-small);
+    }
+
+    dd {
+      margin: 0;
+      color: var(--tl-ink);
+      font-weight: 600;
+      overflow-wrap: anywhere;
+    }
+  }
+
+  .muted {
+    margin: 0 0 12px;
+    color: var(--mat-sys-on-surface-variant);
+  }
+
+  .inline-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 12px;
+
+    mat-form-field {
+      flex: 1 1 200px;
+      min-width: 0;
+    }
+
+    button {
+      margin-top: 6px;
+    }
+  }
+
+  .note {
+    margin: 8px 0 0;
+    color: var(--mat-sys-on-surface-variant);
+    font: var(--mat-sys-body-small);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+}

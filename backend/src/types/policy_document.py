@@ -18,6 +18,9 @@ class RequiredDocument(BaseModel):
     label: str = Field(min_length=1, max_length=80)
 
 
+_MAX_ANNUAL_RATE = Decimal("99.99")  # loans.annual_rate is Numeric(5,2); matches the editor
+
+
 class Product(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -40,6 +43,20 @@ class Product(BaseModel):
     def _positive(cls, value: Decimal) -> Decimal:
         if value <= 0:
             raise ValueError("Value must be greater than 0")
+        return value
+
+    @field_validator("min_monthly_income")
+    @classmethod
+    def _income_not_negative(cls, value: Decimal) -> Decimal:
+        if value < 0:
+            raise ValueError("Value must not be negative")
+        return value
+
+    @field_validator("annual_rate")
+    @classmethod
+    def _rate_fits_column(cls, value: Decimal) -> Decimal:
+        if value > _MAX_ANNUAL_RATE:
+            raise ValueError("Value must be at most 99.99")
         return value
 
 

@@ -5,6 +5,8 @@ Error bodies never echo request input and run every message through the PII reda
 `UnhandledErrorMiddleware`, not here, so the response keeps its correlation id.
 """
 
+import re
+from collections.abc import Mapping
 from typing import Any
 
 from fastapi import FastAPI, Request
@@ -46,6 +48,8 @@ _HTTP_MESSAGES: dict[int, str] = {
     429: "Too many requests",
 }
 _GENERIC_HTTP_MESSAGE = "Request could not be processed"
+
+_SAFE_KEY = re.compile(r"[A-Za-z_]{1,64}")
 
 
 def error_response(
@@ -92,13 +96,24 @@ async def _http_error(_request: Request, exc: Exception) -> JSONResponse:
     return error_response(exc.status_code, code, message, headers=headers)
 
 
+def _field_of(error: Mapping[str, Any]) -> str:
+    """The error's field path, with PAN/Aadhaar masked and no client-chosen key echoed blindly.
+
+    An unknown (extra) key is echoed only when it is letters/underscores alone (e.g. "role"):
+    any digit could be part of a PAN/Aadhaar the patterns miss (learned rule 1), so such a key
+    is reported at its parent instead. Redacting the joined path is safe because the
+    PAN/Aadhaar patterns never match across a ".".
+    """
+    loc = [part for part in error["loc"] if part != "body"]
+    if error.get("type") == "extra_forbidden" and loc and not _SAFE_KEY.fullmatch(str(loc[-1])):
+        loc = loc[:-1]
+    return redact_text(".".join(str(part) for part in loc)) or "body"
+
+
 async def _request_validation_error(_request: Request, exc: Exception) -> JSONResponse:
     assert isinstance(exc, RequestValidationError)
     errors = [
-        {
-            "field": ".".join(str(part) for part in error["loc"] if part != "body") or "body",
-            "message": redact_text(str(error["msg"])),
-        }
+        {"field": _field_of(error), "message": redact_text(str(error["msg"]))}
         for error in exc.errors()
     ]
     return error_response(

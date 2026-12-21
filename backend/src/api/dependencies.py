@@ -7,15 +7,16 @@ This is the only module that reads the Authorization header. The raw token is ha
 from collections.abc import Callable
 from typing import Annotated
 
-from fastapi import Depends, Header, Query
+from fastapi import Depends, Header, Query, Request
 from sqlalchemy.orm import Session
 from starlette.exceptions import HTTPException
 
+from src.config.settings import Settings
 from src.repository.database import get_session
 from src.service.clock_service import ClockService
 from src.service.identity_service import IdentityService
 from src.types.enums import Role
-from src.types.errors import ForbiddenError
+from src.types.errors import ForbiddenError, NotFoundError
 from src.types.identity import Actor
 from src.types.pagination import PageParams
 
@@ -24,6 +25,8 @@ __all__ = [
     "current_actor",
     "get_clock_service",
     "get_identity_service",
+    "get_settings",
+    "require_demo_auth",
     "get_session",
     "page_params",
     "require_roles",
@@ -54,8 +57,23 @@ def bearer_token(authorization: Annotated[str | None, Header()] = None) -> str:
     return token
 
 
-def get_identity_service(session: Annotated[Session, Depends(get_session)]) -> IdentityService:
-    return IdentityService(session)
+def get_settings(request: Request) -> Settings:
+    """The settings the application was built with (`create_app` stores them on `app.state`)."""
+    settings: Settings = request.app.state.settings
+    return settings
+
+
+def get_identity_service(
+    session: Annotated[Session, Depends(get_session)],
+    settings: Annotated[Settings, Depends(get_settings)],
+) -> IdentityService:
+    return IdentityService(session, settings)
+
+
+def require_demo_auth(settings: Annotated[Settings, Depends(get_settings)]) -> None:
+    """The passwordless stub sign-in and user list exist only in demo auth mode (404 otherwise)."""
+    if not settings.demo_auth_enabled:
+        raise NotFoundError("Not found")
 
 
 def get_clock_service(session: Annotated[Session, Depends(get_session)]) -> ClockService:

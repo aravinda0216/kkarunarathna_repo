@@ -1,0 +1,117 @@
+// Ledger Repay screen: navy masthead, loan picker, position and payment side by side, schedule below.
+
+.repay {
+  display: grid;
+  gap: 20px;
+}
+
+.loan-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.loan-button {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4px 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 12px 14px 12px 13px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-left: 4px solid var(--tl-navy);
+  border-radius: var(--tl-radius-md);
+  background: var(--mat-sys-surface);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    border-color: var(--mat-sys-outline);
+    border-left-color: var(--tl-navy);
+    box-shadow: var(--tl-shadow-1);
+  }
+
+  &[aria-current='true'] {
+    border-color: var(--tl-accent);
+    border-left-color: var(--tl-accent);
+    background: var(--tl-accent-soft);
+    box-shadow: inset 0 0 0 1px var(--tl-accent);
+  }
+}
+
+.product {
+  color: var(--tl-ink);
+  font-weight: 700;
+}
+
+.outstanding {
+  color: var(--tl-ink);
+  text-align: right;
+}
+
+.meta {
+  grid-column: 1 / -1;
+  color: var(--mat-sys-on-surface-variant);
+  font-size: 0.8125rem;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  align-items: start;
+}
+
+.card {
+  min-width: 0;
+  padding: 24px;
+  border-top: var(--tl-rule) solid var(--tl-accent);
+  border-radius: var(--tl-radius-lg);
+  background: var(--mat-sys-surface);
+  box-shadow: var(--tl-shadow-1);
+}
+
+.section {
+  margin: 0 0 12px;
+  color: var(--tl-ink);
+  font: var(--tl-font-section);
+  font-size: 1.3rem;
+  letter-spacing: var(--tl-tracking-tight);
+}
+
+.closed {
+  margin: 0;
+  padding: 16px;
+  border-left: 4px solid var(--tl-success);
+  border-radius: 0 var(--tl-radius-sm) var(--tl-radius-sm) 0;
+  background: color-mix(in srgb, var(--tl-success) 8%, var(--mat-sys-surface));
+  color: var(--tl-ink);
+}
+
+.loading {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.retry {
+  justify-self: start;
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .card {
+    padding: 16px;
+  }
+}

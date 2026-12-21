@@ -72,4 +72,17 @@ describe('RepaymentFormComponent', () => {
     fixture.detectChanges();
     expect(el.querySelector('button')?.disabled).toBe(true);
   });
+
+  it('re-validates the amount when the maximum changes', () => {
+    const { fixture, el, type, submit } = setup('100.00');
+    type('150.00');
+    submit();
+    expect(el.textContent).toContain('exceeds the payable balance');
+    fixture.componentRef.setInput('maxAmount', '200.00');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.amount.valid).toBe(true);
+    fixture.componentRef.setInput('maxAmount', '120.00');
+    fixture.detectChanges();
+    expect(fixture.componentInstance.amount.hasError('range')).toBe(true);
+  });
 });

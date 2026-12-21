@@ -1,0 +1,39 @@
+<section class="apply" aria-labelledby="apply-heading">
+  <tl-applicant-masthead eyebrow="Apply for a loan" headingId="apply-heading" [title]="title()" [subtitle]="subtitle()">
+    <ol class="steps" aria-label="Application progress">
+      @for (label of steps; track label; let index = $index) {
+        <li class="step" [class.on]="step() === index + 1" [class.done]="step() > index + 1" [attr.aria-current]="step() === index + 1 ? 'step' : null">
+          <span class="n" aria-hidden="true">{{ step() > index + 1 ? '&#10003;' : index + 1 }}</span>
+          <span class="lbl">{{ label }}</span>
+        </li>
+      }
+    </ol>
+  </tl-applicant-masthead>
+
+  @switch (loadState()) {
+    @case ('loading') {
+      <p class="loading" role="status">Loading loan products...</p>
+    }
+    @case ('failed') {
+      <tl-error-alert title="Could not load loan products" message="Please check your connection and try again." />
+      <button mat-stroked-button type="button" class="retry" (click)="load()">Retry</button>
+    }
+    @default {
+      @if (result(); as application) {
+        <tl-submission-result [application]="application" (another)="startAnother()" />
+      } @else if (product(); as selected) {
+        <tl-application-form [product]="selected" [profile]="profile()" (submitted)="submitted($event)" (back)="backToCatalogue()" />
+      } @else if (catalogue(); as current) {
+        @if (current.products.length === 0) {
+          <tl-empty-state title="No loan products are available right now" message="Please check again later or contact your branch." icon="description" />
+        } @else {
+          <div class="cards">
+            @for (item of current.products; track item.product_code) {
+              <tl-product-card [product]="item" (selected)="choose($event)" />
+            }
+          </div>
+        }
+      }
+    }
+  }
+</section>

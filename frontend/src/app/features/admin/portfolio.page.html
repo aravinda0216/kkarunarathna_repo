@@ -1,0 +1,126 @@
+@switch (loadState()) {
+  @case ('loading') {
+    <p class="loading" role="status">Loading portfolio</p>
+  }
+  @case ('failed') {
+    <tl-error-alert title="Could not load" [message]="loadFailedMessage" />
+    <button mat-stroked-button type="button" class="retry" (click)="load()">Try again</button>
+  }
+  @case ('ready') {
+    @if (portfolio(); as view) {
+      <p class="asof">
+        Active loans only, as of business date
+        <strong class="tl-num">{{ view.business_date | date: 'd MMM y' }}</strong>.
+      </p>
+      <div class="stats">
+        <div class="stat">
+          <p class="tl-eyebrow">Active loans</p>
+          <p class="value tl-num">{{ view.active_loan_count }}</p>
+        </div>
+        <div class="stat">
+          <p class="tl-eyebrow">Total outstanding principal</p>
+          <p class="value tl-num">{{ view.total_outstanding_principal | inrMoney }}</p>
+        </div>
+        <div class="stat overdue">
+          <p class="tl-eyebrow">Total overdue</p>
+          <p class="value tl-num">{{ view.total_overdue | inrMoney }}</p>
+        </div>
+      </div>
+
+      @if (view.active_loan_count === 0) {
+        <tl-empty-state
+          title="No active loans in the portfolio."
+          message="Totals will appear once loans are disbursed."
+          icon="insights"
+        />
+      } @else {
+        <div class="panels">
+          <section class="card" aria-labelledby="bucket-heading">
+            <h2 id="bucket-heading">By delinquency bucket</h2>
+            <div class="bar-chart by-bucket-chart" aria-hidden="true">
+              @for (bar of bucketBars(); track bar.label) {
+                <div class="bar-row">
+                  <span class="bar-label">{{ bar.label | bucketLabel }}</span>
+                  <span class="bar-track"><span class="bar-fill" [class]="'bar-fill ' + bar.label" [style.width]="bar.percent"></span></span>
+                  <span class="bar-value tl-num">{{ bar.amount | inrMoney }}</span>
+                </div>
+              }
+            </div>
+            <div class="table-scroll">
+              <table class="by-bucket">
+                <caption>Bucket data table (same data as the chart)</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Bucket</th>
+                    <th scope="col">DPD range</th>
+                    <th scope="col" class="num">Loans</th>
+                    <th scope="col" class="num">Outstanding principal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of buckets(); track row.bucket) {
+                    <tr>
+                      <th scope="row">{{ row.bucket | bucketLabel }}</th>
+                      <td>{{ ranges[row.bucket] }}</td>
+                      <td class="num tl-num">{{ row.loan_count }}</td>
+                      <td class="num tl-num">{{ row.outstanding_principal | inrMoney }}</td>
+                    </tr>
+                  }
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row">Total</th>
+                    <td></td>
+                    <td class="num tl-num">{{ view.active_loan_count }}</td>
+                    <td class="num tl-num">{{ view.total_outstanding_principal | inrMoney }}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </section>
+
+          <section class="card" aria-labelledby="product-heading">
+            <h2 id="product-heading">By product</h2>
+            <div class="bar-chart by-product-chart" aria-hidden="true">
+              @for (bar of productBars(); track bar.label) {
+                <div class="bar-row">
+                  <span class="bar-label">{{ bar.label }}</span>
+                  <span class="bar-track"><span class="bar-fill product" [style.width]="bar.percent"></span></span>
+                  <span class="bar-value tl-num">{{ bar.amount | inrMoney }}</span>
+                </div>
+              }
+            </div>
+            <div class="table-scroll">
+              <table class="by-product">
+                <caption>Product data table (same data as the chart)</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Product</th>
+                    <th scope="col" class="num">Loans</th>
+                    <th scope="col" class="num">Outstanding principal</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (row of view.by_product; track row.product_code) {
+                    <tr>
+                      <th scope="row">{{ row.product_name }}</th>
+                      <td class="num tl-num">{{ row.loan_count }}</td>
+                      <td class="num tl-num">{{ row.outstanding_principal | inrMoney }}</td>
+                    </tr>
+                  }
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row">Total</th>
+                    <td class="num tl-num">{{ view.active_loan_count }}</td>
+                    <td class="num tl-num">{{ view.total_outstanding_principal | inrMoney }}</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </section>
+        </div>
+      }
+    }
+  }
+}

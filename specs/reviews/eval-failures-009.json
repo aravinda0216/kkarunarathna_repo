@@ -1,0 +1,57 @@
+{
+  "group": "G",
+  "evaluated_at": "2026-12-14T13:38:40Z",
+  "iteration": 1,
+  "verdict": "FAIL",
+  "failures": [
+    {
+      "failure": {
+        "layer": "infrastructure",
+        "gate": "evaluator",
+        "check": "Health check GET localhost:8000/health -> 200 (and frontend localhost:4200)",
+        "actual": { "status": 0, "body": "curl exit 7 (connection refused) after 5 retries on both :8000 and :4200; no uvicorn or ng serve process running; nothing listening on either port" },
+        "stack_trace": "No process logs captured (verification.mode=local; no backend or frontend process was running).",
+        "error_type": "connection_refused",
+        "files_likely_involved": [],
+        "blocked_checks": ["API-G01", "API-G02", "API-G03", "API-G04", "S-G01", "P-G01", "T-G11", "D-G01"],
+        "prior_attempts": []
+      }
+    },
+    {
+      "failure": {
+        "layer": "playwright",
+        "gate": "evaluator",
+        "check": "architecture_checks.files_must_exist: e2e/tests/stories/E4-S2.spec.ts (also P-G01 spec)",
+        "actual": { "status": null, "body": "File does not exist. e2e/tests/stories contains only E1-S5.spec.ts and E2-S5.spec.ts." },
+        "stack_trace": "",
+        "error_type": "assertion_error",
+        "files_likely_involved": ["e2e/tests/stories/E4-S2.spec.ts"],
+        "prior_attempts": []
+      }
+    },
+    {
+      "failure": {
+        "layer": "unit_test",
+        "gate": "evaluator",
+        "check": "T-G10 frontend gate: ng test --coverage, npm run lint, tsc --noEmit",
+        "actual": { "status": 1, "body": "ng test: 272 passed, statements 99.68 / lines 100 (meets 99.40). npm run lint: 1 error. tsc: clean." },
+        "stack_trace": "frontend/src/app/features/policy-editor/policy-validators.ts\n  153:5  error  '_form' is defined but never used  @typescript-eslint/no-unused-vars\n1 problem (1 error, 0 warnings)",
+        "error_type": "validation_error",
+        "files_likely_involved": ["frontend/src/app/features/policy-editor/policy-validators.ts:153"],
+        "prior_attempts": []
+      }
+    },
+    {
+      "failure": {
+        "layer": "architecture",
+        "gate": "evaluator",
+        "check": "A-G06 files < 300 lines for every new/modified src and test file of group G",
+        "actual": { "status": 1, "body": "backend/tests/api/test_auth.py 435" },
+        "stack_trace": "test_auth.py was 415 lines at a492b60 (already over the limit); commit 0fb765d (group G backend) added 20 lines, which brings it into the A-G06 diff set.",
+        "error_type": "assertion_error",
+        "files_likely_involved": ["backend/tests/api/test_auth.py"],
+        "prior_attempts": []
+      }
+    }
+  ]
+}

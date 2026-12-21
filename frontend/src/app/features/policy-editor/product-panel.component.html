@@ -1,0 +1,124 @@
+<mat-expansion-panel class="product" [class.has-errors]="errorCount() > 0" [expanded]="expanded()">
+  <mat-expansion-panel-header class="product-header">
+    <span class="head">
+      <span class="identity">
+        <span class="code">{{ entry().code || 'New' }}</span>
+        <span class="name">{{ entry().form.controls.name.value || entry().code || 'New product' }}</span>
+      </span>
+      @let terms = entry().form.controls;
+      <span class="terms tl-num">
+        <span class="term">{{ terms.annual_rate.value }}% p.a.</span>
+        <span class="term">
+          <span class="sep" aria-hidden="true"></span>
+          {{ terms.min_amount.value | inrMoney }} – {{ terms.max_amount.value | inrMoney }}
+        </span>
+        <span class="term">
+          <span class="sep" aria-hidden="true"></span>
+          {{ terms.min_tenure_months.value }}–{{ terms.max_tenure_months.value }} months
+        </span>
+      </span>
+      @if (errorCount(); as count) {
+        <span class="status status-error">
+          <mat-icon aria-hidden="true">error</mat-icon>{{ count }}
+          {{ count === 1 ? 'error' : 'errors' }}
+        </span>
+      } @else {
+        <span class="status status-ok"
+          ><mat-icon aria-hidden="true">check_circle</mat-icon>No errors</span
+        >
+      }
+    </span>
+  </mat-expansion-panel-header>
+
+  <div class="body" [formGroup]="entry().form">
+    @if (entry().codeControl; as codeControl) {
+      <fieldset class="section">
+        <legend class="tl-eyebrow">Identity</legend>
+        <div class="fields">
+          <mat-form-field appearance="outline" subscriptSizing="dynamic" class="kind-text new-product-code">
+            <mat-label>Product code</mat-label>
+            <input
+              matInput
+              [id]="fieldId('code')"
+              [formControl]="codeControl"
+              autocomplete="off"
+              maxlength="20"
+            />
+            @if (codeMessage(); as error) {
+              <mat-error>{{ error }}</mat-error>
+            } @else {
+              <mat-hint>Unique, e.g. GOLD</mat-hint>
+            }
+          </mat-form-field>
+        </div>
+      </fieldset>
+    }
+    @for (section of sections; track section.title) {
+      <fieldset class="section">
+        <legend class="tl-eyebrow">{{ section.title }}</legend>
+        <div class="fields">
+          @for (field of section.fields; track field.key) {
+            <mat-form-field
+              appearance="outline"
+              floatLabel="always"
+              subscriptSizing="dynamic"
+              [class]="'kind-' + field.kind"
+              [class.read-only]="readOnly()"
+            >
+              <mat-label>{{ field.label }}</mat-label>
+              @if (field.kind === 'money') {
+                <span matTextPrefix class="affix">₹&nbsp;</span>
+              }
+              <input
+                matInput
+                [id]="fieldId(field.key)"
+                [formControlName]="field.key"
+                [attr.inputmode]="inputMode(field.kind)"
+                autocomplete="off"
+                [readonly]="readOnly()"
+              />
+              @if (field.suffix) {
+                <span matTextSuffix class="affix">{{ field.suffix }}</span>
+              }
+              @if (message(field.key); as error) {
+                <mat-error>{{ error }}</mat-error>
+              } @else if (hint(field); as text) {
+                <mat-hint>{{ text }}</mat-hint>
+              }
+            </mat-form-field>
+          }
+        </div>
+        @if (section.showsScoreBand) {
+          @if (cutoffs(); as cut) {
+            <div class="band" aria-hidden="true">
+              @for (zone of zones(cut); track zone.kind) {
+                <span
+                  class="zone"
+                  [class]="'zone-' + zone.kind"
+                  [style.flex-grow]="zone.span"
+                ></span>
+              }
+            </div>
+            <div class="band-scale tl-num" aria-hidden="true">
+              <span>{{ scoreMin }}</span><span>{{ scoreMax }}</span>
+            </div>
+            <p class="band-legend tl-num">
+              <span class="key key-reject">Reject below {{ cut.reject }}</span>
+              <span class="key key-review">Review {{ cut.reject }}–{{ cut.approve - 1 }}</span>
+              <span class="key key-approve">Approve {{ cut.approve }}+</span>
+            </p>
+          }
+        }
+      </fieldset>
+    }
+    <fieldset class="section">
+      <legend class="tl-eyebrow">Required documents</legend>
+      <tl-required-documents-chips
+        [control]="entry().form.controls.required_documents"
+        [documentTypes]="documentTypes()"
+        [inputId]="fieldId('required_documents')"
+        [readOnly]="readOnly()"
+      />
+    </fieldset>
+  </div>
+</mat-expansion-panel>

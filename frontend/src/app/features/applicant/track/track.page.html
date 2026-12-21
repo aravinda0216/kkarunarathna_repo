@@ -1,0 +1,48 @@
+<section class="track" aria-labelledby="track-heading">
+  <tl-applicant-masthead
+    eyebrow="Track"
+    headingId="track-heading"
+    title="My applications"
+    subtitle="Follow each application from submission to disbursement and fix rejected documents without contacting the bank."
+  />
+
+  @switch (store.listState()) {
+    @case ('loading') {
+      <p class="loading" role="status">Loading your applications...</p>
+    }
+    @case ('failed') {
+      <tl-error-alert title="Could not load your applications" message="Please check your connection and try again." />
+      <button mat-stroked-button type="button" class="retry" (click)="store.loadList()">Retry</button>
+    }
+    @default {
+      @if (store.items().length === 0) {
+        <tl-empty-state title="You have no applications yet" message="Start one from the Apply page." icon="folder_open">
+          <a mat-flat-button routerLink="/apply" class="empty-action">Apply for a loan</a>
+        </tl-empty-state>
+      } @else {
+        <div class="grid">
+          <nav aria-label="Your applications">
+            <ul class="app-list">
+              @for (item of store.items(); track item.id) {
+                <li>
+                  <button
+                    type="button"
+                    class="app-button"
+                    [attr.aria-current]="store.selectedId() === item.id ? 'true' : null"
+                    (click)="open(item.id)"
+                  >
+                    <span class="product">{{ item.product_name }}</span>
+                    <span class="amount tl-num">{{ item.amount | inrMoney }}</span>
+                    <span class="submitted tl-num">Submitted <time [attr.datetime]="item.submitted_at">{{ date(item.submitted_at) }}</time></span>
+                    <tl-status-chip [label]="item.state | stateLabel" [tone]="tone(item.state)" />
+                  </button>
+                </li>
+              }
+            </ul>
+          </nav>
+          <div class="detail"><router-outlet /></div>
+        </div>
+      }
+    }
+  }
+</section>

@@ -64,7 +64,8 @@ $truelend-primary: map.merge(mat.$azure-palette, (
     --tl-page-bg: #f4f5f7;
     --tl-focus: #c25e00;
     --tl-focus-on-primary: #ffd08a;
-    --tl-success: var(--mat-sys-tertiary);
+    // Success green from the mockups (--success #1d6a39): 6.6:1 on white.
+    --tl-success: #1d6a39;
     // Role identity tints for avatars; all dark enough for white initials (>= 4.5:1).
     --tl-role-applicant: #1f4b7a;
     --tl-role-policy-manager: #5b3f8c;

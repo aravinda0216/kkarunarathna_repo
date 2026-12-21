@@ -64,6 +64,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             database.engine.dispose()
 
     app = FastAPI(title="TrueLend", lifespan=lifespan)
+    app.state.settings = config
     register_error_handlers(app)
     for router in discover_routers():
         # Mounted route by route (not via include_router, which wraps the whole router in one

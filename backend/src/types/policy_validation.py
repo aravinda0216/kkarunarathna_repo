@@ -7,6 +7,7 @@ from decimal import Decimal, InvalidOperation
 from typing import Any, Final
 
 from pydantic import BaseModel, ConfigDict, ValidationError
+from pydantic_core import ErrorDetails
 
 from src.types.policy_document import PolicyDocument
 
@@ -45,6 +46,9 @@ MSG_DUPLICATE_PRODUCT: Final = "Product code must be unique"
 _SCORE_MIN: Final = 300
 _SCORE_MAX: Final = 900
 _SCORE_FIELDS: Final = ("auto_reject_score", "auto_approve_score")
+_EXTRA_FORBIDDEN: Final = "extra_forbidden"
+_DOCUMENT_FIELD: Final = "document"
+_PRODUCT_FIELD: Final = "product"
 
 
 class PolicyValidationError(BaseModel):
@@ -143,30 +147,41 @@ def _check_reason_codes(reason_codes: Any) -> list[PolicyValidationError]:
     return errors
 
 
+def _shape_error(item: ErrorDetails, product_codes: list[str | None]) -> PolicyValidationError:
+    """One pydantic error as a PolicyValidationError.
+
+    An unknown (extra) key is client-chosen text that may itself be a PAN/Aadhaar
+    (learned rule 1), so it is reported at its parent location and never echoed here.
+    The API layer still masks every returned field (the types layer alone is not PII-safe).
+    """
+    loc = tuple(item["loc"])
+    if item["type"] == _EXTRA_FORBIDDEN:
+        loc = loc[:-1]
+    if len(loc) >= 2 and loc[0] == "products" and isinstance(loc[1], int):
+        code = product_codes[loc[1]] if loc[1] < len(product_codes) else None
+        if len(loc) >= 3:
+            return PolicyValidationError(product_code=code, field=str(loc[2]), message=item["msg"])
+        if code is not None:
+            return PolicyValidationError(
+                product_code=code, field=_PRODUCT_FIELD, message=item["msg"]
+            )
+    if not loc:
+        return PolicyValidationError(
+            product_code=None, field=_DOCUMENT_FIELD, message=f"{_DOCUMENT_FIELD}: {item['msg']}"
+        )
+    where = ".".join(str(part) for part in loc)
+    return PolicyValidationError(
+        product_code=None, field=str(loc[0]), message=f"{where}: {item['msg']}"
+    )
+
+
 def _shape_errors(
     document: dict[str, Any], product_codes: list[str | None]
 ) -> list[PolicyValidationError]:
     try:
         PolicyDocument.model_validate(document)
     except ValidationError as exc:
-        errors: list[PolicyValidationError] = []
-        for item in exc.errors():
-            loc = item["loc"]
-            if loc[0] == "products" and len(loc) >= 3 and isinstance(loc[1], int):
-                code = product_codes[loc[1]] if loc[1] < len(product_codes) else None
-                errors.append(
-                    PolicyValidationError(product_code=code, field=str(loc[2]), message=item["msg"])
-                )
-            else:
-                where = ".".join(str(part) for part in loc)
-                errors.append(
-                    PolicyValidationError(
-                        product_code=None,
-                        field=str(loc[0]),
-                        message=f"{where}: {item['msg']}",
-                    )
-                )
-        return errors
+        return [_shape_error(item, product_codes) for item in exc.errors()]
     return []
 
 

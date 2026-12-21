@@ -1,0 +1,23 @@
+.dialog-eyebrow {
+  margin: 20px 24px 0;
+}
+
+.loading {
+  margin: 0 0 12px;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.field {
+  display: block;
+  margin-top: 8px;
+}
+
+tl-error-alert {
+  display: block;
+  margin-bottom: 12px;
+}
+
+:host ::ng-deep h2.mat-mdc-dialog-title {
+  color: var(--tl-ink);
+  font: var(--tl-font-section);
+}

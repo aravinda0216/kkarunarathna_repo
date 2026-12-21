@@ -1,0 +1,45 @@
+<div class="result">
+  <section class="card" aria-labelledby="submitted-heading">
+    <div class="card-head">
+      <div>
+        <p class="tl-eyebrow">Receipt</p>
+        <h2 id="submitted-heading" class="title">{{ application().product_name }}</h2>
+      </div>
+      <tl-status-chip [label]="state() | stateLabel" [tone]="tone()" />
+    </div>
+    <dl class="kv">
+      <dt>Application ID</dt>
+      <dd class="tl-num">{{ application().id }}</dd>
+      <dt>Amount</dt>
+      <dd class="tl-num">{{ application().amount | inrMoney }}</dd>
+      <dt>Tenure</dt>
+      <dd class="tl-num">{{ application().tenure_months }} months</dd>
+      <dt>PAN</dt>
+      <dd class="tl-num">{{ application().pan_masked | maskPan }}</dd>
+      <dt>Aadhaar</dt>
+      <dd class="tl-num">{{ application().aadhaar_masked | maskAadhaar }}</dd>
+      <dt>Policy version</dt>
+      <dd class="tl-num">v{{ application().policy_version }}</dd>
+    </dl>
+    <tl-decision-panel [outcome]="application().decision.outcome" [messages]="messages()" />
+    <div class="links">
+      <a mat-stroked-button [routerLink]="['/track', application().id]">Track this application</a>
+      <button mat-button type="button" (click)="another.emit()">Apply for another loan</button>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="upload-heading">
+    <p class="tl-eyebrow">Next step</p>
+    <h2 id="upload-heading" class="title">Upload documents</h2>
+    <p class="note">PDF, JPG or PNG up to 10 MB each.</p>
+    @if (uploadError(); as text) {
+      <tl-error-alert title="Upload failed" [message]="text" />
+    }
+    <tl-applicant-documents [documents]="documents()" [busyId]="busyId()" (upload)="upload($event)" />
+    @if (documents().length > 0) {
+      <p class="progress" role="status">
+        {{ uploadedCount() }} of {{ documents().length }} documents uploaded@if (uploadedCount() === documents().length) {. Your application is now with our verification team.}
+      </p>
+    }
+  </section>
+</div>

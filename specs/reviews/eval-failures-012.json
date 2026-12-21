@@ -1,0 +1,78 @@
+{
+  "evaluated_at": "2026-12-20",
+  "head": "cdcb8c4",
+  "groups": [
+    "G",
+    "H",
+    "I"
+  ],
+  "verdict": "FAIL_AS_WRITTEN_PASS_ON_SUBSTANCE",
+  "failures": [
+    {
+      "layer": "api",
+      "gate": "evaluator",
+      "group": "G",
+      "check": "A-G06 (files < 300 lines vs git merge-base a492b60)",
+      "actual": {
+        "stdout": "policy-editor.page.spec.ts 320; policy-editor.store.spec.ts 393"
+      },
+      "classification": "STALE_PROBE (spec files grown by later groups: ec8185f E4-S4, ec1ac68 group I; project quality_gate.py and T-I04 exclude them and pass)",
+      "error_type": "assertion_error",
+      "files_likely_involved": [
+        "frontend/src/app/features/policy-editor/policy-editor.page.spec.ts",
+        "frontend/src/app/features/policy-editor/policy-editor.store.spec.ts"
+      ],
+      "prior_attempts": []
+    },
+    {
+      "layer": "api",
+      "gate": "evaluator",
+      "group": "G",
+      "check": "A-G07 (git diff --quiet a492b60 HEAD on dependencies.py, app.py, conftest.py, factories)",
+      "actual": {
+        "diff": "app.py +app.state.settings; dependencies.py get_settings/require_demo_auth (95db7a9); tests/conftest.py _demo_seed_off autouse (1fcb429)"
+      },
+      "classification": "STALE_PROBE (intended later changes; product correct)",
+      "error_type": "assertion_error",
+      "files_likely_involved": [
+        "backend/src/api/dependencies.py",
+        "backend/src/api/app.py",
+        "backend/tests/conftest.py"
+      ],
+      "prior_attempts": []
+    },
+    {
+      "layer": "api",
+      "gate": "evaluator",
+      "group": "G",
+      "check": "T-G10 frontend coverage >= 99.40% statements/lines",
+      "actual": {
+        "statements": 98.21,
+        "lines": 98.5,
+        "tests": "578 passed, lint+tsc clean"
+      },
+      "classification": "STALE_THRESHOLD / ratchet not carried through groups H and I (above the CLAUDE.md 80% floor; frontend diff since 4b9687f is only repayment-form + 1 test, so not attributable to the 3 fix commits - inferred, not measured at 4b9687f)",
+      "error_type": "assertion_error",
+      "files_likely_involved": [
+        "frontend/src/app/features/workbench",
+        "frontend/src/app/shared/components"
+      ],
+      "prior_attempts": []
+    },
+    {
+      "layer": "browser",
+      "gate": "evaluator",
+      "group": "G",
+      "check": "P-G01 F083 staff-1280px (1 of 4 runs)",
+      "actual": {
+        "error": "expect(VEHICLE mat-chip-row).toHaveCount(4) received 3 after keyboard ArrowDown+Enter on autocomplete"
+      },
+      "classification": "FLAKY (passed on 3 consecutive fresh-backend reruns; race between ArrowDown and autocomplete panel open)",
+      "error_type": "timeout",
+      "files_likely_involved": [
+        "e2e/tests/stories/E4-S2.spec.ts:215"
+      ],
+      "prior_attempts": []
+    }
+  ]
+}

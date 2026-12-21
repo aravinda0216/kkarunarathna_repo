@@ -1,0 +1,55 @@
+@switch (store.detailState()) {
+  @case ('loading') {
+    <p class="loading" role="status">Loading application...</p>
+  }
+  @case ('failed') {
+    <tl-error-alert title="Could not load this application" [message]="store.detailError()" />
+  }
+  @default {
+    @if (store.detail(); as application) {
+      <div class="stack">
+        <section class="card" aria-labelledby="detail-heading">
+          <div class="head">
+            <div>
+              <p class="tl-eyebrow">Application</p>
+              <h2 id="detail-heading" class="title" tabindex="-1" data-detail-heading>
+                {{ application.product_name }} <span class="id tl-num">{{ application.id }}</span>
+              </h2>
+            </div>
+            <tl-status-chip [label]="application.state | stateLabel" [tone]="tone(application.state)" />
+          </div>
+          <p class="meta tl-num">
+            {{ application.amount | inrMoney }} over {{ application.tenure_months }} months &middot; policy v{{ application.policy_version }}
+          </p>
+          @if (store.rejectedCount() > 0) {
+            <p class="banner action" role="status">
+              <strong>Action needed:</strong>
+              {{ store.rejectedCount() === 1 ? '1 document needs' : store.rejectedCount() + ' documents need' }} to be uploaded again.
+            </p>
+          }
+          @if (store.notice(); as text) {
+            <p class="banner done" role="status">{{ text }}</p>
+          }
+          <tl-status-timeline [entries]="application.timeline" />
+        </section>
+
+        <div class="card">
+          <h2 class="section">Decision</h2>
+          <tl-decision-panel [outcome]="application.decision.outcome" [messages]="messages()" />
+        </div>
+
+        <div class="card">
+          <h2 class="section">Documents</h2>
+          @if (store.uploadError(); as text) {
+            <tl-error-alert title="Upload failed" [message]="text" />
+          }
+          <tl-applicant-documents
+            [documents]="application.documents"
+            [busyId]="store.busyDocumentId()"
+            (upload)="store.reupload($event)"
+          />
+        </div>
+      </div>
+    }
+  }
+}

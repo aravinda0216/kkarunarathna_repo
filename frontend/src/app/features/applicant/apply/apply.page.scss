@@ -1,0 +1,94 @@
+// Ledger Apply screen: navy masthead carrying the 3-step progress ledger above white sheets.
+
+.apply {
+  display: grid;
+  gap: 20px;
+}
+
+.steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 0;
+  margin: 18px 0 0;
+  padding: 0;
+  color: var(--tl-on-dark-muted);
+  font: var(--mat-sys-label-large);
+  list-style: none;
+}
+
+.step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  & + &::before {
+    content: '';
+    width: 24px;
+    height: 2px;
+    margin: 0 10px;
+    background: rgb(255 255 255 / 30%);
+  }
+
+  &.done + &::before,
+  &.on::before {
+    background: var(--tl-accent-on-dark);
+  }
+}
+
+.n {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.on {
+  color: var(--tl-on-dark);
+
+  .n {
+    border-color: var(--tl-accent-on-dark);
+    background: var(--tl-accent-on-dark);
+    color: var(--tl-ink);
+  }
+}
+
+.done .n {
+  border-color: var(--tl-accent-on-dark);
+  color: var(--tl-accent-on-dark);
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 20px;
+}
+
+.loading {
+  margin: 0;
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.retry {
+  justify-self: start;
+}
+
+@media (max-width: 560px) {
+  // Keep the ledger on one line: numbers stay, only the current step keeps its label.
+  .step:not(.on) .lbl {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .step + .step::before {
+    width: 16px;
+    margin: 0 6px;
+  }
+}

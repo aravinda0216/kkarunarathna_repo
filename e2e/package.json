@@ -4,7 +4,8 @@
   "private": true,
   "description": "Playwright end-to-end and accessibility suite for TrueLend",
   "scripts": {
-    "test": "playwright test",
+    "test": "playwright test --project=applicant-360px --project=staff-1280px",
+    "test:journeys": "playwright test --project=journeys",
     "test:story": "playwright test tests/stories"
   },
   "devDependencies": {

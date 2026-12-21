@@ -1,7 +1,10 @@
 """Users, sign-in, token resolution, sign-out and the current profile (E2-S4)."""
 
+from datetime import timedelta
+
 from sqlalchemy.orm import Session
 
+from src.config.settings import Settings
 from src.repository.models.identity import User
 from src.repository.session_token_repository import SessionTokenRepository
 from src.repository.user_repository import UserRepository
@@ -19,7 +22,8 @@ _TOKEN_TYPE = "Bearer"
 
 
 class IdentityService:
-    def __init__(self, session: Session) -> None:
+    def __init__(self, session: Session, settings: Settings | None = None) -> None:
+        self._settings = settings or Settings()
         self._users = UserRepository(session)
         self._tokens = SessionTokenRepository(session)
         self._clock = ClockService(session)
@@ -41,7 +45,9 @@ class IdentityService:
         user = self._users.get(user_id)
         if user is None:
             raise NotFoundError("User not found")
-        token = self._tokens.issue(user.id, self._clock.now_utc())
+        now = self._clock.now_utc()
+        expires_at = now + timedelta(minutes=self._settings.session_ttl_minutes)
+        token = self._tokens.issue(user.id, now, expires_at)
         if Role(user.role) is not Role.APPLICANT:
             self._audit.record(
                 user.id,
@@ -57,8 +63,13 @@ class IdentityService:
         )
 
     def resolve(self, token: str) -> Actor | None:
-        """The actor a live token belongs to, or None for unknown or revoked tokens."""
-        user = self._tokens.resolve(token)
+        """The actor a live token belongs to, or None for unknown, revoked or expired tokens.
+
+        A token expires `session_ttl_minutes` after sign-in and after `session_idle_minutes`
+        without use; every successful resolution counts as use.
+        """
+        idle = timedelta(minutes=self._settings.session_idle_minutes)
+        user = self._tokens.resolve(token, self._clock.now_utc(), idle)
         return None if user is None else _actor_of(user)
 
     def me(self, actor: Actor) -> MeView:
