@@ -37,10 +37,10 @@ class SandboxError(RuntimeError):
     """The repository is not in a state the sandbox can vouch for."""
 
 
-def _git(repo: Path, *args: str) -> list[str]:
-    """NUL-separated git output (no path quoting)."""
+def _git(repo: Path, command: str, *args: str) -> list[str]:
+    """NUL-separated output of `git <command> -z <args>` (no path quoting)."""
     result = subprocess.run(
-        ["git", "-C", str(repo), *args, "-z"],
+        ["git", "-C", str(repo), command, "-z", *args],
         check=True,
         capture_output=True,
         text=True,

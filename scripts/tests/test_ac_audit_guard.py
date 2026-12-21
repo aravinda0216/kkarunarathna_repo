@@ -33,6 +33,7 @@ def repo(tmp_path: Path) -> Path:
     (root / "links/env").symlink_to(root / ".env")
     (root / "backend/src/__pycache__").mkdir()
     (root / "backend/src/__pycache__/mod.cpython-312.pyc").write_bytes(b"\0")
+    (root / "backend/src/__pycache__/other.cpython-312.pyc").write_bytes(b"\0")
     git(root, "init", "-q")
     git(root, "add", ".")
     git(root, "commit", "-q", "-m", "fixture")
