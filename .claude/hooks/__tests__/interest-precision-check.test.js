@@ -9,7 +9,7 @@ const { spawnSync } = require('node:child_process');
 const { findViolations } = require('../interest-precision-check.js');
 
 const HOOK = path.join(__dirname, '..', 'interest-precision-check.js');
-const MONEY_FILE = '/repo/backend/src/service/emi_calculator.py';
+const MONEY_FILE = '/repo/backend/src/domain/repayment_rules.py';
 
 function runHook(payload) {
   return spawnSync(process.execPath, [HOOK], { input: JSON.stringify(payload), encoding: 'utf8' });

@@ -20,20 +20,20 @@ test for one, or explain one to a user.
 
 ## Procedure
 
-1. **Income gate** (`rules_engine.check_income`). If income < `min_monthly_income`, raise
+1. **Income gate** (`eligibility_rules.check_income`). If income < `min_monthly_income`, raise
    `PolicyViolationError(["R-INC-01"])`. Nothing is stored (AC-05).
 2. **Age** = completed years on the business date.
 3. **Score** (`scoring_service.py`, tables in `backend/src/config/scoring_bands.py`):
    `clamp(300, 900, 600 + income_points + age_points − Σ flag penalties)`.
    Penalties: `prior_default` 200, `recent_delinquency` 120, `high_existing_emi` 60.
-4. **Hard rules** (`rules_engine.hard_rules`), inclusive ranges, one code per failure, in this
+4. **Hard rules** (`eligibility_rules.hard_rules`), inclusive ranges, one code per failure, in this
    order: `R-AGE-01`, `R-AMT-01`, `R-TEN-01`.
-5. **Decide** (`rules_engine.decide`):
+5. **Decide** (`underwriting_rules.decide`):
    - any hard-rule code, or score < `auto_reject_score` → `AUTO_REJECT` with the hard-rule
      codes, then `R-SCR-01` if the score is below the cut-off;
    - score >= `auto_approve_score` → `AUTO_APPROVE`, `["A-OK-01"]`;
    - otherwise → `MANUAL_REVIEW`, `["R-SCR-02"]`.
-6. **Checklist** (`rules_engine.checklist`): the product's `required_documents`, in policy order.
+6. **Checklist** (`eligibility_rules.checklist`): the product's `required_documents`, in policy order.
 7. Record the decision (append-only), the state path and the policy version pin.
 
 ## Worked example (seed PERSONAL product, `backend/seed/policy-v1.json`)
@@ -46,7 +46,7 @@ score = 600 + 100 (60000–99999.99 band) + 40 (26–35 band) = 740 → `MANUAL_
 
 ## Where to check your answer
 
-- `backend/tests/unit/service/test_rules_engine.py`: decision matrix
+- `backend/tests/unit/domain/test_eligibility_and_underwriting_rules.py`: decision matrix
 - `backend/tests/acceptance/test_ac03_score_determinism.py`: same inputs ⇒ same decision
 - `backend/tests/acceptance/test_ac04_decision.py`: one decision + policy pin per submission
 - `backend/tests/acceptance/test_ac05_policy_violation.py`: income gate stores nothing

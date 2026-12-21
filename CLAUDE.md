@@ -16,6 +16,7 @@ lifecycle, with policy-driven underwriting rules that are configured, not coded.
 |--------|-------|
 | `backend/` | [backend/CLAUDE.md](backend/CLAUDE.md): commands, seed and migration immutability |
 | `backend/src/` | [backend/src/CLAUDE.md](backend/src/CLAUDE.md): layers, money, clock, PII |
+| `backend/src/domain/` | [backend/src/domain/CLAUDE.md](backend/src/domain/CLAUDE.md): pure rules, no I/O |
 | `backend/src/service/` | [backend/src/service/CLAUDE.md](backend/src/service/CLAUDE.md): data-driven rules, Decimal-only money |
 | `backend/src/repository/` | [backend/src/repository/CLAUDE.md](backend/src/repository/CLAUDE.md): append-only, SQL-side filtering |
 | `backend/tests/` | [backend/tests/CLAUDE.md](backend/tests/CLAUDE.md): test layout, AC tagging |
@@ -27,8 +28,9 @@ Full index of agents, skills, commands, hooks, specs and docs: [AGENTS.md](AGENT
 
 ## Architecture
 
-Strict layered architecture: Types → Config → Repository → Service → API → UI.
-One-way dependencies only. See `.claude/architecture.md` for full rules.
+Strict layered architecture: Types → Domain → Config → Repository → Service → API → UI.
+One-way dependencies only (import-linter: `cd backend && uv run lint-imports`). Pure business
+rules live in `backend/src/domain/`. See `.claude/architecture.md` for full rules.
 
 Product, eligibility, underwriting and pricing logic is **data, not code**: rule definitions
 (JSON) are stored in the DB and evaluated by the rules-engine service. Never hard-code a

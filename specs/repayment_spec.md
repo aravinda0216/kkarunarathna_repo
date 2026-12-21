@@ -70,7 +70,7 @@ Features F144–F152, F157–F161, F167–F170, F175–F185, F190–F197 in [`fe
 | Level | Tests |
 |-------|-------|
 | Acceptance | `backend/tests/acceptance/test_ac07_schedule.py`, `backend/tests/acceptance/test_ac09_repayment_bucket.py` |
-| Unit | `backend/tests/unit/service/test_emi_calculator.py`, `test_schedule_invariant.py`, `test_repayment_service.py`, `test_loan_figures.py`, `test_loan_figures_views.py`, `test_delinquency_service.py`, `test_clock_service.py`; `backend/tests/unit/types/test_lending_allocation.py`, `test_money.py`; `backend/tests/unit/repository/test_schedule_repository.py` |
+| Unit | `backend/tests/unit/domain/test_repayment_rules_schedule.py`, `test_repayment_rules_invariant.py`, `test_repayment_allocation.py`, `test_loan_progress_rules.py`, `test_instalment_status_rules.py`, `test_delinquency_rules.py`; `backend/tests/unit/service/test_repayment_service.py`, `test_delinquency_service.py`, `test_clock_service.py`; `backend/tests/unit/types/test_lending_allocation.py`, `test_money.py`; `backend/tests/unit/repository/test_schedule_repository.py` |
 | API | `backend/tests/api/test_repayments.py`, `test_eod.py`, `test_business_date_advance.py`, `test_loans.py` |
 | Integration | `backend/tests/integration/test_seed_buckets.py` |
 | Architecture | `backend/tests/architecture/test_no_float_money.py`, `test_calculator_no_float.py`, `test_append_only.py` |

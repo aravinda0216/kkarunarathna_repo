@@ -32,7 +32,7 @@ function pair(validator: ValidatorFn, low: unknown, high: unknown): FormControl<
   return group.controls.low;
 }
 
-describe('policy validators (BR-19 mirror of policy_validation.py)', () => {
+describe('policy validators (BR-19 mirror of policy_validator.py)', () => {
   it('uses the exact backend messages for the BR-19 rules', () => {
     expect(POLICY_MESSAGES.age).toBe('Minimum age must be less than maximum age');
     expect(POLICY_MESSAGES.amount).toBe('Minimum amount must be less than maximum amount');

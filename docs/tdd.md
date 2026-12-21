@@ -46,7 +46,8 @@ AUTO_APPROVE, AUTO_REJECT or MANUAL_REVIEW with reason codes from the pinned pol
 
 ### The tests (red)
 
-The decision matrix is pinned by `backend/tests/unit/service/test_rules_engine.py`, added in
+The decision matrix is pinned by `backend/tests/unit/service/test_rules_engine.py` (since
+`9c20397` at `backend/tests/unit/domain/test_eligibility_and_underwriting_rules.py`), added in
 `89f02ab` (2026-12-12, group C, story E5-S3). The score-band boundaries for the seed PERSONAL
 product (approve ≥ 750, reject < 600):
 
@@ -86,7 +87,8 @@ against two deliberately broken copies of `decide()` in a scratch checkout of `f
 
 ### The implementation (green)
 
-`backend/src/service/rules_engine.py`, from `89f02ab` and unchanged since:
+`backend/src/service/rules_engine.py`, from `89f02ab`; since `82a75d5` the same function, body
+unchanged, lives in `backend/src/domain/underwriting_rules.py`:
 
 ```python
 def decide(product: Product, hard_rule_codes: Sequence[str], score: int) -> DecisionResult:
@@ -117,15 +119,18 @@ area happened around it, with the matrix tests green throughout:
   `ApplicationService` into `ApplicationStateService`, adding
   `test_application_state_resume.py`; the follow-up gate passed with 1450 backend tests at 100 %
   line and branch coverage (iteration log).
-- Phase 4 of the gap-closure plan moves `decide()` into `backend/src/domain/underwriting_rules.py`
-  unchanged; these tests are the safety net for that move.
+- `9c20397 test: domain-layer rule modules (red)` moved these tests to `tests/unit/domain/` and
+  pointed them at `src.domain` (collection failed: `No module named 'src.domain'`);
+  `82a75d5 feat: move pure business rules into a src/domain layer (green)` split the engine into
+  `eligibility_rules.py` and `underwriting_rules.py` with `decide()` unchanged, and the same
+  matrix tests passed (full suite 2334 passed, 100 % line and branch coverage).
 
 ### Run it
 
 ```bash
 cd backend
-uv run pytest -q tests/unit/service/test_rules_engine.py tests/acceptance/test_ac04_decision.py
-# 26 passed (2026-12-20)
+uv run pytest -q tests/unit/domain/test_eligibility_and_underwriting_rules.py tests/acceptance/test_ac04_decision.py
+# 26 passed (2026-12-21)
 ```
 
 ## Other recorded red-first evidence

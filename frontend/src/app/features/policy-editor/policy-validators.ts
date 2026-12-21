@@ -1,5 +1,5 @@
 /**
- * Client-side mirror of BR-19 (backend/src/types/policy_validation.py) and the field bounds of
+ * Client-side mirror of BR-19 (backend/src/domain/policy_validator.py) and the field bounds of
  * backend/src/types/policy_document.py. Every error value is the message shown under the field,
  * so templates never map error keys to text. Money is compared as decimal strings, never floats.
  */

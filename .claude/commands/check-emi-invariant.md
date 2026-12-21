@@ -8,7 +8,7 @@ Run these from the repo root and report each group's pass/fail count. Do not cha
 
 ```bash
 cd backend
-uv run pytest -q tests/unit/service/test_emi_calculator.py
+uv run pytest -q tests/unit/domain
 uv run pytest -q tests/acceptance/test_ac07_schedule.py tests/acceptance/test_ac09_repayment_bucket.py
 uv run pytest -q tests/unit/service/test_repayment_service.py tests/unit/service/test_delinquency_service.py
 uv run pytest -q tests/architecture/test_no_float_money.py tests/architecture/test_calculator_no_float.py
@@ -26,5 +26,5 @@ Then summarise in a table:
 | no float in money code | `test_no_float_money.py`, `test_calculator_no_float.py` | |
 
 For any failure, quote the assertion message and point to the line in
-`backend/src/service/emi_calculator.py`, `loan_figures.py` or `repayment_service.py` it
+`backend/src/domain/repayment_rules.py`, `delinquency_rules.py` or `backend/src/service/repayment_service.py` it
 implicates. See the `repayment-schedule-builder` skill for the rules.

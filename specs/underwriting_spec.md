@@ -70,7 +70,7 @@ Features F097–F109, F120–F133, F162–F166 in [`features.json`](../features.
 | Level | Tests |
 |-------|-------|
 | Acceptance | `backend/tests/acceptance/test_ac03_score_determinism.py`, `test_ac04_decision.py`, `test_ac06_document_verification.py` |
-| Unit | `backend/tests/unit/service/test_scoring_service.py`, `test_rules_engine.py`, `test_document_service.py`, `test_underwriting_service.py`, `test_underwriting_queue_service.py`, `test_underwriting_application_actions.py`, `test_underwriting_error_rules.py`; `backend/tests/unit/repository/test_bureau_stub.py` |
+| Unit | `backend/tests/unit/domain/test_eligibility_and_underwriting_rules.py`; `backend/tests/unit/service/test_scoring_service.py`, `test_document_service.py`, `test_underwriting_service.py`, `test_underwriting_queue_service.py`, `test_underwriting_application_actions.py`, `test_underwriting_error_rules.py`; `backend/tests/unit/repository/test_bureau_stub.py` |
 | API | `backend/tests/api/test_documents.py`, `test_document_review.py`, `test_underwriting_queue.py`, `test_underwriting_actions.py` |
 | Architecture | `backend/tests/architecture/test_rules_engine_no_literals.py`, `test_no_wall_clock.py` |
 | E2E | `e2e/tests/stories/E7-S5.spec.ts`, `E6-S4.spec.ts` (re-upload) |

@@ -20,16 +20,17 @@ code that exists in that policy version's `reason_codes` list.
 
 | File | What it holds |
 |------|---------------|
-| `backend/src/service/rules_engine.py` | `check_income`, `hard_rules`, `decide`, `checklist` (pure, fixed rule types) |
+| `backend/src/domain/eligibility_rules.py` | `check_income`, `hard_rules`, `checklist` (pure, fixed rule types) |
+| `backend/src/domain/underwriting_rules.py` | `decide` and the score reason codes |
 | `backend/src/service/scoring_service.py` | score = clamp(300, 900, base + income + age - penalties) |
 | `backend/src/config/scoring_bands.py` | the only place band and penalty numbers live |
 | `backend/src/service/underwriting_service.py` | manual review, approve / reject, document gate |
 | `backend/src/service/application_service.py` | submission: policy pin, score, decide, state path |
 | `backend/src/types/underwriting.py` | `DecisionResult` (`reason_codes` has `min_length=1`) |
 | `backend/tests/acceptance/test_ac03_score_determinism.py` … `test_ac06_document_verification.py` | acceptance tests |
-| `backend/tests/unit/service/test_rules_engine.py` | decision-matrix unit tests |
+| `backend/tests/unit/domain/test_eligibility_and_underwriting_rules.py` | decision-matrix unit tests |
 
-## Decision matrix (from `rules_engine.decide`)
+## Decision matrix (from `underwriting_rules.decide`)
 
 | Condition | Outcome | Reason codes |
 |-----------|---------|--------------|
@@ -50,14 +51,14 @@ code that exists in that policy version's `reason_codes` list.
 3. **Determinism.** Same inputs + same policy version ⇒ same score, outcome and codes (AC-03).
    No wall clock (`test_no_wall_clock.py`) and no randomness.
 4. **Every path has a reason code** from `REQUIRED_REASON_CODES` in
-   `backend/src/types/policy_validation.py`. A new code must be added to `policy-v1.json`'s
+   `backend/src/types/policy_validation.py` (checked by `backend/src/domain/policy_validator.py`). A new code must be added to `policy-v1.json`'s
    successor through the policy editor, never only in Python.
 5. Decisions are append-only rows (`test_append_only.py`); overrides are new rows (AC-10).
 
 ## Done checklist
 
-- [ ] `uv run pytest -q tests/acceptance/test_ac0{3,4,5,6}_*.py tests/unit/service/test_rules_engine.py`
+- [ ] `uv run pytest -q tests/acceptance/test_ac0{3,4,5,6}_*.py tests/unit/domain/test_eligibility_and_underwriting_rules.py`
 - [ ] Each decision branch you touched has a test asserting its exact reason codes
-- [ ] `grep -n "R-\|A-OK" backend/src/service/rules_engine.py` codes all exist in `backend/seed/policy-v1.json`
+- [ ] `grep -n "R-\|A-OK" backend/src/domain/*_rules.py` codes all exist in `backend/seed/policy-v1.json`
 - [ ] `uv run pytest -q tests/architecture` green (no literals, no float, no wall clock)
 - [ ] `uv run ruff check . && uv run mypy --strict src/`

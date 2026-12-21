@@ -60,7 +60,7 @@ migration (`backend/migrations/policy/`), never an edit of a published version.
 | Level | Tests |
 |-------|-------|
 | Acceptance | `backend/tests/acceptance/test_ac01_catalogue.py` |
-| Unit | `backend/tests/unit/types/test_policy_document.py`, `test_policy_validation.py`, `test_policy_validation_shape.py`; `backend/tests/unit/service/test_policy_service.py`, `test_catalogue_service.py`; `backend/tests/unit/repository/test_policy_version_repository.py`, `test_policy_seed.py`, `test_policy_migration_runner.py` |
+| Unit | `backend/tests/unit/types/test_policy_document.py`, `backend/tests/unit/domain/test_policy_validator.py`, `test_policy_validator_shape.py`; `backend/tests/unit/service/test_policy_service.py`, `test_catalogue_service.py`; `backend/tests/unit/repository/test_policy_version_repository.py`, `test_policy_seed.py`, `test_policy_migration_runner.py` |
 | API | `backend/tests/api/test_catalogue.py`, `test_policies_read.py`, `test_policies_validate_redaction.py`, `test_policies_write.py`, `test_policies_publish.py`, `test_policies_metadata.py` |
 | Architecture | `backend/tests/architecture/test_append_only.py`, `test_migration_manifest.py` |
 | Frontend | `frontend/src/app/features/policy-editor/*.spec.ts` |

@@ -1,12 +1,14 @@
 # backend/src/ (layered application code)
 
-Layers, lowest to highest: `types` → `config` → `repository` → `service` → `api` (→ `main`).
-A module may import only from its own layer or lower. Enforced by
-`tests/architecture/test_layering.py` and the `check-architecture` hook.
+Layers, lowest to highest: `types` → `domain` → `config` → `repository` → `service` → `api`
+(→ `main`). A module may import only from its own layer or lower. Enforced by
+`tests/architecture/test_layering.py`, import-linter (`uv run lint-imports`, contracts in
+`pyproject.toml`) and the `check-architecture` hook.
 
 | Folder | Holds | May import |
 |--------|-------|------------|
-| `types/` | Pydantic models, enums, `Money`, errors, policy schema + validation | stdlib, pydantic |
+| `types/` | Pydantic models, enums, `Money`, errors, policy schema, validation vocabulary | stdlib, pydantic |
+| `domain/` | pure business rules: eligibility, underwriting, policy validation, repayment, delinquency (see `domain/CLAUDE.md`) | stdlib, pydantic, `types` |
 | `config/` | settings, constants, scoring bands, masking, logging | `types` |
 | `repository/` | SQLAlchemy models, repositories, stub adapters, policy migration runner | `types`, `config` |
 | `service/` | business logic and orchestration (see `service/CLAUDE.md`) | `types`, `config`, `repository` |

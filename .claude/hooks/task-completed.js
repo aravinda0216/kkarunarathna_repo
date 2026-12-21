@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 
 // Layer order from lowest to highest
-const LAYERS = ['types', 'config', 'repository', 'service', 'api'];
+const LAYERS = ['types', 'domain', 'config', 'repository', 'service', 'api'];
 
 function getLayer(filePath) {
   const normalized = filePath.replace(/\\/g, '/');

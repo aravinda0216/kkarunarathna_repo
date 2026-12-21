@@ -20,7 +20,8 @@ N+1 and marks N `SUPERSEDED`; nothing ever rewrites N. You review; you do not ed
 |------|---------|
 | `backend/seed/policy-v1.json` | seed version 1 (immutable once committed) |
 | `backend/src/types/policy_document.py` | `PolicyDocument`, `Product`, `ReasonCode` (code pattern `^[A-Z]-[A-Z]{2,4}-[0-9]{2}$`) |
-| `backend/src/types/policy_validation.py` | `validate_policy`, `REQUIRED_REASON_CODES`, ordering checks |
+| `backend/src/domain/policy_validator.py` | `validate_policy`: ordering, ranges, reason codes, shape errors |
+| `backend/src/types/policy_validation.py` | `REQUIRED_REASON_CODES`, `KNOWN_DOCUMENT_TYPES`, messages, `PolicyValidationError` |
 | `backend/src/service/policy_service.py` | publish / get_active (EDITOR source) |
 | `backend/src/repository/policy_migration_runner.py` | `pNNNN_*.py` migrations publish N+1 with source `POLICY_MIGRATION` |
 | `backend/src/repository/policy_version_repository.py` | `supersede_active_and_add` |
