@@ -212,5 +212,10 @@ Baseline presubmit (branch fix/loan-list-hardening): 26 pass, 24 fail, 1 review.
           tests). AC-04 check run $0.83, then full run $7.47 (logged-in CLI, user-approved):
           specs/reviews/ac-traceability.md - 9 COVERED, AC-04 PARTIAL (no full-flow test
           asserts AUTO_REJECT / MANUAL_REVIEW reason codes; the seed test checks outcomes only).
-- [ ] Phase 5: Claude in CI (ci/claude-code-action)
+- [~] Phase 5: Claude in CI (ci/claude-code-action)
+      PR #7 merged (074b215). presubmit check tightened to the action itself (red ba9b8c0);
+      claude-review job (anthropics/claude-code-action@v1, job GITHUB_TOKEN, gh pr + inline
+      comment tools only) and non-blocking presubmit job (full history, origin/main).
+      ANTHROPIC_API_KEY repo secret missing (no secrets set) - user to add; claude-review
+      fails with a clear message until then.
 - [ ] Phase 6: harness sprint + final verify
