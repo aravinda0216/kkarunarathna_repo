@@ -8,25 +8,11 @@ import type {
 } from '../../core/models/policy.models';
 import { errorInterceptor } from '../../core/http/error.interceptor';
 import { PolicyEditorStore } from './policy-editor.store';
+import { PERSONAL } from './policy-editor.fixtures';
 
-export const PERSONAL: PolicyProduct = {
-  code: 'PERSONAL',
-  name: 'Personal Loan',
-  min_monthly_income: '25000.00',
-  min_age: 21,
-  max_age: 58,
-  min_amount: '50000.00',
-  max_amount: '1500000.00',
-  min_tenure_months: 12,
-  max_tenure_months: 60,
-  annual_rate: '13.50',
-  auto_approve_score: 750,
-  auto_reject_score: 600,
-  required_documents: [{ document_type: 'ID_PROOF', label: 'ID proof' }],
-};
 export const VEHICLE: PolicyProduct = { ...PERSONAL, code: 'VEHICLE', name: 'Vehicle Loan', annual_rate: '9.50' };
 
-export const ACTIVE: PolicyVersionDetail = {
+export const EDITED_ACTIVE: PolicyVersionDetail = {
   version: 3,
   status: 'ACTIVE',
   published_by: 'u-policy-manager',
@@ -62,7 +48,7 @@ export function createStoreHarness(): StoreHarness {
   });
   const store = TestBed.inject(PolicyEditorStore);
   const http = TestBed.inject(HttpTestingController);
-  const flushLoad = (active: PolicyVersionDetail = ACTIVE): void => {
+  const flushLoad = (active: PolicyVersionDetail = EDITED_ACTIVE): void => {
     store.load();
     http.expectOne('/api/v1/policies/active').flush(active);
     http.expectOne('/api/v1/policies/editor-metadata').flush(METADATA);

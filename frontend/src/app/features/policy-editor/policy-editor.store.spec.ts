@@ -1,7 +1,8 @@
 import type { HttpTestingController } from '@angular/common/http/testing';
 import type { PolicyPublishRequest, PolicyVersionDetail } from '../../core/models/policy.models';
 import type { PolicyEditorStore } from './policy-editor.store';
-import { ACTIVE, METADATA, PERSONAL, VEHICLE, createStoreHarness } from './policy-editor.store.testing';
+import { PERSONAL } from './policy-editor.fixtures';
+import { EDITED_ACTIVE, METADATA, VEHICLE, createStoreHarness } from './policy-editor.store.fixtures';
 
 describe('PolicyEditorStore', () => {
   let store: PolicyEditorStore;
@@ -61,7 +62,7 @@ describe('PolicyEditorStore', () => {
     expect(store.canPublish()).toBe(false);
   });
 
-  const UPDATED = { ...ACTIVE, version: 4, change_note: 'Raise rate' };
+  const UPDATED = { ...EDITED_ACTIVE, version: 4, change_note: 'Raise rate' };
 
   function flushReload(active: PolicyVersionDetail): void {
     http.expectOne('/api/v1/policies/active').flush(active);
@@ -79,11 +80,11 @@ describe('PolicyEditorStore', () => {
     const request = http.expectOne({ method: 'POST', url: '/api/v1/policies' });
     const body = request.request.body as PolicyPublishRequest;
     expect(body.change_note).toBe('Raise vehicle rate');
-    expect(body.document).toEqual({ ...ACTIVE.document, products: [PERSONAL, { ...VEHICLE, annual_rate: '10.25' }] });
+    expect(body.document).toEqual({ ...EDITED_ACTIVE.document, products: [PERSONAL, { ...VEHICLE, annual_rate: '10.25' }] });
     request.flush({ ...UPDATED, document: undefined });
     expect(published).toEqual([4]);
     expect(store.loadState()).toBe('ready');
-    flushReload({ ...UPDATED, document: ACTIVE.document });
+    flushReload({ ...UPDATED, document: EDITED_ACTIVE.document });
     expect(store.active()?.version).toBe(4);
     expect(store.publishState()).toBe('idle');
   });

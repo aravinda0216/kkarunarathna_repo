@@ -1,7 +1,7 @@
 import type { HttpTestingController } from '@angular/common/http/testing';
 import type { PolicyPublishRequest, PolicyVersionDetail } from '../../core/models/policy.models';
 import type { PolicyEditorStore } from './policy-editor.store';
-import { createStoreHarness } from './policy-editor.store.testing';
+import { createStoreHarness } from './policy-editor.store.fixtures';
 
 describe('PolicyEditorStore', () => {
   let store: PolicyEditorStore;

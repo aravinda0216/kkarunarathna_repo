@@ -6,12 +6,12 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { errorInterceptor } from '../../core/http/error.interceptor';
 import type { PolicyVersionDetail } from '../../core/models/policy.models';
 import { PolicyEditorPage } from './policy-editor.page';
-import { ACTIVE, PRODUCTS } from './policy-editor.page.testing';
+import { SEED_ACTIVE, PRODUCTS } from './policy-editor.page.fixtures';
 
 const WITH_CODES: PolicyVersionDetail = {
-  ...ACTIVE,
+  ...SEED_ACTIVE,
   document: {
-    ...ACTIVE.document,
+    ...SEED_ACTIVE.document,
     reason_codes: [
       { code: 'A-OK-01', internal_description: 'All rules passed', customer_message: 'Good news' },
       { code: 'R-DOC-01', internal_description: 'Document failed', customer_message: 'Not verified' },

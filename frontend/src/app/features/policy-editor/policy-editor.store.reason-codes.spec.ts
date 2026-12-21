@@ -1,7 +1,7 @@
 import type { HttpTestingController } from '@angular/common/http/testing';
 import type { PolicyPublishRequest, PolicyVersionDetail } from '../../core/models/policy.models';
 import type { PolicyEditorStore } from './policy-editor.store';
-import { ACTIVE, createStoreHarness } from './policy-editor.store.testing';
+import { EDITED_ACTIVE, createStoreHarness } from './policy-editor.store.fixtures';
 
 describe('PolicyEditorStore', () => {
   let store: PolicyEditorStore;
@@ -16,9 +16,9 @@ describe('PolicyEditorStore', () => {
 
   describe('reason codes (E4-S3)', () => {
     const WITH_CODES: PolicyVersionDetail = {
-      ...ACTIVE,
+      ...EDITED_ACTIVE,
       document: {
-        ...ACTIVE.document,
+        ...EDITED_ACTIVE.document,
         reason_codes: [
           { code: 'A-OK-01', internal_description: 'All rules passed', customer_message: 'Good news' },
           { code: 'R-DOC-01', internal_description: 'Document failed', customer_message: 'We could not verify' },

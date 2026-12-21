@@ -10,7 +10,7 @@ import { PolicyEditorPage } from './policy-editor.page';
 import { PolicyHistoryPage } from './policy-history.page';
 import { PolicyVersionViewPage } from './policy-version-view.page';
 import { routes } from './policy.routes';
-import { ACTIVE, PRODUCTS } from './policy-editor.page.testing';
+import { SEED_ACTIVE, PRODUCTS } from './policy-editor.page.fixtures';
 
 describe('PolicyEditorPage', () => {
   let fixture: ComponentFixture<PolicyEditorPage>;
@@ -27,7 +27,7 @@ describe('PolicyEditorPage', () => {
 
   afterEach(() => http.verify());
 
-  function load(active: PolicyVersionDetail = ACTIVE): void {
+  function load(active: PolicyVersionDetail = SEED_ACTIVE): void {
     http.expectOne('/api/v1/policies/active').flush(active);
     http.expectOne('/api/v1/policies/editor-metadata').flush({ required_reason_codes: [], document_types: [] });
     fixture.detectChanges();
@@ -74,12 +74,12 @@ describe('PolicyEditorPage', () => {
   });
 
   it('names the publisher, falling back to the user id', () => {
-    load({ ...ACTIVE, source: 'EDITOR', published_by: 'u-policy-manager', published_by_name: 'Priya Nair' });
+    load({ ...SEED_ACTIVE, source: 'EDITOR', published_by: 'u-policy-manager', published_by_name: 'Priya Nair' });
     expect(root.querySelector('.ledger')?.textContent).toContain('Priya Nair');
   });
 
   it('falls back to the publisher id when an editor version has no display name', () => {
-    load({ ...ACTIVE, source: 'EDITOR', published_by: 'u-policy-manager' });
+    load({ ...SEED_ACTIVE, source: 'EDITOR', published_by: 'u-policy-manager' });
     expect(root.querySelector('.ledger')?.textContent).toContain('u-policy-manager');
   });
 
@@ -139,8 +139,8 @@ describe('PolicyEditorPage', () => {
     load();
     const request = await confirmWith('Raise PERSONAL minimum income');
     expect((request.request.body as { change_note: string }).change_note).toBe('Raise PERSONAL minimum income');
-    request.flush({ ...ACTIVE, version: 2, status: 'ACTIVE', source: 'EDITOR' });
-    load({ ...ACTIVE, version: 2, source: 'EDITOR', published_by: 'u-policy-manager', published_by_name: 'Priya Nair' });
+    request.flush({ ...SEED_ACTIVE, version: 2, status: 'ACTIVE', source: 'EDITOR' });
+    load({ ...SEED_ACTIVE, version: 2, source: 'EDITOR', published_by: 'u-policy-manager', published_by_name: 'Priya Nair' });
     expect(document.querySelector('simple-snack-bar, .mat-mdc-snack-bar-label')?.textContent).toContain('Published version 2');
     expect(root.querySelector('.version dd')?.textContent?.trim()).toBe('v2');
   });
