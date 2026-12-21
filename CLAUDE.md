@@ -6,10 +6,24 @@ lifecycle, with policy-driven underwriting rules that are configured, not coded.
 
 ## Quick Reference
 
-**Backend (FastAPI, Python 3.12):** `cd backend && uv run pytest -x -q` | `uv run ruff check --fix .` | `uv run mypy src/`
-**Frontend (Angular):** `cd frontend && npx ng test` | `npm run lint` | `npx tsc --noEmit -p tsconfig.app.json`
 **Run locally:** `./init.sh` (backend on :8000, Angular on :4200)
 **Database:** SQLite **in-memory** via SQLAlchemy. Data resets on every restart, so seed data loads at startup.
+**Presubmit:** `bash scripts/presubmit-check.sh` · **Hook tests:** `node --test .claude/hooks/__tests__/`
+
+## Folder Rules (read the one for the folder you are changing)
+
+| Folder | Rules |
+|--------|-------|
+| `backend/` | [backend/CLAUDE.md](backend/CLAUDE.md): commands, seed and migration immutability |
+| `backend/src/` | [backend/src/CLAUDE.md](backend/src/CLAUDE.md): layers, money, clock, PII |
+| `backend/src/service/` | [backend/src/service/CLAUDE.md](backend/src/service/CLAUDE.md): data-driven rules, Decimal-only money |
+| `backend/src/repository/` | [backend/src/repository/CLAUDE.md](backend/src/repository/CLAUDE.md): append-only, SQL-side filtering |
+| `backend/tests/` | [backend/tests/CLAUDE.md](backend/tests/CLAUDE.md): test layout, AC tagging |
+| `frontend/` | [frontend/CLAUDE.md](frontend/CLAUDE.md): commands, strict TS, coverage |
+| `frontend/src/` | [frontend/src/CLAUDE.md](frontend/src/CLAUDE.md): Angular layers, money strings, masking |
+| `e2e/` | [e2e/CLAUDE.md](e2e/CLAUDE.md): Playwright projects and tags |
+
+Full index of agents, skills, commands, hooks, specs and docs: [AGENTS.md](AGENTS.md).
 
 ## Architecture
 
@@ -35,6 +49,18 @@ product-specific `if` in a service. Add a rule or a product config instead.
 | Session recovery | `claude-progress.txt` |
 | Feature tracking | `features.json` |
 | Learned rules | `.claude/state/learned-rules.md` |
+
+## Lending Substrate
+
+| Kind | Name | Use for |
+|------|------|---------|
+| Agent | `underwriting-agent` | scoring, decision matrix, reason codes (AC-03..AC-06) |
+| Agent | `repayment-schedule-agent` | EMI, schedule, allocation, DPD buckets (AC-07, AC-09) |
+| Agent | `policy-validator-agent` | any policy JSON / validation / policy migration change |
+| Agent | `migration-coherence-agent` | alembic + policy migrations, `manifest.sha256` |
+| Skill | `loan-policy-evaluator`, `repayment-schedule-builder`, `spec-to-test-generator` | procedures |
+| Command | `/new-product`, `/check-emi-invariant`, `/presubmit` | workflows |
+| Hook | `interest-precision-check`, `policy-immutability-check` | block floats in money code; block edits to published versions |
 
 ## Pipeline Commands
 
@@ -64,3 +90,5 @@ product-specific `if` in a service. Add a rule or a product config instead.
 
 Branch: `<type>/<description>` (e.g., `feat/product-config`)
 Commits: conventional format (`feat:`, `fix:`, `refactor:`, `test:`, `docs:`)
+Changes reach `main` only through a PR merged with a merge commit after CI is green. Never
+push to `main`, force-push or rewrite published history.
